@@ -1,0 +1,98 @@
+# Roadmap
+
+Estado actualizado: 2026-11-23. El calendario de cuatro semanas es orientativo; no constituye una fecha de entrega ni una estimación cerrada.
+
+## Estado real
+
+| Entregable | Estado |
+| --- | --- |
+| Línea base documental | Redactada; pendiente de revisión |
+| Inicialización de Git y primer commit | Pendientes; el responsable del proyecto los realiza |
+| Versiones y herramientas locales | Pendientes de verificación |
+| Laravel y React | No creados |
+| Laravel Boost y Context7 | Acordados; no instalados ni verificados |
+| Docker Compose | No configurado |
+| Funcionalidades y pruebas | No implementadas |
+| Producción / CI | No configurados |
+
+## Semana 1 — Definición y entorno
+
+### E0. Línea base documental — prioridad alta
+
+**Dependencia:** aprobación para crear documentación, recibida.
+
+**Entregables:** README, AGENTS, requerimientos, arquitectura, modelo de datos, decisiones y roadmap.
+
+**Criterios de finalización:** roles y alcance explícitos; transiciones y permisos coherentes; modelo suficiente para los requisitos; documentación distingue planificación de implementación. Cierre sujeto a revisión del responsable del proyecto.
+
+### E1. Bases y ejecución local — prioridad alta
+
+**Dependencias:** revisión de E0 y aprobación de la tarea con archivos y versiones concretas.
+
+**Entregables:** scaffolds Laravel y React/TypeScript, Dockerfiles, Compose, ejemplos de entorno, exclusiones de Git/Docker y `docs/deployment.md`. Instalación y conexión de Laravel Boost y Context7.
+
+**Orden previsto:** verificar versiones; definir archivos y comandos; crear bases; preparar contenedores y dependencias; conectar herramientas; probar arranque y documentar el resultado.
+
+**Criterios de finalización:** Laravel responde por HTTP, conecta a MySQL, React carga con recarga en desarrollo y alcanza el backend; el volumen conserva datos tras recrear contenedores; Boost responde desde el contexto Laravel y Context7 resuelve una consulta documental de React. Las instrucciones funcionan desde una instalación limpia en el entorno disponible.
+
+## Semana 2 — API y recorrido de negocio
+
+### E2. Autenticación y autorización — prioridad alta
+
+**Dependencia:** E1 verificado y aprobación de la tarea.
+
+**Entregables:** esquema inicial, sesiones con Sanctum, login/logout, usuario actual, roles, ámbito de visibilidad, Policies, factories y seeders. Inicio de `docs/api.md` con contrato y estado de endpoints.
+
+**Criterios de finalización:** sesión probada desde navegador, CSRF operativo, login limitado frente a intentos repetidos y pruebas de 401/403/404 con cuentas y recursos distintos. Seeders generan únicamente datos sintéticos mediante ejecución explícita.
+
+### E3. Primer recorrido de tickets — prioridad alta
+
+**Dependencia:** E2 y aprobación por tareas pequeñas.
+
+**Entregables:** crear, listar y consultar; asignar, comentar y transicionar; prioridad e historial básico. Validaciones y respuestas de error documentadas.
+
+**Criterios de finalización:** API completa el recorrido abierto → en progreso → resuelto; permite reapertura administrativa; rechaza transiciones, asignaciones y comentarios no autorizados. Pruebas de reglas y atomicidad de actividad. El control de concurrencia tiene estrategia y verificación concretas.
+
+## Semana 3 — Interfaz e integración
+
+### E4. Recorrido desde React — prioridad alta
+
+**Dependencias:** contrato de E2/E3 disponible y aprobación de cada funcionalidad.
+
+**Entregables:** navegación, sesión frontend, formulario de creación, listado, detalle, comentarios y controles de atención según permisos.
+
+**Criterios de finalización:** cada rol completa sus acciones desde el navegador; formularios muestran errores del servidor; se distinguen carga, vacío, fallos y sesión expirada; las rutas responden correctamente a navegación y recarga. Los controles visuales reflejan permisos sin reemplazar verificaciones del backend.
+
+## Semana 4 — Completar y verificar el MVP
+
+### E5. Consulta, calidad y documentación — prioridad alta
+
+**Dependencias:** recorrido integral de E4.
+
+**Entregables:** búsqueda y filtros combinados, paginación, historial administrativo, ajustes responsive y accesibilidad básica; pruebas críticas y documentación de instalación actualizada.
+
+**Criterios de finalización:** RF-01 a RF-15 tienen evidencia de implementación y comprobación; un usuario ajeno no accede mediante listados, búsqueda o ID directo; móvil y escritorio permiten las acciones principales; se ejecuta un recorrido integral y se prueba instalación desde cero. No quedan errores conocidos que impidan el recorrido principal.
+
+### E6. Automatización y preparación de despliegue — prioridad posterior al recorrido
+
+**Dependencias:** comandos de pruebas estables, decisión sobre destino y aprobación de la tarea.
+
+**Entregables previstos:** GitHub Actions para verificaciones acordadas y documentación de diferencias entre desarrollo y producción. Configuración de producción solo cuando se apruebe su alcance concreto.
+
+**Criterios de finalización:** el pipeline ejecuta comandos reproducibles y reporta fallos; el procedimiento de despliegue define secretos, HTTPS, migraciones y respaldos. Un despliegue o publicación requiere autorización separada y no se considera realizado por disponer de una guía.
+
+Si el calendario requiere ajustes, se conserva el flujo funcional y se reprograma E6 antes de ampliar el alcance. No se omiten requisitos críticos del MVP para cumplir cuatro semanas.
+
+## Método por tarea
+
+1. Seleccionar requerimientos y definir criterios de aceptación.
+2. Presentar enfoque, archivos y comprobaciones previstas.
+3. Esperar aprobación explícita de implementación.
+4. Implementar solo el alcance acordado.
+5. Ejecutar comprobaciones disponibles y documentar resultados reales.
+6. Actualizar los documentos afectados y preparar revisión del diff.
+7. Proponer un mensaje de commit. El responsable revisa y realiza el commit.
+
+## Fuera del MVP
+
+Dashboard, correo, adjuntos, categorías configurables, auditoría avanzada, métricas de atención, administración avanzada de usuarios y exportación de reportes requieren priorización y aprobación posteriores. No forman parte de los entregables anteriores.

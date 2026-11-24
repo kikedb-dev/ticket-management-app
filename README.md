@@ -1,0 +1,82 @@
+# Ticket Management App
+
+Proyecto de aplicación web para centralizar solicitudes internas de soporte, incidencias y su seguimiento. Su objetivo es reunir la descripción del problema, el responsable de atención, los comentarios y el estado de cada solicitud en un solo lugar.
+
+## Estado del proyecto
+
+**Etapa actual: definición documental del MVP.** No hay una aplicación ejecutable, dependencias instaladas, infraestructura configurada ni pruebas automatizadas disponibles.
+
+Esta documentación constituye una línea base para revisión. No acredita funcionalidades implementadas ni un despliegue en producción.
+
+## Alcance planificado
+
+- Autenticación mediante sesiones y autorización con tres roles: usuario, agente y administrador.
+- Creación, listado y detalle de tickets.
+- Estados abierto, en progreso y resuelto; prioridades baja, media y alta.
+- Asignación de responsables y comentarios de seguimiento.
+- Búsqueda, filtros y paginación.
+- Historial operativo básico de creación, asignación y cambios de estado o prioridad.
+- Validación, manejo de errores, interfaz responsive y pruebas de flujos críticos.
+- Datos sintéticos de demostración mediante seeders.
+
+Dashboard, notificaciones por correo, adjuntos, categorías configurables, auditoría avanzada, métricas, administración avanzada de usuarios y exportación de reportes quedan fuera del MVP.
+
+## Tecnologías previstas
+
+| Área | Selección |
+| --- | --- |
+| Backend | PHP, Laravel, API REST, Sanctum, Eloquent y MySQL |
+| Frontend | React, TypeScript, Vite y React Router |
+| Entorno local | Docker Compose, PHP-FPM y Nginx |
+| Asistencia al desarrollo | Laravel Boost y Context7 |
+| Documentación | Markdown y Mermaid |
+
+Las versiones se verificarán antes de instalar dependencias. Todavía no se han fijado versiones, creado archivos de bloqueo ni seleccionado herramientas concretas de pruebas del frontend.
+
+Boost será una dependencia de desarrollo del backend. Context7 será una integración de documentación para asistentes, independiente de la ejecución del frontend. Ambos están acordados, pero **pendientes de instalación y verificación**.
+
+## Arquitectura general
+
+Un monorepo contendrá una SPA React y un backend Laravel organizado como monolito modular. El frontend consumirá la API mediante HTTP; Laravel controlará autenticación, permisos, reglas de negocio y acceso a MySQL.
+
+La arquitectura propuesta utiliza sesiones y cookies para la SPA propia, con protección CSRF. En desarrollo, Vite reenviará las solicitudes de API y autenticación a Nginx; en producción se prevé servir frontend y API bajo un mismo origen.
+
+## Requisitos previos
+
+Para la futura ejecución local se prevén Git y Docker con Docker Compose. En Windows será necesario disponer de un entorno de contenedores Linux compatible. Las versiones mínimas, recursos y comandos se comprobarán durante la preparación del entorno.
+
+## Instalación y ejecución
+
+**Aún no disponibles.** Este repositorio contiene únicamente documentación. No existen aplicaciones en `backend/` o `frontend/`, ni un archivo `compose.yaml` que se pueda ejecutar.
+
+La siguiente etapa documentará un procedimiento comprobado para configurar variables, construir imágenes, instalar dependencias, generar la clave de Laravel, aplicar migraciones y cargar datos de demostración.
+
+## Pruebas
+
+Todavía no existe una suite ejecutable. Se planifican pruebas de autenticación, autorización por recurso, validación, transiciones, filtros y persistencia, además de un recorrido integral desde el navegador. Cada funcionalidad incorporará sus comprobaciones antes de considerarse terminada.
+
+## Estructura actual
+
+```text
+ticket-management-app/
+├── docs/
+│   ├── requirements.md
+│   ├── architecture.md
+│   ├── database.md
+│   ├── decisions.md
+│   └── roadmap.md
+├── AGENTS.md
+└── README.md
+```
+
+Las carpetas de código e infraestructura se crearán cuando tengan contenido. El árbol objetivo se encuentra en [Arquitectura](docs/architecture.md).
+
+## Documentación
+
+- [Requerimientos y criterios de aceptación](docs/requirements.md)
+- [Arquitectura y entorno de ejecución](docs/architecture.md)
+- [Modelo de datos](docs/database.md)
+- [Decisiones técnicas](docs/decisions.md)
+- [Roadmap y estado de avance](docs/roadmap.md)
+
+El contrato de API y el procedimiento de instalación se incorporarán a `docs/api.md` y `docs/deployment.md` durante las etapas correspondientes. Actualmente esos archivos no existen.

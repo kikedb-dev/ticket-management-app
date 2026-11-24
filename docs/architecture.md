@@ -1,0 +1,176 @@
+# Arquitectura
+
+Estado: diseño objetivo; no hay servicios, paquetes ni configuración ejecutable creados.
+
+## Enfoque
+
+Un monorepo aloja una SPA React/TypeScript y una API Laravel organizada como monolito modular. El backend concentra reglas de negocio y persistencia; React se encarga de interacción, navegación y representación del estado recibido.
+
+No se incorporan microservicios, Redis, colas ni una capa de repositorios genérica. Se introduce una abstracción cuando una operación concreta lo justifique.
+
+```mermaid
+flowchart LR
+    B[Navegador] --> V[Vite en desarrollo]
+    V -->|Proxy HTTP: API y autenticación| N[Nginx]
+    N -->|FastCGI| P[Laravel en PHP-FPM]
+    P --> D[(MySQL)]
+```
+
+## Estructura objetivo
+
+Este árbol describe responsabilidades futuras. Los directorios se crean con contenido útil; no todos forman parte del primer entregable.
+
+```text
+ticket-management-app/
+├── backend/
+│   ├── app/
+│   │   ├── Actions/
+│   │   ├── Enums/
+│   │   ├── Http/
+│   │   │   ├── Controllers/
+│   │   │   ├── Requests/
+│   │   │   └── Resources/
+│   │   ├── Models/
+│   │   └── Policies/
+│   ├── bootstrap/
+│   ├── config/
+│   ├── database/
+│   │   ├── factories/
+│   │   ├── migrations/
+│   │   └── seeders/
+│   ├── public/
+│   ├── routes/
+│   ├── storage/
+│   ├── tests/
+│   ├── artisan
+│   ├── composer.json
+│   ├── composer.lock
+│   └── .env.example
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── app/
+│   │   ├── components/
+│   │   ├── features/
+│   │   │   ├── auth/
+│   │   │   └── tickets/
+│   │   ├── services/
+│   │   └── types/
+│   ├── package.json
+│   ├── package-lock.json
+│   └── .env.example
+├── docker/
+│   ├── php/Dockerfile
+│   ├── nginx/default.conf
+│   └── frontend/Dockerfile
+├── docs/
+├── .dockerignore
+├── .editorconfig
+├── .env.example
+├── .gitignore
+├── AGENTS.md
+├── compose.yaml
+└── README.md
+```
+
+Laravel, Vite y TypeScript generarán otros archivos propios de sus scaffolds. El árbol no sustituye sus estructuras oficiales. `scripts/` y `.github/workflows/` se incorporarán cuando existan automatizaciones.
+
+## Responsabilidades
+
+| Componente | Responsabilidad |
+| --- | --- |
+| Controllers | Coordinar entrada HTTP y salida, sin acumular reglas del dominio. |
+| Form Requests | Validar los campos permitidos y colaborar con la autorización. |
+| Policies | Decidir permisos por rol y relación con el ticket. |
+| Actions | Ejecutar operaciones de negocio que coordinen reglas, transacciones y actividad. |
+| Models / Eloquent | Relaciones, consultas y persistencia en MySQL. |
+| API Resources | Definir qué atributos salen del servidor. |
+| React `app/` | Composición de proveedores, navegación y estructura general. |
+| React `features/` | Páginas, componentes y hooks propios de autenticación y tickets. |
+| React `components/` | Elementos visuales reutilizados entre funcionalidades. |
+| React `services/` | Transporte HTTP, credenciales y normalización de errores. |
+| React `types/` | Contratos compartidos; los tipos específicos permanecen junto a su funcionalidad. |
+| `docker/` | Imágenes y configuración de servicios. |
+| `docs/` | Requerimientos, contratos, decisiones y procedimientos públicos. |
+
+## Flujo de una solicitud
+
+1. React envía una solicitud relativa con credenciales de sesión y CSRF cuando corresponde.
+2. En desarrollo, Vite reenvía API y rutas de autenticación a Nginx.
+3. Nginx entrega la solicitud a PHP-FPM y Laravel.
+4. Laravel autentica, limita el recurso a su ámbito visible, autoriza y valida la operación.
+5. La operación aplica reglas y persiste el resultado. Si modifica el ticket, registra su actividad en la misma transacción.
+6. Un API Resource devuelve JSON; React actualiza la interfaz o muestra el error correspondiente.
+
+Las consultas deben evitar N+1 mediante carga explícita de relaciones necesarias. Los campos de ordenación y actualización usarán listas permitidas. La paginación se realiza en el servidor.
+
+## Autenticación y autorización
+
+Se utilizará Sanctum con sesiones y cookies para la SPA propia, sin tokens guardados en `localStorage`. El flujo incluye inicialización CSRF, login con regeneración de sesión, consulta del usuario actual y logout con invalidación de sesión.
+
+La cookie de sesión será `HttpOnly`; en producción tendrá `Secure` y configuración SameSite adecuada. Se propone almacenar sesiones en MySQL para no requerir otro servicio. No se compartirán sesiones entre bases de pruebas y desarrollo.
+
+El proxy deberá preservar correctamente el contexto de origen necesario para Sanctum y reenviar las rutas de CSRF, login, logout y API. Esta configuración requiere una prueba real desde el navegador antes de dar por terminado el entorno de autenticación.
+
+Un origen único simplifica el acceso del navegador. Si cambia la topología, deben revisarse CORS con credenciales, dominios stateful, cookies y CSRF; no se habilitarán comodines indiscriminados.
+
+Las Policies validarán acciones individuales. Los listados aplicarán su propio ámbito de visibilidad antes de contar y paginar. React ocultará acciones no disponibles, pero no será la frontera de seguridad.
+
+Referencia de diseño: [Sanctum, autenticación de SPA](https://laravel.com/docs/sanctum#spa-authentication). La configuración exacta se contrastará con la versión instalada.
+
+## Contrato de API y errores
+
+Se propone `/api/v1` para recursos de negocio y las rutas de sesión/CSRF compatibles con Sanctum. Los endpoints y ejemplos JSON se definirán en `docs/api.md` antes de su implementación; no hay endpoints disponibles actualmente.
+
+Las operaciones de asignación y transición tendrán entradas específicas. No se permitirá que una actualización genérica cambie cualquier atributo del ticket.
+
+Se diferenciarán errores de autenticación (401), autorización (403), recurso ausente o fuera del ámbito visible (404), sesión/CSRF (419), validación (422), límite de solicitudes (429) y fallos internos (500). La forma exacta del error de concurrencia se decidirá al definir el contrato. No se expondrán trazas ni SQL al cliente.
+
+## Docker de desarrollo
+
+| Servicio | Función | Puertos propuestos |
+| --- | --- | --- |
+| `frontend` | Node y Vite con recarga | Host `127.0.0.1:5173` a contenedor `5173` |
+| `nginx` | Entrada HTTP de Laravel | Host `127.0.0.1:8080` a contenedor `80` |
+| `backend` | PHP-FPM | `9000` dentro de la red Compose |
+| `mysql` | Persistencia | `3306` dentro de la red Compose |
+
+Todos los servicios se comunicarán mediante nombres DNS de Compose. El proxy de Vite utilizará `nginx:80`; Laravel utilizará `mysql:3306`; Nginx enviará FastCGI a `backend:9000`. `localhost` dentro de un contenedor identifica ese contenedor, no otro servicio.
+
+Nginx se incluye porque PHP-FPM no es un servidor HTTP. El puerto 8080 ofrece acceso local directo a la API para diagnóstico; el navegador usará normalmente la entrada de Vite. MySQL no se publicará al host por defecto.
+
+### Volúmenes y arranque
+
+- Volumen nombrado para los datos de MySQL.
+- Montajes del código para iterar sin reconstruir imágenes por cada cambio.
+- Volumen separado para `node_modules` Linux, evitando dependencias nativas del host Windows.
+- Dependencias PHP instaladas con Composer en el entorno contenedorizado.
+- Health check de MySQL y espera condicionada a su disponibilidad; comprobación HTTP de Laravel durante la verificación del entorno.
+- No ejecutar migraciones destructivas o seeders automáticamente al iniciar contenedores.
+
+La ordenación de arranque no garantiza recuperación frente a un fallo posterior. Véase [dependencias y health checks de Compose](https://docs.docker.com/compose/how-tos/startup-order/).
+
+### Variables previstas
+
+| Ubicación | Propósito |
+| --- | --- |
+| `.env` raíz | Variables utilizadas por Compose: puertos y configuración local de servicios. |
+| `backend/.env` | Clave de Laravel, conexión MySQL, sesiones, origen y configuración de Sanctum. |
+| `frontend/.env` | Configuración pública de compilación; la API usará rutas relativas. |
+
+Se documentará explícitamente cómo Compose transmite variables a cada servicio: su archivo `.env` no las inyecta por sí solo en todos los contenedores. Los `.env.example` incluirán marcadores; no se versionarán valores secretos. Cualquier variable `VITE_` se considera pública.
+
+## Herramientas del asistente
+
+- **Laravel Boost:** instalación obligatoria como dependencia de desarrollo cuando exista el backend. Se revisarán sus instrucciones y configuración generadas. La conexión ejecutará PHP dentro del contenedor, en el directorio Laravel.
+- **Context7:** configuración obligatoria para consultar documentación de React, TypeScript, Vite y bibliotecas utilizadas. Es una integración del asistente, no un servicio de negocio ni una dependencia de ejecución del frontend.
+
+Ambas instalaciones están pendientes. No se añadirán claves o rutas locales de un equipo a la configuración pública. Se verificará cada integración con una consulta real; no basta con instalar un paquete.
+
+## Producción y decisiones pendientes
+
+Producción utilizará React compilado, HTTPS y frontend/API bajo un mismo origen. No ejecutará el servidor de Vite ni montará el código del host. PHP-FPM y MySQL seguirán separados conceptualmente; el servicio de base de datos podría ser administrado según el destino.
+
+Se necesitarán imágenes reproducibles, dependencias sin herramientas de desarrollo, debug desactivado, secretos externos, respaldos con restauración comprobada y un procedimiento explícito de migraciones. No se ha elegido proveedor ni existe configuración de producción.
+
+Permanecen pendientes las versiones, herramientas de pruebas y formato del frontend, estrategia concreta de concurrencia, aprovisionamiento de cuentas reales y destino de despliegue. Las decisiones aprobadas se registran en [Decisiones](decisions.md).
