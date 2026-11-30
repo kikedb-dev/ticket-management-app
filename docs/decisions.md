@@ -252,4 +252,4 @@ Versiones instaladas el 2026-12-01: React 19.3, React Router 8.5, TanStack Query
 
 - Aprovisionamiento y recuperación de acceso para cuentas reales (fuera del MVP; vistas propuestas en el lienzo de diseño).
 - Proveedor, recursos, dominio, respaldos y procedimiento de despliegue (E6).
-- Visibilidad pública del repositorio y licencia (antes de usarlo en el portafolio).
+- Visibilidad pública del repositorio. La licencia ya está definida: MIT (`LICENSE`).

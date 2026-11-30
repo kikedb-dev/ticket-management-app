@@ -79,6 +79,7 @@ ticket-management-app/
 ├── .gitignore
 ├── compose.yaml
 ├── AGENTS.md
+├── LICENSE
 └── README.md
 ```
 
@@ -96,3 +97,7 @@ Las carpetas de código e infraestructura se crearán cuando tengan contenido. E
 - [Despliegue, ejecución local y minuta](docs/deployment.md)
 
 El contrato de la API está en [API](docs/api.md); se completa por etapas.
+
+## Licencia
+
+Distribuido bajo la licencia MIT. Ver [LICENSE](LICENSE).
