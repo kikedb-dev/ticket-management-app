@@ -71,7 +71,15 @@ Comandos para PowerShell, desde la raíz del repositorio. Verificado el 2026-12-
    docker compose exec backend php artisan migrate
    ```
 
-6. Abrir `http://127.0.0.1:5173`. Las dependencias del frontend se instalan solas la primera vez que arranca el servicio `frontend`; puede tardar un par de minutos.
+6. Opcional: cargar los datos de demostración. Primero definir `DEMO_USER_PASSWORD` en `backend/.env` (contraseña local, no reutilizar una real) y luego:
+
+   ```powershell
+   docker compose exec backend php artisan db:seed
+   ```
+
+   Solo funciona sobre una base sin tickets. Las cuentas creadas se listan en [Modelo de datos](database.md#implementación-e2-01).
+
+7. Abrir `http://127.0.0.1:5173`. Las dependencias del frontend se instalan solas la primera vez que arranca el servicio `frontend`; puede tardar un par de minutos.
 
 **Uso diario**
 
@@ -240,3 +248,23 @@ Resultados:
 | Puerto de MySQL publicado | No |
 
 Incidencia: en Windows, Git tenía `core.autocrlf=true` y el clon recibió los archivos de `frontend/` con finales de línea CRLF; Prettier espera LF. El backend no se vio afectado porque Laravel incluye su propio `.gitattributes` con `eol=lf`. Se cambió el `.gitattributes` de la raíz a `* text=auto eol=lf`; con ese ajuste, `format:check` pasó en el clon. El repositorio no requirió renormalizar archivos (ninguno tenía CRLF guardado).
+
+### 2026-12-01 · E2-01 · Esquema, factories y seeders
+
+```powershell
+docker compose exec backend php artisan migrate
+docker compose exec backend php artisan db:seed
+```
+
+Resultado en la base de desarrollo `tickets`:
+
+| Comprobación | Resultado |
+| --- | --- |
+| Migraciones nuevas | `users` (+`role`, `locale`), `tickets`, `comments` y `ticket_activities` aplicadas sin borrar datos |
+| `db:seed` | 6 cuentas (1 admin, 2 agentes, 3 solicitantes), 12 tickets (5 abiertos, 3 en progreso, 4 resueltos), 7 comentarios y 38 eventos de historial |
+| Segundo `db:seed` | Rechazado ("La base ya contiene tickets"); los 12 tickets se mantienen |
+| `php artisan test` | 15 pruebas aprobadas sobre `tickets_test` |
+| Cobertura | 90,3 % |
+| Larastan nivel 5 y Pint | Sin errores |
+
+Incidencia: Larastan no infería el tipo enum de `role` y `locale` a partir de `casts()`; se agregaron anotaciones `@property` en los modelos. Una prueba comparaba el JSON de `changes` con orden fijo de claves y MySQL lo reordena; se cambió a una comparación independiente del orden.

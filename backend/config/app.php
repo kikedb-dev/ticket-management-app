@@ -123,4 +123,17 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Datos de demostración
+    |--------------------------------------------------------------------------
+    |
+    | Contraseña común de las cuentas que crea DemoSeeder. Se define en el
+    | .env local y nunca se versiona (docs/database.md). Sin ella, el seeder
+    | se detiene.
+    |
+    */
+
+    'demo_user_password' => env('DEMO_USER_PASSWORD'),
+
 ];

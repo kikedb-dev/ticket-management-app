@@ -1,6 +1,6 @@
 # Modelo de datos
 
-Estado: modelo conceptual y lógico aprobado el 2026-12-01 (E0-02). Existen solo las tablas técnicas del scaffold (`users`, `sessions` y `cache`); las tablas del dominio se crean en E2 y E3.
+Estado: modelo aprobado el 2026-12-01 (E0-02) e implementado en E2-01: migraciones de `users` (con `role` y `locale`), `tickets`, `comments` y `ticket_activities`, enums de PHP en `backend/app/Enums/`, modelos, factories y seeder de demostración, verificados con pruebas sobre `tickets_test`. Las reglas de transición, asignación y concurrencia se implementan en E3.
 
 ## Entidades
 
@@ -111,3 +111,25 @@ Se propone usar sesiones en MySQL. Su tabla y otros elementos técnicos necesari
 6. Documentar cuáles seeders son repetibles y sus efectos antes de ejecutarlos. No usar reinicializaciones destructivas como instrucción habitual para datos existentes.
 
 Las migraciones y seeders se ejecutarán explícitamente. Ninguna instrucción de este documento autoriza una operación sobre una base existente.
+
+### Implementación (E2-01)
+
+| Elemento | Detalle |
+| --- | --- |
+| Enums | `UserRole`, `TicketStatus`, `TicketPriority`, `TicketActivityEvent` y `Locale`, guardados como texto |
+| Asignación en bloque | `User` acepta nombre, correo y contraseña; `Ticket` solo título y descripción; `Comment` solo el texto. Rol, idioma, estado, prioridad, responsable, fechas y versión los fija el servidor |
+| Claves foráneas | `restrictOnDelete` en todas: no se puede eliminar un usuario o ticket con registros relacionados |
+| `ticket_activities` | Sin `updated_at`; `changes` en JSON con valores `from` y `to` |
+| Factories | `User`: `admin()`, `agent()` y `english()`. `Ticket`: `assigned()`, `inProgress()`, `resolved()` y `priority()`, que respetan RN-04 y RN-07 |
+
+**Seeder de demostración (`DemoSeeder`)**
+
+- Crea 1 administradora, 2 agentes y 3 solicitantes con correos ficticios `@demo.test`, y 12 tickets en los tres estados con comentarios e historial coherentes (cada cambio incrementa `version`).
+- Usa la contraseña de `DEMO_USER_PASSWORD` del `backend/.env` local; si no está definida, se detiene sin crear datos.
+- **No es repetible:** si ya existen tickets, se niega a ejecutarse y no modifica nada. Para recargar desde cero se usa `php artisan migrate:fresh --seed`, que **borra todos los datos** de la base de desarrollo.
+
+| Cuenta | Rol |
+| --- | --- |
+| `admin@demo.test` | Administradora |
+| `marta.soto@demo.test`, `javier.rojas@demo.test` | Agentes |
+| `diego.fuentes@demo.test`, `laura.pino@demo.test`, `tomas.vera@demo.test` | Solicitantes |

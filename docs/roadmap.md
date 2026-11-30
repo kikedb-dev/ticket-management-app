@@ -13,7 +13,7 @@ Estado actualizado: 2026-12-01. El calendario de cuatro semanas es orientativo; 
 | React | Scaffold creado en `frontend/` con las librerías de DEC-009; recarga y proxy verificados |
 | Laravel Boost y Context7 | Instalados; servidores MCP verificados por línea de comandos; falta la prueba desde Claude Code |
 | Docker Compose | Cinco servicios verificados el 2026-12-01 (incluye phpMyAdmin), también desde un clon limpio (E1-06) |
-| Funcionalidades y pruebas | No implementadas |
+| Funcionalidades y pruebas | Esquema del dominio, factories y seeder de demostración implementados (E2-01); sesión, permisos y endpoints pendientes |
 | Producción / CI | No configurados |
 
 ## Semana 1 — Definición y entorno
