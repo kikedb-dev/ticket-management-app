@@ -1,14 +1,14 @@
 # Roadmap
 
-Estado actualizado: 2026-11-23. El calendario de cuatro semanas es orientativo; no constituye una fecha de entrega ni una estimación cerrada.
+Estado actualizado: 2026-11-30. El calendario de cuatro semanas es orientativo; no constituye una fecha de entrega ni una estimación cerrada.
 
 ## Estado real
 
 | Entregable | Estado |
 | --- | --- |
 | Línea base documental | Redactada; pendiente de revisión |
-| Inicialización de Git y primer commit | Pendientes; el responsable del proyecto los realiza |
-| Versiones y herramientas locales | Pendientes de verificación |
+| Inicialización de Git y primer commit | Realizados por el responsable del proyecto en la rama `main`; sin repositorio remoto configurado |
+| Versiones y herramientas locales | Definidas en DEC-009; instalación pendiente |
 | Laravel y React | No creados |
 | Laravel Boost y Context7 | Acordados; no instalados ni verificados |
 | Docker Compose | No configurado |

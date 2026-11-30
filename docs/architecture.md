@@ -173,4 +173,4 @@ Producción utilizará React compilado, HTTPS y frontend/API bajo un mismo orige
 
 Se necesitarán imágenes reproducibles, dependencias sin herramientas de desarrollo, debug desactivado, secretos externos, respaldos con restauración comprobada y un procedimiento explícito de migraciones. No se ha elegido proveedor ni existe configuración de producción.
 
-Permanecen pendientes las versiones, herramientas de pruebas y formato del frontend, estrategia concreta de concurrencia, aprovisionamiento de cuentas reales y destino de despliegue. Las decisiones aprobadas se registran en [Decisiones](decisions.md).
+Las versiones y herramientas están definidas en DEC-009. Permanecen pendientes la estrategia concreta de concurrencia, el aprovisionamiento de cuentas reales y el destino de despliegue. Las decisiones aprobadas se registran en [Decisiones](decisions.md).

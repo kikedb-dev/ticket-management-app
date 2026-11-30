@@ -25,13 +25,14 @@ Dashboard, notificaciones por correo, adjuntos, categorías configurables, audit
 
 | Área | Selección |
 | --- | --- |
-| Backend | PHP, Laravel, API REST, Sanctum, Eloquent y MySQL |
-| Frontend | React, TypeScript, Vite y React Router |
-| Entorno local | Docker Compose, PHP-FPM y Nginx |
+| Backend | PHP 8.5, Laravel 13, API REST, Sanctum, Eloquent y MySQL 8.4 |
+| Frontend | React 19, TypeScript, Vite 8, React Router, TanStack Query, React Hook Form, Zod y Tailwind CSS 4 |
+| Entorno local | Docker Compose, PHP-FPM, Nginx y Node 26 |
+| Calidad | Pest, Larastan, Pint, Vitest, ESLint y Prettier |
 | Asistencia al desarrollo | Laravel Boost y Context7 |
 | Documentación | Markdown y Mermaid |
 
-Las versiones se verificarán antes de instalar dependencias. Todavía no se han fijado versiones, creado archivos de bloqueo ni seleccionado herramientas concretas de pruebas del frontend.
+Las versiones y herramientas están definidas en [DEC-009](docs/decisions.md#dec-009--versiones-y-herramientas-del-entorno), pero todavía no se han instalado ni creado archivos de bloqueo.
 
 Boost será una dependencia de desarrollo del backend. Context7 será una integración de documentación para asistentes, independiente de la ejecución del frontend. Ambos están acordados, pero **pendientes de instalación y verificación**.
 
@@ -53,7 +54,7 @@ La siguiente etapa documentará un procedimiento comprobado para configurar vari
 
 ## Pruebas
 
-Todavía no existe una suite ejecutable. Se planifican pruebas de autenticación, autorización por recurso, validación, transiciones, filtros y persistencia, además de un recorrido integral desde el navegador. Cada funcionalidad incorporará sus comprobaciones antes de considerarse terminada.
+Todavía no existe una suite ejecutable. Se planifican pruebas de autenticación, autorización por recurso, validación, transiciones, filtros y persistencia, además de un recorrido integral desde el navegador. Cada funcionalidad incorporará sus comprobaciones antes de considerarse terminada. Los comandos previstos y la medición de cobertura se describen en [Pruebas](docs/testing.md).
 
 ## Estructura actual
 
@@ -64,7 +65,8 @@ ticket-management-app/
 │   ├── architecture.md
 │   ├── database.md
 │   ├── decisions.md
-│   └── roadmap.md
+│   ├── roadmap.md
+│   └── testing.md
 ├── AGENTS.md
 └── README.md
 ```
@@ -78,5 +80,6 @@ Las carpetas de código e infraestructura se crearán cuando tengan contenido. E
 - [Modelo de datos](docs/database.md)
 - [Decisiones técnicas](docs/decisions.md)
 - [Roadmap y estado de avance](docs/roadmap.md)
+- [Pruebas y cobertura](docs/testing.md)
 
 El contrato de API y el procedimiento de instalación se incorporarán a `docs/api.md` y `docs/deployment.md` durante las etapas correspondientes. Actualmente esos archivos no existen.

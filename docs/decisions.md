@@ -118,10 +118,56 @@ Este registro distingue decisiones acordadas, diseño inicial para revisión y a
 
 **Consecuencias:** cada tarea requiere alcance, aceptación, propuesta técnica y aprobación antes de implementación. No hay commits, pushes o publicaciones como efecto automático del trabajo.
 
+## DEC-009 — Versiones y herramientas del entorno
+
+**Estado:** acordada el 2026-11-30; instalación y verificación pendientes (E1). Las versiones exactas de parche quedarán fijadas en `composer.lock` y `package-lock.json` al crear los scaffolds.
+
+**Contexto:** antes de crear los scaffolds se necesitan versiones compatibles entre sí y con soporte vigente durante el desarrollo del MVP.
+
+**Alternativas evaluadas:** PHP 8.4 o 8.5; imagen oficial de PHP o imágenes de terceros; Node 24 o 26; npm o pnpm; Xdebug o PCOV; Mailtrap o Mailpit; base de pruebas en el mismo servidor MySQL o en un contenedor aparte.
+
+**Decisión — backend e infraestructura:**
+
+| Componente | Selección |
+| --- | --- |
+| PHP | 8.5, imagen oficial `php:8.5-fpm` con las extensiones necesarias declaradas en su Dockerfile |
+| Framework | Laravel 13 (admite PHP 8.3 a 8.5) |
+| Base de datos | MySQL 8.4 LTS, imagen oficial `mysql:8.4` |
+| Base de pruebas | Segunda base en el mismo servidor MySQL, exclusiva para la suite |
+| Autenticación | Laravel Sanctum (sesiones de SPA) |
+| Asistencia | Laravel Boost como dependencia de desarrollo; `laravel/mcp` llega solo como dependencia de Boost |
+| Pruebas | Pest (versión compatible con Laravel 13 y PHP 8.5, confirmada al instalar) |
+| Cobertura | PCOV, solo en la imagen de desarrollo |
+| Análisis estático | Larastan, empezando en nivel 5 |
+| Formato PHP | Laravel Pint |
+
+**Decisión — frontend:**
+
+| Componente | Selección |
+| --- | --- |
+| Entorno | Node 26 LTS, imagen `node:26-alpine`; npm como gestor |
+| Base | React 19, TypeScript y Vite 8, con React Compiler |
+| Navegación | React Router |
+| Datos del servidor | TanStack Query sobre axios |
+| Formularios | React Hook Form con esquemas Zod para las reglas de RN-09 |
+| Estilos | Tailwind CSS 4 |
+| Componentes accesibles | shadcn/ui, incorporando solo los componentes utilizados |
+| Pruebas | Vitest y Testing Library; recorrido integral con Pest Browser |
+| Lint y formato | ESLint y Prettier |
+
+**Correo:** el MVP no envía correos. Si se aprueban las vistas de correo, se usará Mailpit para desarrollo local y Mailtrap para un ambiente de pruebas compartido.
+
+**Excluidos:** Laravel Reverb, porque el MVP no tiene requisitos de tiempo real; `laravel/mcp` como dependencia directa, porque la aplicación no expone un servidor MCP propio.
+
+**Justificación:** PHP 8.5 mantiene soporte activo hasta diciembre de 2027, frente al cierre del soporte activo de PHP 8.4 en diciembre de 2026. MySQL 8.4 y Node 26 son líneas LTS. Las herramientas del frontend cubren estados de carga y error, validación compartida y accesibilidad sin desarrollar esas capacidades desde cero.
+
+**Consecuencias:** la compatibilidad de Pest y de cada paquete con PHP 8.5 se confirma al instalar; si falla, se registra la versión alternativa en esta decisión. Las herramientas descartadas requieren una nueva decisión para incorporarse. El procedimiento de pruebas se describe en [Pruebas](testing.md).
+
+**Referencias:** [Notas de versión de Laravel 13](https://laravel.com/docs/13.x/releases), [versiones soportadas de PHP](https://www.php.net/supported-versions.php), [ciclo de vida de MySQL](https://dev.mysql.com/doc/refman/8.4/en/mysql-releases.html), [calendario de Node.js](https://nodejs.org/en/about/previous-releases), [Vite 8](https://vite.dev/blog/announcing-vite8.html), [Laravel Boost](https://laravel.com/docs/13.x/boost).
+
 ## Decisiones aún pendientes
 
-- Versiones compatibles de PHP, Laravel, MySQL, Node y paquetes frontend; imágenes y archivos de bloqueo.
-- Herramientas de pruebas, lint y formato, priorizando las convenciones de los scaffolds elegidos.
+- Umbral mínimo de cobertura exigido a la suite.
 - Contrato exacto de endpoints, JSON y respuesta de concurrencia.
 - Mecanismo concreto para impedir actualizaciones concurrentes incompatibles.
 - Aprovisionamiento y recuperación de acceso para cuentas reales.
