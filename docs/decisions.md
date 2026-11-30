@@ -187,7 +187,7 @@ Versiones instaladas el 2026-12-01: React 19.3, React Router 8.5, TanStack Query
 
 ## DEC-010 — Idioma de la interfaz y zona horaria
 
-**Estado:** acordada el 2026-11-30; implementación pendiente (E2 y E4).
+**Estado:** acordada el 2026-11-30. Backend implementado y verificado en E2-05 (2026-12-01); interfaz pendiente (E4-06).
 
 **Contexto:** el responsable pidió que la aplicación funcione en español por defecto y que cada usuario pueda trabajar en inglés. Los usuarios operan en Chile.
 

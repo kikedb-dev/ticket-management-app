@@ -86,6 +86,25 @@ Devuelve la cuenta con la sesión iniciada.
 | `200` | Sesión iniciada |
 | `401` | Sin sesión |
 
+### `PATCH /api/v1/me/locale` · Verificado
+
+Cambia el idioma de trabajo de la propia cuenta (RF-16). Se aplica desde la solicitud siguiente y se mantiene entre sesiones.
+
+Solicitud:
+
+```json
+{ "locale": "en" }
+```
+
+| Respuesta | Caso |
+| --- | --- |
+| `200` | Idioma guardado. Cuerpo: el usuario actual con el nuevo `locale` |
+| `401` | Sin sesión |
+| `419` | Falta el token CSRF |
+| `422` | `locale` ausente o distinto de `es` o `en` |
+
+Solo se modifica `locale`; cualquier otro campo enviado se ignora.
+
 ## Formato de errores
 
 | Código | Significado | Cuerpo |
@@ -99,7 +118,13 @@ Devuelve la cuenta con la sesión iniciada.
 | `429` | Demasiados intentos | `{"message": "..."}` y encabezado `Retry-After` |
 | `500` | Error inesperado | `{"message": "..."}` sin detalles internos |
 
-Pendiente (E2-04 y E2-05):
+### Idioma de los mensajes
 
-- Con `APP_DEBUG=true` (solo desarrollo), Laravel agrega a algunos errores el nombre de la excepción y la traza. En producción `APP_DEBUG` debe ser `false`; la interfaz solo debe leer `message` y `errors`.
-- Los mensajes de `401` y `419` todavía salen en inglés ("Unauthenticated.", "CSRF token mismatch."). Se traducirán junto con el idioma por cuenta (E2-05).
+Los mensajes (`message` y `errors`) llegan en el idioma de la cuenta con sesión iniciada; sin sesión, en español (RN-15, DEC-010). Los mensajes de `401` y `419` son propios de la aplicación (`backend/lang/*/errors.php`) y no incluyen detalles internos:
+
+| Código | Español | Inglés |
+| --- | --- | --- |
+| `401` | Debes iniciar sesión para continuar. | You must sign in to continue. |
+| `419` | Tu sesión expiró. Vuelve a iniciar sesión. | Your session has expired. Please sign in again. |
+
+Con `APP_DEBUG=true` (solo desarrollo), Laravel agrega a otros errores el nombre de la excepción y la traza. En producción `APP_DEBUG` debe ser `false`; la interfaz solo debe leer `message` y `errors`.

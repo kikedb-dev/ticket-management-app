@@ -283,3 +283,19 @@ Comprobaciones:
 | Cookie de sesión | `HttpOnly` |
 
 Observaciones registradas en [API](api.md#formato-de-errores): en desarrollo los errores incluyen el nombre de la excepción (`APP_DEBUG=true`) y los mensajes de `401` y `419` están en inglés.
+
+### 2026-12-01 · E2-05 · Idioma por cuenta en el backend
+
+Cambios: middleware `SetLocale` en los grupos `web` y `api`, endpoint `PATCH /api/v1/me/locale`, mensajes propios de `401` y `419` en `lang/es/errors.php` y `lang/en/errors.php`, y nombres de campos en `lang/*/fields.php`.
+
+Comprobaciones:
+
+| Comprobación | Resultado |
+| --- | --- |
+| `php artisan test` | 34 pruebas aprobadas; cobertura 96,5 % |
+| Larastan nivel 5 y Pint | Sin errores |
+| `401` sin sesión, por el proxy de Vite | "Debes iniciar sesión para continuar." |
+| `419` sin sesión | "Tu sesión expiró. Vuelve a iniciar sesión." |
+| Cuenta `marta.soto@demo.test` cambiada a `en` | `419` y `422` en inglés; luego devuelta a `es` |
+
+Incidencia: el mensaje de validación en español mostraba el nombre técnico `locale`; se agregaron nombres de campo traducidos (`idioma` / `language`).

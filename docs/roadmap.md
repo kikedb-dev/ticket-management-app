@@ -13,7 +13,7 @@ Estado actualizado: 2026-12-01. El calendario de cuatro semanas es orientativo; 
 | React | Scaffold creado en `frontend/` con las librerías de DEC-009; recarga y proxy verificados |
 | Laravel Boost y Context7 | Instalados; servidores MCP verificados por línea de comandos; falta la prueba desde Claude Code |
 | Docker Compose | Cinco servicios verificados el 2026-12-01 (incluye phpMyAdmin), también desde un clon limpio (E1-06) |
-| Funcionalidades y pruebas | Esquema, factories y seeder (E2-01); login, logout y usuario actual con Sanctum (E2-02). Idioma por cuenta, permisos y endpoints de tickets pendientes |
+| Funcionalidades y pruebas | Esquema, factories y seeder (E2-01); sesión con Sanctum (E2-02); idioma por cuenta en el backend (E2-05). Permisos y endpoints de tickets pendientes |
 | Producción / CI | No configurados |
 
 ## Semana 1 — Definición y entorno

@@ -1,0 +1,7 @@
+<?php
+
+// Nombres de campos propios de la aplicación usados en mensajes de validación. No los genera laravel-lang.
+
+return [
+    'locale' => 'idioma',
+];
