@@ -9,10 +9,10 @@ Estado actualizado: 2026-11-30. El calendario de cuatro semanas es orientativo; 
 | Línea base documental | Redactada; pendiente de revisión |
 | Inicialización de Git y primer commit | Realizados por el responsable del proyecto; remoto `origin` en GitHub; desarrollo en la rama `develop` |
 | Versiones y herramientas locales | Definidas en DEC-009 |
-| Laravel | Scaffold creado en `backend/` con Sanctum, Pest, Larastan y Pint; conexión a MySQL pendiente de E1-04 |
-| React | Scaffold creado en `frontend/` con las librerías de DEC-009; proxy y recarga pendientes de verificar en E1-04 |
+| Laravel | Scaffold creado en `backend/` con Sanctum, Pest, Larastan y Pint; conectado a MySQL |
+| React | Scaffold creado en `frontend/` con las librerías de DEC-009; recarga y proxy verificados |
 | Laravel Boost y Context7 | Acordados; no instalados ni verificados |
-| Docker Compose | No configurado |
+| Docker Compose | Cinco servicios verificados el 2026-12-01 (incluye phpMyAdmin); falta la prueba desde un clon limpio (E1-06) |
 | Funcionalidades y pruebas | No implementadas |
 | Producción / CI | No configurados |
 

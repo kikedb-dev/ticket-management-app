@@ -4,7 +4,7 @@ Proyecto de aplicación web para centralizar solicitudes internas de soporte, in
 
 ## Estado del proyecto
 
-**Etapa actual: preparación del entorno (E1).** Existen los scaffolds de Laravel en `backend/` y de React en `frontend/`, sin funcionalidades del dominio. Todavía no hay infraestructura Docker ni una forma verificada de ejecutar la aplicación completa.
+**Etapa actual: preparación del entorno (E1).** Existen los scaffolds de Laravel en `backend/` y de React en `frontend/`, sin funcionalidades del dominio. El entorno de desarrollo con Docker Compose está operativo.
 
 Esta documentación constituye una línea base para revisión. No acredita funcionalidades implementadas ni un despliegue en producción.
 
@@ -49,7 +49,7 @@ Para la futura ejecución local se prevén Git y Docker con Docker Compose. En W
 
 ## Instalación y ejecución
 
-**Aún no disponibles.** Existen `backend/` y `frontend/`, pero no un archivo `compose.yaml` que se pueda ejecutar. El avance y los comandos ejecutados se registran en la [minuta de despliegue](docs/deployment.md).
+El entorno de desarrollo se levanta con Docker Compose (frontend, Nginx, PHP-FPM, MySQL y phpMyAdmin). El procedimiento paso a paso y la minuta de lo ejecutado están en [Despliegue](docs/deployment.md). La aplicación todavía no tiene funcionalidades del dominio.
 
 La siguiente etapa documentará un procedimiento comprobado para configurar variables, construir imágenes, instalar dependencias, generar la clave de Laravel, aplicar migraciones y cargar datos de demostración.
 
@@ -63,6 +63,7 @@ Existe una suite inicial mínima en `backend/` (Pest) y en `frontend/` (Vitest).
 ticket-management-app/
 ├── backend/          # Scaffold de Laravel 13 (API)
 ├── frontend/         # Scaffold de React 19 + TypeScript + Vite 8
+├── docker/           # Imagen de PHP y configuración de Nginx y MySQL
 ├── docs/
 │   ├── requirements.md
 │   ├── architecture.md
@@ -71,7 +72,9 @@ ticket-management-app/
 │   ├── roadmap.md
 │   ├── testing.md
 │   └── deployment.md
+├── .env.example
 ├── .gitignore
+├── compose.yaml
 ├── AGENTS.md
 └── README.md
 ```

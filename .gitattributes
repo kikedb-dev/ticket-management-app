@@ -1,2 +1,7 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Los scripts y la configuración que se ejecutan dentro de contenedores Linux usan finales de línea LF.
+*.sh text eol=lf
+docker/** text eol=lf
+compose.yaml text eol=lf

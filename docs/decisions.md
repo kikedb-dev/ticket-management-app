@@ -46,7 +46,7 @@ Este registro distingue decisiones acordadas, diseño inicial para revisión y a
 
 **Referencia:** [Autenticación de SPA con Sanctum](https://laravel.com/docs/sanctum#spa-authentication).
 
-## DEC-004 — Docker de desarrollo con cuatro servicios
+## DEC-004 — Docker de desarrollo con cinco servicios
 
 **Estado:** diseño inicial para revisión; implementación pendiente.
 
@@ -59,6 +59,8 @@ Este registro distingue decisiones acordadas, diseño inicial para revisión y a
 **Justificación:** separa procesos y proporciona una entrada HTTP para PHP-FPM. El proxy de Vite simplifica la comunicación del navegador durante desarrollo.
 
 **Consecuencias:** comprobar montajes y recarga en Windows, health checks y ejecución de herramientas PHP dentro del contenedor. La configuración local no será la configuración de producción.
+
+**Implementación 2026-12-01:** `compose.yaml` con imágenes `mysql:8.4`, `nginx:1.30-alpine`, `node:26-alpine` (sin Dockerfile propio) y una imagen propia de PHP 8.5 en `docker/php/`. Las credenciales se definen una vez en el `.env` de la raíz y Compose las entrega a cada servicio. Detalle y resultados en [Despliegue](deployment.md).
 
 **Actualización 2026-11-30:** se agrega un quinto servicio, phpMyAdmin, solo para desarrollo y publicado en `127.0.0.1:8081`, para revisar datos durante las pruebas manuales. Se conecta a MySQL por la red interna, por lo que MySQL sigue sin publicarse. No forma parte de producción.
 

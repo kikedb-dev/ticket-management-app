@@ -1,6 +1,6 @@
 # Pruebas
 
-Estado: procedimiento propuesto. Todavía no existe una suite ejecutable ni los servicios de Docker; los comandos se verificarán durante la etapa E1 y este documento se actualizará con los resultados reales.
+Estado: los comandos de esta página se verificaron el 2026-12-01 con Docker Compose (ver la minuta en [Despliegue](deployment.md)). La suite todavía contiene solo pruebas del scaffold; las pruebas del dominio llegan desde E2.
 
 Las herramientas se definen en [DEC-009](decisions.md#dec-009--versiones-y-herramientas-del-entorno).
 
@@ -15,17 +15,18 @@ Las herramientas se definen en [DEC-009](decisions.md#dec-009--versiones-y-herra
 
 ## Base de datos de pruebas
 
-La suite usa una segunda base en el mismo servidor MySQL, exclusiva para pruebas. Su nombre y credenciales se definirán en la configuración de pruebas de Laravel, separada de `backend/.env`.
+La suite usa `tickets_test`, una segunda base en el mismo servidor MySQL, exclusiva para pruebas. MySQL la crea la primera vez que inicia y le da permisos al usuario de la aplicación.
 
 - Las pruebas pueden vaciar y recrear esa base en cada ejecución.
 - Nunca deben apuntar a la base de desarrollo ni a datos reales.
-- Si la configuración de pruebas no está disponible, la suite debe fallar en lugar de usar la base de desarrollo.
+- `backend/phpunit.xml` fija la base con `<server name="DB_DATABASE" value="tickets_test" force="true"/>`. Se usa `<server>` y no `<env>` porque Docker Compose define `DB_DATABASE=tickets` como variable del contenedor y Laravel la leería primero.
+- La prueba `tests/Feature/TestDatabaseTest.php` falla si la suite apunta a otra base. No debe eliminarse.
 
-## Comandos previstos
+## Comandos
 
 PHP y Node se ejecutan dentro de los contenedores, no en el equipo anfitrión. Los nombres de servicio corresponden a [Arquitectura](architecture.md#docker-de-desarrollo).
 
-| Objetivo | Comando previsto |
+| Objetivo | Comando |
 | --- | --- |
 | Pruebas del backend | `docker compose exec backend php artisan test` |
 | Un archivo o filtro | `docker compose exec backend php artisan test --filter=NombreDeLaPrueba` |
@@ -40,7 +41,7 @@ PHP y Node se ejecutan dentro de los contenedores, no en el equipo anfitrión. L
 | Formato del frontend (solo revisar) | `docker compose exec frontend npm run format:check` |
 | Compilación de producción | `docker compose exec frontend npm run build` |
 
-El umbral mínimo de cobertura está pendiente de decisión. Los scripts de npm ya existen en `frontend/package.json`; mientras no exista el servicio de Docker, se ejecutaron en un contenedor temporal (ver [Despliegue](deployment.md)).
+El umbral mínimo de cobertura está pendiente de decisión. Los servicios deben estar levantados (`docker compose up -d`).
 
 ## Cobertura de código y PCOV
 

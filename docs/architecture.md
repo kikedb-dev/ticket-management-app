@@ -61,8 +61,9 @@ ticket-management-app/
 │   └── .env.example
 ├── docker/
 │   ├── php/Dockerfile
+│   ├── php/conf.d/dev.ini
 │   ├── nginx/default.conf
-│   └── frontend/Dockerfile
+│   └── mysql/init/01-create-test-database.sh
 ├── docs/
 ├── .dockerignore
 ├── .editorconfig

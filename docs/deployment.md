@@ -1,6 +1,6 @@
 # Despliegue y ejecución local
 
-Estado: documento en construcción. Existen los scaffolds de `backend/` y `frontend/`, pero todavía no hay `compose.yaml` (E1-04). El procedimiento de ejecución local se verificará desde un clon limpio en E1-06. No existe configuración de producción (E6).
+Estado: el entorno de desarrollo con Docker Compose funciona y fue verificado el 2026-12-01 (E1-04). Falta repetir el procedimiento desde un clon limpio (E1-06). No existe configuración de producción (E6).
 
 Este documento reúne dos cosas:
 
@@ -16,38 +16,82 @@ Este documento reúne dos cosas:
 
 No es necesario instalar PHP, Composer ni Node en el equipo: se ejecutan dentro de contenedores con las versiones de [DEC-009](decisions.md#dec-009--versiones-y-herramientas-del-entorno). En Windows se requiere Docker Desktop con contenedores Linux.
 
-## Servicios previstos
+## Servicios
 
-| Servicio | Imagen base | Acceso desde el equipo |
-| --- | --- | --- |
-| `frontend` | `node:26-alpine` | `http://127.0.0.1:5173` |
-| `nginx` | Nginx | `http://127.0.0.1:8080` |
-| `backend` | `php:8.5-fpm` con `pdo_mysql`, `bcmath`, `intl` y PCOV | Solo red interna |
-| `mysql` | `mysql:8.4` | Solo red interna |
-| `phpmyadmin` | phpMyAdmin | `http://127.0.0.1:8081` (solo desarrollo) |
+| Servicio | Imagen | Acceso desde el equipo | Función |
+| --- | --- | --- | --- |
+| `frontend` | `node:26-alpine` | `http://127.0.0.1:5173` | Vite con recarga en caliente; reenvía `/api`, `/sanctum`, `/login`, `/logout` y `/up` a Nginx |
+| `nginx` | `nginx:1.30-alpine` | `http://127.0.0.1:8080` | Entrada HTTP de Laravel |
+| `backend` | Propia (`docker/php/Dockerfile`, basada en `php:8.5-fpm`) | Solo red interna | Laravel con `pdo_mysql`, `bcmath`, `intl`, `zip` y PCOV |
+| `mysql` | `mysql:8.4` | Solo red interna | Bases `tickets` y `tickets_test`, datos en el volumen `mysql-data` |
+| `phpmyadmin` | `phpmyadmin:5.2` | `http://127.0.0.1:8081` | Revisión manual de datos, solo en desarrollo |
+
+Todos los puertos se publican en `127.0.0.1`: solo se accede desde el propio equipo. Los puertos pueden cambiarse en el `.env` de la raíz.
 
 ## Variables de entorno
 
-| Archivo | Variables relevantes |
+| Archivo | Contenido |
 | --- | --- |
-| `backend/.env` (copia de `backend/.env.example`) | `APP_KEY`, `APP_LOCALE=es`, conexión `DB_*` al servicio `mysql`, `SESSION_DRIVER=database`, `QUEUE_CONNECTION=sync` |
-| Entorno del servicio `frontend` | `API_PROXY_TARGET` (por defecto `http://nginx:80`) y `WATCH_POLLING=true` para detectar cambios en carpetas montadas desde Windows |
+| `.env` de la raíz (copia de `.env.example`) | Nombre de las bases, usuario y contraseñas de MySQL y puertos. Compose entrega estos valores a MySQL, Laravel y phpMyAdmin |
+| `backend/.env` (copia de `backend/.env.example`) | `APP_KEY`, idioma, sesiones y demás configuración de Laravel. La conexión `DB_*` la sobrescribe Compose |
+| Entorno del servicio `frontend` (en `compose.yaml`) | `API_PROXY_TARGET=http://nginx:80` y `WATCH_POLLING=true` para detectar cambios en carpetas montadas desde Windows |
 
 Los archivos `.env` no se versionan. El frontend no usa variables `VITE_`: la API se consume con rutas relativas a través del proxy de Vite.
 
-## Procedimiento de ejecución local (previsto)
+## Procedimiento de ejecución local
 
-Se completará y verificará en E1-04 y E1-06:
+Comandos para PowerShell, desde la raíz del repositorio. Verificado el 2026-12-01 en el equipo de desarrollo; pendiente de repetir desde un clon limpio (E1-06).
 
-1. Clonar el repositorio y cambiar a la rama `develop`.
-2. Copiar `backend/.env.example` a `backend/.env` y definir la contraseña local de la base.
-3. Construir y levantar los servicios con Docker Compose.
-4. Instalar dependencias de PHP y Node dentro de sus contenedores.
-5. Generar `APP_KEY` y ejecutar las migraciones de forma explícita.
-6. Opcional: cargar los datos de demostración con los seeders.
-7. Abrir `http://127.0.0.1:5173`.
+**Primera vez**
 
-Las migraciones y los seeders nunca se ejecutan automáticamente al iniciar los contenedores.
+1. Copiar los archivos de ejemplo:
+
+   ```powershell
+   Copy-Item .env.example .env
+   Copy-Item backend/.env.example backend/.env
+   ```
+
+2. Editar `.env` de la raíz y escribir valores para `DB_PASSWORD` y `DB_ROOT_PASSWORD`. Son contraseñas locales de desarrollo; no reutilizar contraseñas reales.
+3. Construir y levantar los servicios. La primera vez descarga cerca de 1 GB:
+
+   ```powershell
+   docker compose up -d --build
+   ```
+
+4. Instalar las dependencias de PHP y generar la clave de Laravel:
+
+   ```powershell
+   docker compose exec backend composer install
+   docker compose exec backend php artisan key:generate
+   ```
+
+5. Crear las tablas (paso explícito, nunca automático):
+
+   ```powershell
+   docker compose exec backend php artisan migrate
+   ```
+
+6. Abrir `http://127.0.0.1:5173`. Las dependencias del frontend se instalan solas la primera vez que arranca el servicio `frontend`; puede tardar un par de minutos.
+
+**Uso diario**
+
+```powershell
+docker compose up -d
+```
+
+```powershell
+docker compose down
+```
+
+`docker compose down` detiene los servicios y conserva los datos. Para borrar también la base de datos local se usa `docker compose down -v`, que es destructivo y no se usa de forma habitual.
+
+**phpMyAdmin:** abrir `http://127.0.0.1:8081` e ingresar con el usuario `DB_USERNAME` y la contraseña `DB_PASSWORD` del `.env` de la raíz. Ese usuario ve `tickets` y `tickets_test`.
+
+**Notas**
+
+- MySQL crea `tickets_test` solo la primera vez que inicia con el volumen vacío (`docker/mysql/init/`).
+- Al iniciar, el servicio `backend` da permiso de escritura a `storage/` y `bootstrap/cache/`, porque PHP-FPM corre como `www-data` y las carpetas montadas llegan con dueño `root`.
+- Las migraciones y los seeders nunca se ejecutan automáticamente al iniciar los contenedores.
 
 ## Producción
 
@@ -95,3 +139,35 @@ Resultado:
 - shadcn/ui se adaptó a la paleta "Sobria y operativa" y a las tipografías Inter y Space Grotesk; se retiró la tipografía Geist que agrega por defecto.
 - Comprobaciones: `npm run typecheck`, `npm run lint` (0 avisos), `npm run test` (1 prueba aprobada), `npm run format:check` y `npm run build` sin errores. El bundle contiene la salida de React Compiler.
 - Pendiente de E1-04: recarga en caliente dentro de Docker y proxy hacia Nginx.
+
+### 2026-12-01 · E1-04 · Docker Compose de desarrollo
+
+```powershell
+Copy-Item .env.example .env   # contraseñas locales generadas al azar, no versionadas
+docker compose up -d --build
+docker compose exec backend composer install
+docker compose exec backend php artisan migrate
+```
+
+Incidencias y soluciones:
+
+- `docker-php-ext-install opcache` falló: en PHP 8.5 OPcache viene incluido y ya no se instala como extensión. Se quitó de la lista.
+- `/up` respondió 500 (`tempnam()`): PHP-FPM no podía escribir en `storage/`. Se agregó al arranque del servicio `backend` un `chmod` limitado a `storage/` y `bootstrap/cache/`.
+- La suite usaba la base `tickets` en lugar de `tickets_test`: Compose define `DB_DATABASE` como variable real del contenedor y Laravel la lee antes que el valor de `phpunit.xml`. Se cambió a `<server ... force="true">` y se agregó la prueba `TestDatabaseTest` que falla si la suite apunta a otra base.
+
+Comprobaciones:
+
+| Comprobación | Resultado |
+| --- | --- |
+| `docker compose ps` | 5 servicios en ejecución; `mysql` en estado *healthy* |
+| Extensiones de PHP | `pdo_mysql`, `bcmath`, `intl`, `zip`, `pcov` y OPcache |
+| `php artisan migrate` contra MySQL 8.4.11 | Tablas `users`, `sessions` y `cache` creadas en `tickets` |
+| `http://127.0.0.1:8080/up` | 200 |
+| `http://127.0.0.1:5173/` y `http://127.0.0.1:5173/up` (proxy) | 200 y 200 |
+| `http://127.0.0.1:8081` (phpMyAdmin) | 200; el usuario de la app ve `tickets` y `tickets_test` |
+| `php artisan test` | 3 pruebas aprobadas sobre `tickets_test` |
+| `php artisan test --coverage` (PCOV) | Reporte generado; cobertura total 33,3 % (solo código del scaffold) |
+| Larastan nivel 5 y Pint | Sin errores |
+| Recarga en caliente | Al editar `src/App.tsx`, Vite registró `hmr update` |
+| `docker compose down` y `up` | Las migraciones siguen aplicadas: los datos persisten |
+| Puerto de MySQL en el equipo | No publicado |
