@@ -171,3 +171,33 @@ Comprobaciones:
 | Recarga en caliente | Al editar `src/App.tsx`, Vite registró `hmr update` |
 | `docker compose down` y `up` | Las migraciones siguen aplicadas: los datos persisten |
 | Puerto de MySQL en el equipo | No publicado |
+
+### 2026-12-01 · E1-05 · Laravel Boost y Context7
+
+```powershell
+docker compose exec backend composer require laravel/boost --dev
+docker compose exec backend php artisan boost:install --guidelines --skills
+```
+
+Configuración aplicada:
+
+- `backend/boost.json`: agente Claude Code, guías y skills; sin configuración de MCP ni de Laravel Cloud.
+- `backend/.ai/guidelines/project.md`: reglas del proyecto que Boost incluye al inicio de `backend/AGENTS.md` (comandos dentro de Docker, base de pruebas, documentación y precedencia del `AGENTS.md` de la raíz).
+- `.mcp.json` en la raíz con dos servidores: `laravel-boost` (dentro del contenedor `backend`) y `context7` (remoto, sin clave).
+
+Revisión de archivos generados: las guías de Boost indicaban ejecutar Artisan directamente, crear documentación solo a pedido y recomendaban Laravel Cloud. Esas indicaciones quedan subordinadas a las reglas del proyecto. Las skills no contienen descargas, scripts ni claves.
+
+Comprobaciones:
+
+| Comprobación | Resultado |
+| --- | --- |
+| Servidor MCP de Boost (`initialize` y `tools/list` dentro del contenedor) | Responde con 9 herramientas: `database-schema`, `database-query`, `database-connections`, `read-log-entries`, `last-error`, `browser-logs`, `search-docs`, `get-absolute-url` y `record-rule` |
+| Servidor MCP de Context7 (`initialize`) | Responde HTTP 200 |
+| `php artisan test`, Larastan y Pint | 3 pruebas aprobadas, sin errores |
+| Uso desde Claude Code | Pendiente: requiere que el responsable apruebe los servidores de `.mcp.json` al abrir una sesión nueva |
+
+### Activar los servidores MCP en Claude Code
+
+1. Con los servicios levantados (`docker compose up -d`), abrir una sesión nueva de Claude Code en la raíz del repositorio.
+2. Claude Code detecta `.mcp.json` y pide aprobar `laravel-boost` y `context7`. La aprobación la da el responsable del proyecto.
+3. Si `laravel-boost` aparece desconectado, comprobar que el servicio `backend` esté en ejecución.

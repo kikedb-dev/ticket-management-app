@@ -94,7 +94,7 @@ Este registro distingue decisiones acordadas, diseño inicial para revisión y a
 
 ## DEC-007 — Laravel Boost y Context7
 
-**Estado:** incorporación acordada; instalación y verificación pendientes.
+**Estado:** instalados el 2026-12-01; servidores MCP verificados por línea de comandos. Falta la verificación desde Claude Code tras aprobar los servidores del proyecto.
 
 **Contexto:** el desarrollo asistido requiere documentación ajustada a las dependencias utilizadas y herramientas para comprender el entorno.
 
@@ -104,7 +104,14 @@ Este registro distingue decisiones acordadas, diseño inicial para revisión y a
 
 **Justificación:** Boost aporta contexto del ecosistema Laravel; Context7 complementa consultas de React, TypeScript y otras bibliotecas. No reemplazan pruebas ni revisión de cambios.
 
-**Consecuencias:** revisar archivos generados por Boost, preservar las reglas del repositorio, ejecutar PHP dentro del contenedor y mantener claves/configuración personal fuera de Git. Context7 no se agrega como dependencia de ejecución de React ni obliga a un servicio adicional de Compose. Las versiones y el método de conexión se concretarán al preparar el entorno.
+**Consecuencias:** revisar archivos generados por Boost, preservar las reglas del repositorio, ejecutar PHP dentro del contenedor y mantener claves/configuración personal fuera de Git. Context7 no se agrega como dependencia de ejecución de React ni obliga a un servicio adicional de Compose.
+
+**Implementación 2026-12-01:**
+
+- Laravel Boost 2.10 (con `laravel/mcp` 1.3 como dependencia propia), configurado en `backend/boost.json` para Claude Code, sin opciones de Laravel Cloud.
+- Guías generadas en `backend/AGENTS.md` y skills en `backend/.claude/skills/` (`laravel-best-practices`, `testing-best-practices` e `infer-conventions`), versionadas. Las reglas del proyecto para Boost están en `backend/.ai/guidelines/project.md` y se incluyen al inicio de las guías generadas; regenerar con `docker compose exec backend php artisan boost:update`.
+- `.mcp.json` en la raíz, versionado y sin claves: Boost se ejecuta dentro del contenedor (`docker compose exec -T backend php artisan boost:mcp`) y Context7 se conecta a `https://mcp.context7.com/mcp` sin clave. Una clave de Context7, si se usa, va en la configuración personal de Claude Code y nunca en el repositorio.
+- El instalador de Boost no escribe `.mcp.json` (`"mcp": false`), porque generaría un comando que usa el PHP del equipo y no el del contenedor.
 
 **Referencias:** [Laravel Boost](https://laravel.com/docs/boost), [Context7](https://github.com/upstash/context7).
 
