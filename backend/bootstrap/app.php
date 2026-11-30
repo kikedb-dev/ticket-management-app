@@ -39,14 +39,23 @@ return Application::configure(basePath: dirname(__DIR__))
             return response()->json(['message' => __('errors.unauthenticated')], 401);
         });
 
-        // 419 traducido. El control CSRF ocurre antes del middleware de idioma, por eso se aplica aquí.
+        // 403, 404 y 419 con mensajes propios y traducidos, sin detalles internos.
+        // El 404 es idéntico para un recurso inexistente y uno fuera del ámbito visible (RF-02).
+        // El idioma se aplica aquí porque algunos errores ocurren antes del middleware SetLocale.
         $exceptions->render(function (HttpException $exception, Request $request) {
-            if ($exception->getStatusCode() !== 419 || (! $request->is('api/*') && ! $request->expectsJson())) {
+            $messages = [
+                403 => 'errors.forbidden',
+                404 => 'errors.not_found',
+                419 => 'errors.session_expired',
+            ];
+            $status = $exception->getStatusCode();
+
+            if (! isset($messages[$status]) || (! $request->is('api/*') && ! $request->expectsJson())) {
                 return null;
             }
 
             SetLocale::applyFor($request);
 
-            return response()->json(['message' => __('errors.session_expired')], 419);
+            return response()->json(['message' => __($messages[$status])], $status);
         });
     })->create();

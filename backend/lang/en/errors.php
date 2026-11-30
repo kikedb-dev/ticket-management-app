@@ -5,4 +5,6 @@
 return [
     'unauthenticated' => 'You must sign in to continue.',
     'session_expired' => 'Your session has expired. Please sign in again.',
+    'forbidden' => 'You do not have permission to perform this action.',
+    'not_found' => 'We could not find what you are looking for, or you do not have access.',
 ];

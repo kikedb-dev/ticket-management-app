@@ -4,4 +4,6 @@
 
 return [
     'locale' => 'language',
+    'title' => 'title',
+    'description' => 'description',
 ];

@@ -312,3 +312,18 @@ Comprobaciones:
 | Matriz de permisos | 10 acciones verificadas con 6 perfiles (solicitante dueño, otro solicitante, agente asignado, otro agente, agente solicitante y administrador) |
 | Por HTTP, con rutas temporales definidas solo dentro de las pruebas | Ticket ajeno 404, inexistente 404, visible 200, acción prohibida 403 |
 | Larastan nivel 5 y Pint | Sin errores |
+
+### 2026-12-01 · E3-01 · Crear, listar y ver tickets
+
+Cambios: `POST /api/v1/tickets` (Action `CreateTicket` con actividad en la misma transacción), `GET /api/v1/tickets` con búsqueda, filtros y paginación, y `GET /api/v1/tickets/{ticket}` con el objeto `can`. Mensajes propios y traducidos para `403` y `404`.
+
+Comprobaciones:
+
+| Comprobación | Resultado |
+| --- | --- |
+| `php artisan test` | 103 pruebas aprobadas; cobertura total 99,2 % (`CreateTicket`, `TicketController` y `ListTicketsRequest` al 100 %) |
+| Larastan nivel 5 y Pint | Sin errores |
+| Consultas del listado | Solicitante y responsable se cargan en la misma consulta; una prueba limita el total de consultas |
+| Recorrido real por el proxy con `diego.fuentes@demo.test` (solo lectura) | Ve sus 4 tickets del más nuevo al más antiguo; su detalle 200; un ticket ajeno 404; búsqueda "VPN" devuelve 1 |
+
+Incidencia: el `404` de Laravel incluía el nombre interno del modelo y el ID solicitado ("No query results for model [App\Models\Ticket] 1"), incluso con `APP_DEBUG=false`, y distinguía un ticket existente de uno inexistente. Se reemplazó por un mensaje propio idéntico en ambos casos; una prueba lo verifica.

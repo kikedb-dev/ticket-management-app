@@ -133,9 +133,9 @@ Contrato definido en E2-04 (2026-12-01) antes de implementar. Todos requieren se
 
 | Método y ruta | Uso | Permiso | Estado | Tarjeta |
 | --- | --- | --- | --- | --- |
-| `GET /api/v1/tickets` | Listar con búsqueda, filtros y paginación | Todas las cuentas, dentro de su ámbito | Propuesto | E3-01, E5-01 |
-| `POST /api/v1/tickets` | Crear | Todas las cuentas | Propuesto | E3-01 |
-| `GET /api/v1/tickets/{ticket}` | Detalle | `view` | Propuesto | E3-01 |
+| `GET /api/v1/tickets` | Listar con búsqueda, filtros y paginación | Todas las cuentas, dentro de su ámbito | Verificado | E3-01 |
+| `POST /api/v1/tickets` | Crear | Todas las cuentas | Verificado | E3-01 |
+| `GET /api/v1/tickets/{ticket}` | Detalle | `view` | Verificado | E3-01 |
 | `PUT /api/v1/tickets/{ticket}/assignee` | Asignar, reasignar o quitar responsable | `assign` | Propuesto | E3-02 |
 | `PUT /api/v1/tickets/{ticket}/status` | Cambiar estado | Según la transición | Propuesto | E3-03 |
 | `PUT /api/v1/tickets/{ticket}/priority` | Cambiar prioridad | `changePriority` | Propuesto | E3-04 |
@@ -192,7 +192,7 @@ Detalle: el resumen más `description`, `updated_at`, `resolved_at`, `version` y
 - `version` se envía de vuelta al modificar el ticket (DEC-011).
 - `can` indica las acciones disponibles para la cuenta actual, según la Policy y el estado del ticket, para que la interfaz muestre solo los controles que corresponden. No reemplaza la verificación del servidor. `change_status_to` lista los estados a los que la cuenta puede llevar el ticket ahora.
 
-### `GET /api/v1/tickets` · Propuesto
+### `GET /api/v1/tickets` · Verificado
 
 Lista los tickets visibles, ordenados por creación descendente e ID descendente (RN-14). El orden no es configurable en el MVP.
 
@@ -223,7 +223,7 @@ Respuesta `200`:
 | `200` | Listado, posiblemente vacío |
 | `422` | Valor de filtro no permitido o `per_page` fuera de rango |
 
-### `POST /api/v1/tickets` · Propuesto
+### `POST /api/v1/tickets` · Verificado
 
 ```json
 { "title": "No puedo acceder a la VPN desde casa", "description": "Desde ayer la conexión a la VPN falla..." }
@@ -238,7 +238,7 @@ Respuesta `200`:
 | `201` | Creado. Cuerpo: el detalle del ticket |
 | `422` | Validación |
 
-### `GET /api/v1/tickets/{ticket}` · Propuesto
+### `GET /api/v1/tickets/{ticket}` · Verificado
 
 | Respuesta | Caso |
 | --- | --- |
@@ -405,11 +405,15 @@ La interfaz vuelve a pedir el detalle y muestra los datos vigentes. Si falta `ve
 
 ### Idioma de los mensajes
 
-Los mensajes (`message` y `errors`) llegan en el idioma de la cuenta con sesión iniciada; sin sesión, en español (RN-15, DEC-010). Los mensajes de `401` y `419` son propios de la aplicación (`backend/lang/*/errors.php`) y no incluyen detalles internos:
+Los mensajes (`message` y `errors`) llegan en el idioma de la cuenta con sesión iniciada; sin sesión, en español (RN-15, DEC-010). Los mensajes de `401`, `403`, `404` y `419` son propios de la aplicación (`backend/lang/*/errors.php`) y no incluyen detalles internos:
 
 | Código | Español | Inglés |
 | --- | --- | --- |
 | `401` | Debes iniciar sesión para continuar. | You must sign in to continue. |
+| `403` | No tienes permiso para realizar esta acción. | You do not have permission to perform this action. |
+| `404` | No encontramos lo que buscas o no tienes acceso. | We could not find what you are looking for, or you do not have access. |
 | `419` | Tu sesión expiró. Vuelve a iniciar sesión. | Your session has expired. Please sign in again. |
+
+El `404` es idéntico para un ticket inexistente y uno fuera del ámbito visible, de modo que la respuesta no revela qué tickets existen.
 
 Con `APP_DEBUG=true` (solo desarrollo), Laravel agrega a otros errores el nombre de la excepción y la traza. En producción `APP_DEBUG` debe ser `false`; la interfaz solo debe leer `message` y `errors`.

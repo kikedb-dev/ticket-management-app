@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * Ticket de soporte.
@@ -22,6 +23,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property TicketStatus $status
  * @property TicketPriority $priority
  * @property int $version
+ * @property Carbon|null $resolved_at
  */
 #[Fillable(['title', 'description'])]
 class Ticket extends Model
@@ -76,6 +78,68 @@ class Ticket extends Model
                 $visible->orWhere('assignee_id', $user->id);
             }
         });
+    }
+
+    /**
+     * Filtros del listado (RF-10, docs/api.md). Se combinan entre sí y se aplican
+     * después de visibleTo(), antes de contar y paginar.
+     *
+     * @param  Builder<Ticket>  $query
+     * @param  array{q?: string|null, statuses?: list<string>, priorities?: list<string>, assignee?: string|null, view?: string|null}  $filters
+     */
+    #[Scope]
+    protected function filter(Builder $query, array $filters, User $user): void
+    {
+        $search = trim((string) ($filters['q'] ?? ''));
+
+        if ($search !== '') {
+            $like = '%'.addcslashes($search, '\\%_').'%';
+
+            $query->where(function (Builder $matches) use ($search, $like): void {
+                $matches->where('title', 'like', $like)
+                    ->orWhere('description', 'like', $like);
+
+                if (ctype_digit($search)) {
+                    $matches->orWhere('id', (int) $search);
+                }
+            });
+        }
+
+        if (! empty($filters['statuses'])) {
+            $query->whereIn('status', $filters['statuses']);
+        }
+
+        if (! empty($filters['priorities'])) {
+            $query->whereIn('priority', $filters['priorities']);
+        }
+
+        $assignee = $filters['assignee'] ?? null;
+
+        if ($assignee === 'none') {
+            $query->whereNull('assignee_id');
+        } elseif ($assignee !== null) {
+            $query->where('assignee_id', (int) $assignee);
+        }
+
+        match ($filters['view'] ?? null) {
+            'mine' => $query->where('requester_id', $user->id),
+            'assigned' => $query->where('assignee_id', $user->id),
+            default => null,
+        };
+    }
+
+    /**
+     * Estados a los que la cuenta puede llevar el ticket ahora, según la Policy y RN-04.
+     *
+     * @return list<TicketStatus>
+     */
+    public function availableStatusesFor(User $user): array
+    {
+        return array_values(array_filter(
+            $this->status->transitions(),
+            fn (TicketStatus $target): bool => $user->can((string) $this->status->abilityTo($target), $this)
+                && (! $target->requiresAssignee() || $this->assignee_id !== null),
+        ));
     }
 
     /**
