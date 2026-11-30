@@ -32,7 +32,7 @@ Este registro distingue decisiones acordadas, diseño inicial para revisión y a
 
 ## DEC-003 — Sanctum, sesiones y Policies
 
-**Estado:** diseño inicial para revisión; configuración pendiente de verificar con versiones instaladas.
+**Estado:** acordada (revisión E0-02, 2026-12-01). Sanctum instalado en E1; la configuración de sesión de la SPA se implementa en E2.
 
 **Contexto:** la SPA es un cliente propio y la aplicación debe autorizar cada recurso.
 
@@ -48,7 +48,7 @@ Este registro distingue decisiones acordadas, diseño inicial para revisión y a
 
 ## DEC-004 — Docker de desarrollo con cinco servicios
 
-**Estado:** diseño inicial para revisión; implementación pendiente.
+**Estado:** acordada (revisión E0-02, 2026-12-01); implementada en E1-04.
 
 **Contexto:** el entorno debe ser reproducible con MySQL, PHP y recarga del frontend.
 
@@ -66,7 +66,7 @@ Este registro distingue decisiones acordadas, diseño inicial para revisión y a
 
 ## DEC-005 — Organización por funcionalidades y abstracciones acotadas
 
-**Estado:** diseño inicial para revisión; implementación pendiente.
+**Estado:** acordada (revisión E0-02, 2026-12-01); implementación pendiente.
 
 **Contexto:** se necesita que el código permanezca localizable a medida que crezcan autenticación y tickets.
 
@@ -80,7 +80,7 @@ Este registro distingue decisiones acordadas, diseño inicial para revisión y a
 
 ## DEC-006 — Historial operativo mínimo
 
-**Estado:** diseño inicial para revisión; implementación pendiente.
+**Estado:** acordada (revisión E0-02, 2026-12-01); implementación pendiente.
 
 **Contexto:** el administrador necesita consultar cambios sin incorporar auditoría avanzada al MVP.
 
@@ -206,12 +206,36 @@ Versiones instaladas el 2026-12-01: React 19.3, React Router 8.5, TanStack Query
 
 **Referencias:** [Localización en Laravel](https://laravel.com/docs/13.x/localization), [Laravel Lang](https://laravel-lang.com), [react-i18next](https://react.i18next.com).
 
+## DEC-011 — Control de concurrencia optimista
+
+**Estado:** acordada el 2026-12-01 (revisión E0-02); implementación en E3.
+
+**Contexto:** dos personas pueden modificar el mismo ticket casi al mismo tiempo, por ejemplo dos administradores asignando responsable. RNF-05 exige que un cambio no pise a otro sin aviso.
+
+**Alternativas:** bloqueo de fila dentro de la transacción, donde el segundo cambio espera y se aplica después, pudiendo sobrescribir sin aviso; versión verificable con rechazo explícito.
+
+**Decisión:** columna `tickets.version`, que aumenta en cada modificación. Las operaciones de asignación, prioridad y estado reciben la versión que conoce el cliente. Si no coincide con la guardada, la API responde 409 sin cambiar datos ni registrar actividad, y la interfaz muestra el aviso "Alguien actualizó este ticket" con la información vigente.
+
+**Justificación:** quien llega segundo sabe que su cambio no se aplicó y decide con datos actuales. No retiene bloqueos mientras el usuario lee el ticket.
+
+**Consecuencias:** la comprobación de versión y el incremento ocurren en la misma transacción que el cambio y su actividad. Se agregan pruebas de modificación con versión vigente y desactualizada. El formato exacto del cuerpo 409 se define en `docs/api.md`.
+
+## DEC-012 — Reglas confirmadas en la revisión de la línea base
+
+**Estado:** acordada el 2026-12-01 (E0-02).
+
+**Decisión:**
+
+- Se confirman sin cambios la matriz de permisos, RN-01 a RN-03 y RN-05 a RN-15, la respuesta 404 para recursos fuera del ámbito visible y 403 para operaciones prohibidas sobre recursos visibles, y DEC-003, DEC-005 y DEC-006.
+- RN-04 se amplía: solo el administrador puede devolver un ticket de `in_progress` a `open`.
+- Solo el administrador asigna; no hay bandeja de autoasignación para agentes.
+- El inicio de sesión admite 5 intentos por minuto por combinación de correo e IP (valor predeterminado de Laravel).
+- Cobertura mínima del backend para cerrar el MVP (E5): 80 % del código de `app/`, medido con PCOV (`php artisan test --coverage --min=80`). Prioridad a Policies, Actions y Form Requests.
+
+**Consecuencias:** cualquier cambio posterior a estas reglas requiere actualizar requerimientos, modelo de datos y criterios de aceptación antes de programar.
+
 ## Decisiones aún pendientes
 
-- Umbral mínimo de cobertura exigido a la suite.
-- Contrato exacto de endpoints, JSON y respuesta de concurrencia.
-- Mecanismo concreto para impedir actualizaciones concurrentes incompatibles.
-- Aprovisionamiento y recuperación de acceso para cuentas reales.
-- Proveedor, recursos, dominio, respaldos y procedimiento de despliegue.
-
-Los límites de longitud, transiciones, filtros y reglas detalladas de [Requerimientos](requirements.md) conforman la propuesta inicial para revisión. Cualquier ajuste debe reflejarse también en el modelo y los criterios de aceptación antes de programar.
+- Contrato exacto de endpoints y JSON, incluido el cuerpo de la respuesta 409 (se documenta en `docs/api.md` durante E2 y E3).
+- Aprovisionamiento y recuperación de acceso para cuentas reales (fuera del MVP; vistas propuestas en el lienzo de diseño).
+- Proveedor, recursos, dominio, respaldos y procedimiento de despliegue (E6).

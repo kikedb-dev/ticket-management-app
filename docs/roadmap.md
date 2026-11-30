@@ -1,12 +1,12 @@
 # Roadmap
 
-Estado actualizado: 2026-11-30. El calendario de cuatro semanas es orientativo; no constituye una fecha de entrega ni una estimación cerrada.
+Estado actualizado: 2026-12-01. El calendario de cuatro semanas es orientativo; no constituye una fecha de entrega ni una estimación cerrada.
 
 ## Estado real
 
 | Entregable | Estado |
 | --- | --- |
-| Línea base documental | Redactada; pendiente de revisión |
+| Línea base documental | Revisada y aprobada el 2026-12-01 |
 | Inicialización de Git y primer commit | Realizados por el responsable del proyecto; remoto `origin` en GitHub; desarrollo en la rama `develop` |
 | Versiones y herramientas locales | Definidas en DEC-009 |
 | Laravel | Scaffold creado en `backend/` con Sanctum, Pest, Larastan y Pint; conectado a MySQL |

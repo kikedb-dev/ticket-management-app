@@ -1,6 +1,6 @@
 # Arquitectura
 
-Estado: diseño objetivo; no hay servicios, paquetes ni configuración ejecutable creados.
+Estado: diseño aprobado el 2026-12-01. El entorno de desarrollo (scaffolds y Docker Compose) está implementado; las funcionalidades del dominio, no.
 
 ## Enfoque
 
@@ -125,7 +125,7 @@ Se propone `/api/v1` para recursos de negocio y las rutas de sesión/CSRF compat
 
 Las operaciones de asignación y transición tendrán entradas específicas. No se permitirá que una actualización genérica cambie cualquier atributo del ticket.
 
-Se diferenciarán errores de autenticación (401), autorización (403), recurso ausente o fuera del ámbito visible (404), sesión/CSRF (419), validación (422), límite de solicitudes (429) y fallos internos (500). La forma exacta del error de concurrencia se decidirá al definir el contrato. No se expondrán trazas ni SQL al cliente.
+Se diferenciarán errores de autenticación (401), autorización (403), recurso ausente o fuera del ámbito visible (404), sesión/CSRF (419), conflicto por versión desactualizada (409, DEC-011), validación (422), límite de solicitudes (429) y fallos internos (500). No se expondrán trazas ni SQL al cliente.
 
 ## Docker de desarrollo
 
@@ -175,4 +175,4 @@ Producción utilizará React compilado, HTTPS y frontend/API bajo un mismo orige
 
 Se necesitarán imágenes reproducibles, dependencias sin herramientas de desarrollo, debug desactivado, secretos externos, respaldos con restauración comprobada y un procedimiento explícito de migraciones. No se ha elegido proveedor ni existe configuración de producción.
 
-Las versiones y herramientas están definidas en DEC-009. Permanecen pendientes la estrategia concreta de concurrencia, el aprovisionamiento de cuentas reales y el destino de despliegue. Las decisiones aprobadas se registran en [Decisiones](decisions.md).
+Las versiones y herramientas están definidas en DEC-009 y la concurrencia en DEC-011. Permanecen pendientes el aprovisionamiento de cuentas reales y el destino de despliegue. Las decisiones aprobadas se registran en [Decisiones](decisions.md).

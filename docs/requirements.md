@@ -1,6 +1,6 @@
 # Requerimientos del MVP
 
-Estado: línea base documental para revisión. Ninguna funcionalidad de este documento está implementada. Los tres roles están acordados; los límites operativos descritos definen el alcance inicial y deben mantenerse coherentes al implementar.
+Estado: línea base revisada y aprobada por el responsable del proyecto el 2026-12-01 (E0-02). Ninguna funcionalidad de dominio está implementada todavía. Cualquier cambio posterior debe reflejarse también en el modelo de datos y en los criterios de aceptación antes de programar.
 
 ## Objetivo y alcance
 
@@ -22,6 +22,7 @@ Cada cuenta tiene exactamente un rol. Un agente o administrador también puede c
 | Asignar o reasignar | No | No | Sí |
 | Cambiar prioridad | No | No | Sí |
 | Avanzar estado | No | Asignados | Todos |
+| Devolver a abierto un ticket en progreso | No | No | Sí |
 | Reabrir tickets resueltos | No | No | Sí |
 | Consultar historial básico | No | No | Sí |
 | Elegir su idioma de trabajo | Sí | Sí | Sí |
@@ -57,7 +58,7 @@ No hay permisos de administración de usuarios expuestos por el MVP. Los control
 | RNF-02 | Mantenibilidad | Separación frontend/backend, validaciones y Policies identificables y cambios acotados. |
 | RNF-03 | Reproducibilidad | Instalación desde un clon limpio con Docker Compose y documentación comprobada. |
 | RNF-04 | Calidad automatizada | Pruebas de autenticación, permisos, reglas, persistencia y un recorrido integral. |
-| RNF-05 | Consistencia | Cambios de ticket e historial atómicos; protección frente a actualizaciones concurrentes incompatibles. |
+| RNF-05 | Consistencia | Cambios de ticket e historial atómicos. Una modificación basada en una versión desactualizada del ticket se rechaza con 409 y no cambia datos (DEC-011). |
 | RNF-06 | Accesibilidad básica | Formularios con etiquetas, foco visible, navegación por teclado y mensajes comprensibles sin depender solo del color. |
 | RNF-07 | Consultas acotadas | Paginación obligatoria, tamaño máximo por página y ordenación mediante campos permitidos. No se fija una promesa de rendimiento sin mediciones. |
 | RNF-08 | Privacidad | Datos sintéticos, secretos fuera de Git y ausencia de información personal ajena al producto. |
@@ -68,7 +69,7 @@ No hay permisos de administración de usuarios expuestos por el MVP. Los control
 - **RN-01:** cada ticket tiene un solicitante inmutable obtenido de la sesión.
 - **RN-02:** la creación fija estado `open`, prioridad `medium` y responsable nulo. El formulario inicial no permite elegir autor, prioridad o estado.
 - **RN-03:** solo el administrador asigna o reasigna; la cuenta destino debe ser agente o administradora.
-- **RN-04:** las transiciones normales son `open → in_progress → resolved`. No se resuelve directamente un ticket abierto. Entrar a `in_progress` o `resolved` requiere responsable.
+- **RN-04:** las transiciones normales son `open → in_progress → resolved`. No se resuelve directamente un ticket abierto. Entrar a `in_progress` o `resolved` requiere responsable. Solo el administrador puede devolver un ticket de `in_progress` a `open`, por ejemplo ante una asignación errónea; se conserva el responsable y luego puede quitarse según RN-06.
 - **RN-05:** solo el administrador reabre mediante `resolved → open`. Se conserva el responsable y se limpia `resolved_at`.
 - **RN-06:** no se modifica la asignación de un ticket resuelto sin reabrirlo. Se puede quitar el responsable de un ticket abierto; no de uno en progreso.
 - **RN-07:** resolver establece `resolved_at`; volver a abierto lo deja nulo. La fecha no se recibe del cliente.

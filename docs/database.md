@@ -1,6 +1,6 @@
 # Modelo de datos
 
-Estado: modelo conceptual y lógico propuesto. No existen migraciones, tablas ni seeders implementados.
+Estado: modelo conceptual y lógico aprobado el 2026-12-01 (E0-02). Existen solo las tablas técnicas del scaffold (`users`, `sessions` y `cache`); las tablas del dominio se crean en E2 y E3.
 
 ## Entidades
 
@@ -30,6 +30,7 @@ El scaffold podrá incluir atributos técnicos estándar de Laravel cuando corre
 | `requester_id` | Entero grande | FK a `users`; obligatorio e inmutable |
 | `assignee_id` | Entero grande nullable | FK a `users`; inicial nulo |
 | `resolved_at` | Fecha/hora nullable | Definida al resolver; nula al crear o reabrir |
+| `version` | Entero sin signo | Inicial 1; aumenta en cada modificación del ticket (DEC-011) |
 | `created_at`, `updated_at` | Fecha/hora | UTC |
 
 El ID no es un secreto: toda consulta debe autorizar el recurso aunque sus identificadores sean predecibles. No se agrega un segundo código público en el MVP.
@@ -79,7 +80,7 @@ Cada ticket tiene exactamente un solicitante y cero o un responsable. Cada comen
 - Un ticket en progreso o resuelto debe tener responsable. Un ticket resuelto tiene `resolved_at`; los demás no.
 - Reabrir conserva el responsable y limpia `resolved_at`. Para reasignar un ticket resuelto primero se debe reabrir.
 - El cambio del ticket y el evento correspondiente se guardan en una misma transacción.
-- Al implementar cambios de estado o asignación se elegirá control de concurrencia: bloqueo de fila dentro de la transacción o una versión verificable. Se probarán interacciones concurrentes antes de cerrar esa tarea.
+- Control de concurrencia optimista (DEC-011): `tickets.version` aumenta en cada modificación. Asignar, cambiar prioridad o cambiar estado exige enviar la versión conocida; si no coincide, la operación se rechaza sin cambios. Se probarán interacciones concurrentes antes de cerrar esa tarea.
 - Validaciones de longitud y contenido se aplican en el servidor, aunque también exista validación frontend.
 
 ## Índices iniciales

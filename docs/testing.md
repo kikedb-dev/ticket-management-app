@@ -41,7 +41,7 @@ PHP y Node se ejecutan dentro de los contenedores, no en el equipo anfitrión. L
 | Formato del frontend (solo revisar) | `docker compose exec frontend npm run format:check` |
 | Compilación de producción | `docker compose exec frontend npm run build` |
 
-El umbral mínimo de cobertura está pendiente de decisión. Los servicios deben estar levantados (`docker compose up -d`).
+El umbral mínimo de cobertura para cerrar el MVP es 80 % del código de `app/` (DEC-012), por lo que `<umbral>` es `80`. Los servicios deben estar levantados (`docker compose up -d`).
 
 ## Cobertura de código y PCOV
 
