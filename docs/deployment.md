@@ -268,3 +268,18 @@ Resultado en la base de desarrollo `tickets`:
 | Larastan nivel 5 y Pint | Sin errores |
 
 Incidencia: Larastan no infería el tipo enum de `role` y `locale` a partir de `casts()`; se agregaron anotaciones `@property` en los modelos. Una prueba comparaba el JSON de `changes` con orden fijo de claves y MySQL lo reordena; se cambió a una comparación independiente del orden.
+
+### 2026-12-01 · E2-02 · Sesión con Sanctum
+
+Cambios: `statefulApi()` en `bootstrap/app.php`, rutas `/login`, `/logout` y `/api/v1/me`, y `SANCTUM_STATEFUL_DOMAINS=127.0.0.1:5173,localhost:5173` en `backend/.env.example`. Quien ya tenga su `backend/.env` debe agregar esa línea y ejecutar `docker compose exec backend php artisan config:clear`.
+
+Comprobaciones:
+
+| Comprobación | Resultado |
+| --- | --- |
+| `php artisan test` | 26 pruebas aprobadas; cobertura 95,7 % |
+| Larastan nivel 5 y Pint | Sin errores |
+| Recorrido real por el proxy de Vite con cookies y la cuenta `admin@demo.test` | `csrf-cookie` 204 · `login` 200 · `me` 200 · `logout` 204 · `me` tras logout 401 · `login` sin token CSRF 419 |
+| Cookie de sesión | `HttpOnly` |
+
+Observaciones registradas en [API](api.md#formato-de-errores): en desarrollo los errores incluyen el nombre de la excepción (`APP_DEBUG=true`) y los mensajes de `401` y `419` están en inglés.

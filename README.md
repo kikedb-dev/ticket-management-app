@@ -70,6 +70,7 @@ ticket-management-app/
 │   ├── database.md
 │   ├── decisions.md
 │   ├── roadmap.md
+│   ├── api.md
 │   ├── testing.md
 │   └── deployment.md
 ├── .env.example
@@ -89,6 +90,7 @@ Las carpetas de código e infraestructura se crearán cuando tengan contenido. E
 - [Decisiones técnicas](docs/decisions.md)
 - [Roadmap y estado de avance](docs/roadmap.md)
 - [Pruebas y cobertura](docs/testing.md)
+- [Contrato de la API](docs/api.md)
 - [Despliegue, ejecución local y minuta](docs/deployment.md)
 
-El contrato de API se incorporará a `docs/api.md` durante la etapa E2.
+El contrato de la API está en [API](docs/api.md); se completa por etapas.

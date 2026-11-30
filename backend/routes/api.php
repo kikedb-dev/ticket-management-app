@@ -1,3 +1,10 @@
 <?php
 
-// Rutas de la API. Los endpoints de sesión y tickets se agregan en E2 y E3 (ver docs/api.md cuando exista).
+use App\Http\Controllers\Api\V1\CurrentUserController;
+use Illuminate\Support\Facades\Route;
+
+// API de negocio versionada. El contrato de cada endpoint está en docs/api.md.
+
+Route::prefix('v1')->name('api.v1.')->middleware('auth:sanctum')->group(function (): void {
+    Route::get('/me', CurrentUserController::class)->name('me');
+});
