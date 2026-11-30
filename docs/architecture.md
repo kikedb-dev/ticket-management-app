@@ -134,6 +134,7 @@ Se diferenciarán errores de autenticación (401), autorización (403), recurso 
 | `nginx` | Entrada HTTP de Laravel | Host `127.0.0.1:8080` a contenedor `80` |
 | `backend` | PHP-FPM | `9000` dentro de la red Compose |
 | `mysql` | Persistencia | `3306` dentro de la red Compose |
+| `phpmyadmin` | Revisión manual de datos, solo en desarrollo | Host `127.0.0.1:8081` a contenedor `80` |
 
 Todos los servicios se comunicarán mediante nombres DNS de Compose. El proxy de Vite utilizará `nginx:80`; Laravel utilizará `mysql:3306`; Nginx enviará FastCGI a `backend:9000`. `localhost` dentro de un contenedor identifica ese contenedor, no otro servicio.
 

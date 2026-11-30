@@ -13,6 +13,7 @@ Estado: modelo conceptual y lógico propuesto. No existen migraciones, tablas ni
 | `email` | Cadena | Obligatorio, único y normalizado |
 | `password` | Cadena | Hash generado mediante Laravel; nunca se devuelve por API |
 | `role` | Cadena controlada | `user`, `agent` o `admin`; un rol por cuenta |
+| `locale` | Cadena controlada | `es` o `en`; inicial `es` (RF-16, RN-15) |
 | `created_at`, `updated_at` | Fecha/hora | UTC |
 
 El scaffold podrá incluir atributos técnicos estándar de Laravel cuando correspondan a la estrategia de autenticación. No habrá API de gestión de usuarios en el MVP.

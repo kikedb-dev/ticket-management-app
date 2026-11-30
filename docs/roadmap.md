@@ -42,7 +42,7 @@ Estado actualizado: 2026-11-30. El calendario de cuatro semanas es orientativo; 
 
 **Dependencia:** E1 verificado y aprobación de la tarea.
 
-**Entregables:** esquema inicial, sesiones con Sanctum, login/logout, usuario actual, roles, ámbito de visibilidad, Policies, factories y seeders. Inicio de `docs/api.md` con contrato y estado de endpoints.
+**Entregables:** esquema inicial, sesiones con Sanctum, login/logout, usuario actual, roles, preferencia de idioma (`locale`) y middleware de idioma, ámbito de visibilidad, Policies, factories y seeders. Inicio de `docs/api.md` con contrato y estado de endpoints.
 
 **Criterios de finalización:** sesión probada desde navegador, CSRF operativo, login limitado frente a intentos repetidos y pruebas de 401/403/404 con cuentas y recursos distintos. Seeders generan únicamente datos sintéticos mediante ejecución explícita.
 
@@ -60,7 +60,7 @@ Estado actualizado: 2026-11-30. El calendario de cuatro semanas es orientativo; 
 
 **Dependencias:** contrato de E2/E3 disponible y aprobación de cada funcionalidad.
 
-**Entregables:** navegación, sesión frontend, formulario de creación, listado, detalle, comentarios y controles de atención según permisos.
+**Entregables:** navegación, sesión frontend, textos en español e inglés con selector de idioma, formulario de creación, listado, detalle, comentarios y controles de atención según permisos.
 
 **Criterios de finalización:** cada rol completa sus acciones desde el navegador; formularios muestran errores del servidor; se distinguen carga, vacío, fallos y sesión expirada; las rutas responden correctamente a navegación y recarga. Los controles visuales reflejan permisos sin reemplazar verificaciones del backend.
 
@@ -72,7 +72,7 @@ Estado actualizado: 2026-11-30. El calendario de cuatro semanas es orientativo; 
 
 **Entregables:** búsqueda y filtros combinados, paginación, historial administrativo, ajustes responsive y accesibilidad básica; pruebas críticas y documentación de instalación actualizada.
 
-**Criterios de finalización:** RF-01 a RF-15 tienen evidencia de implementación y comprobación; un usuario ajeno no accede mediante listados, búsqueda o ID directo; móvil y escritorio permiten las acciones principales; se ejecuta un recorrido integral y se prueba instalación desde cero. No quedan errores conocidos que impidan el recorrido principal.
+**Criterios de finalización:** RF-01 a RF-16 tienen evidencia de implementación y comprobación; un usuario ajeno no accede mediante listados, búsqueda o ID directo; móvil y escritorio permiten las acciones principales; se ejecuta un recorrido integral y se prueba instalación desde cero. No quedan errores conocidos que impidan el recorrido principal.
 
 ### E6. Automatización y preparación de despliegue — prioridad posterior al recorrido
 

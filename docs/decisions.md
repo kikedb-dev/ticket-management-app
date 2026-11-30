@@ -60,6 +60,8 @@ Este registro distingue decisiones acordadas, diseño inicial para revisión y a
 
 **Consecuencias:** comprobar montajes y recarga en Windows, health checks y ejecución de herramientas PHP dentro del contenedor. La configuración local no será la configuración de producción.
 
+**Actualización 2026-11-30:** se agrega un quinto servicio, phpMyAdmin, solo para desarrollo y publicado en `127.0.0.1:8081`, para revisar datos durante las pruebas manuales. Se conecta a MySQL por la red interna, por lo que MySQL sigue sin publicarse. No forma parte de producción.
+
 ## DEC-005 — Organización por funcionalidades y abstracciones acotadas
 
 **Estado:** diseño inicial para revisión; implementación pendiente.
@@ -139,7 +141,9 @@ Este registro distingue decisiones acordadas, diseño inicial para revisión y a
 | Pruebas | Pest 5 con `pest-plugin-laravel` (confirmado al instalar el 2026-11-30: Pest 5.3.7 sobre Laravel 13.44 y PHP 8.5.13) |
 | Cobertura | PCOV, solo en la imagen de desarrollo |
 | Análisis estático | Larastan, empezando en nivel 5 |
-| Formato PHP | Laravel Pint |
+| Formato PHP | Laravel Pint (excluye los archivos generados de `lang/`) |
+| Traducciones | `laravel-lang/common` como dependencia de desarrollo; archivos versionados en `lang/es` y `lang/en` |
+| Extensiones de PHP | Incluir `bcmath` en la imagen, requerida por `laravel-lang` |
 
 **Decisión — frontend:**
 
@@ -150,6 +154,7 @@ Este registro distingue decisiones acordadas, diseño inicial para revisión y a
 | Navegación | React Router |
 | Datos del servidor | TanStack Query sobre axios |
 | Formularios | React Hook Form con esquemas Zod para las reglas de RN-09 |
+| Traducciones | react-i18next (ver DEC-010) |
 | Estilos | Tailwind CSS 4 |
 | Componentes accesibles | shadcn/ui, incorporando solo los componentes utilizados |
 | Pruebas | Vitest y Testing Library; recorrido integral con Pest Browser |
@@ -164,6 +169,27 @@ Este registro distingue decisiones acordadas, diseño inicial para revisión y a
 **Consecuencias:** la compatibilidad de Pest y de cada paquete con PHP 8.5 se confirma al instalar; si falla, se registra la versión alternativa en esta decisión. Las herramientas descartadas requieren una nueva decisión para incorporarse. El procedimiento de pruebas se describe en [Pruebas](testing.md).
 
 **Referencias:** [Notas de versión de Laravel 13](https://laravel.com/docs/13.x/releases), [versiones soportadas de PHP](https://www.php.net/supported-versions.php), [ciclo de vida de MySQL](https://dev.mysql.com/doc/refman/8.4/en/mysql-releases.html), [calendario de Node.js](https://nodejs.org/en/about/previous-releases), [Vite 8](https://vite.dev/blog/announcing-vite8.html), [Laravel Boost](https://laravel.com/docs/13.x/boost).
+
+## DEC-010 — Idioma de la interfaz y zona horaria
+
+**Estado:** acordada el 2026-11-30; implementación pendiente (E2 y E4).
+
+**Contexto:** el responsable pidió que la aplicación funcione en español por defecto y que cada usuario pueda trabajar en inglés. Los usuarios operan en Chile.
+
+**Alternativas:** solo español; idioma según el navegador; preferencia guardada por usuario. Para las fechas: guardar y mostrar en `America/Santiago`, o guardar en UTC y mostrar en `America/Santiago`.
+
+**Decisión:**
+
+- Idiomas `es` (predeterminado) y `en`. La preferencia se guarda en `users.locale` y se cambia desde el menú de la cuenta; antes de iniciar sesión la interfaz está en español.
+- El backend fija el idioma de cada solicitud según la cuenta autenticada, de modo que validaciones y errores llegan traducidos. Las traducciones de Laravel provienen de `laravel-lang`.
+- El frontend traduce sus textos con react-i18next, con archivos por idioma dentro de `src/`. Los valores técnicos de la API (`open`, `high`, etc.) se traducen en la interfaz.
+- Laravel mantiene la zona horaria `UTC` para guardar. La API entrega fechas ISO 8601 con desfase y la interfaz las muestra en `America/Santiago`.
+
+**Justificación:** guardar en UTC evita horas duplicadas o inexistentes en los cambios de horario de verano. Guardar la preferencia en la cuenta la mantiene entre dispositivos.
+
+**Consecuencias:** se agrega la columna `locale` a `users`, un middleware de idioma y pruebas de validación en ambos idiomas. La página Mi cuenta sigue fuera del MVP; el selector vive en el menú de la cuenta. El contenido escrito por usuarios no se traduce.
+
+**Referencias:** [Localización en Laravel](https://laravel.com/docs/13.x/localization), [Laravel Lang](https://laravel-lang.com), [react-i18next](https://react.i18next.com).
 
 ## Decisiones aún pendientes
 

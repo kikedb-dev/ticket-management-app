@@ -16,6 +16,7 @@ Esta documentación constituye una línea base para revisión. No acredita funci
 - Asignación de responsables y comentarios de seguimiento.
 - Búsqueda, filtros y paginación.
 - Historial operativo básico de creación, asignación y cambios de estado o prioridad.
+- Interfaz en español por defecto, con opción de inglés por usuario; fechas mostradas en hora de Chile (`America/Santiago`).
 - Validación, manejo de errores, interfaz responsive y pruebas de flujos críticos.
 - Datos sintéticos de demostración mediante seeders.
 
