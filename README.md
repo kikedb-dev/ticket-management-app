@@ -4,7 +4,7 @@ Proyecto de aplicación web para centralizar solicitudes internas de soporte, in
 
 ## Estado del proyecto
 
-**Etapa actual: definición documental del MVP.** No hay una aplicación ejecutable, dependencias instaladas, infraestructura configurada ni pruebas automatizadas disponibles.
+**Etapa actual: preparación del entorno (E1).** Existe el scaffold de Laravel en `backend/`, sin funcionalidades del dominio. Todavía no hay frontend, infraestructura Docker ni una forma documentada de ejecutar la aplicación completa.
 
 Esta documentación constituye una línea base para revisión. No acredita funcionalidades implementadas ni un despliegue en producción.
 
@@ -48,7 +48,7 @@ Para la futura ejecución local se prevén Git y Docker con Docker Compose. En W
 
 ## Instalación y ejecución
 
-**Aún no disponibles.** Este repositorio contiene únicamente documentación. No existen aplicaciones en `backend/` o `frontend/`, ni un archivo `compose.yaml` que se pueda ejecutar.
+**Aún no disponibles.** `backend/` contiene el scaffold de Laravel, pero no existen `frontend/` ni un archivo `compose.yaml` que se pueda ejecutar.
 
 La siguiente etapa documentará un procedimiento comprobado para configurar variables, construir imágenes, instalar dependencias, generar la clave de Laravel, aplicar migraciones y cargar datos de demostración.
 
@@ -60,6 +60,7 @@ Todavía no existe una suite ejecutable. Se planifican pruebas de autenticación
 
 ```text
 ticket-management-app/
+├── backend/          # Scaffold de Laravel 13 (API)
 ├── docs/
 │   ├── requirements.md
 │   ├── architecture.md
@@ -67,6 +68,7 @@ ticket-management-app/
 │   ├── decisions.md
 │   ├── roadmap.md
 │   └── testing.md
+├── .gitignore
 ├── AGENTS.md
 └── README.md
 ```

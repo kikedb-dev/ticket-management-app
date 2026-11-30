@@ -136,7 +136,7 @@ Este registro distingue decisiones acordadas, diseño inicial para revisión y a
 | Base de pruebas | Segunda base en el mismo servidor MySQL, exclusiva para la suite |
 | Autenticación | Laravel Sanctum (sesiones de SPA) |
 | Asistencia | Laravel Boost como dependencia de desarrollo; `laravel/mcp` llega solo como dependencia de Boost |
-| Pruebas | Pest (versión compatible con Laravel 13 y PHP 8.5, confirmada al instalar) |
+| Pruebas | Pest 5 con `pest-plugin-laravel` (confirmado al instalar el 2026-11-30: Pest 5.3.7 sobre Laravel 13.44 y PHP 8.5.13) |
 | Cobertura | PCOV, solo en la imagen de desarrollo |
 | Análisis estático | Larastan, empezando en nivel 5 |
 | Formato PHP | Laravel Pint |

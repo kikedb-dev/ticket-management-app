@@ -7,9 +7,10 @@ Estado actualizado: 2026-11-30. El calendario de cuatro semanas es orientativo; 
 | Entregable | Estado |
 | --- | --- |
 | Línea base documental | Redactada; pendiente de revisión |
-| Inicialización de Git y primer commit | Realizados por el responsable del proyecto en la rama `main`; sin repositorio remoto configurado |
-| Versiones y herramientas locales | Definidas en DEC-009; instalación pendiente |
-| Laravel y React | No creados |
+| Inicialización de Git y primer commit | Realizados por el responsable del proyecto; remoto `origin` en GitHub; desarrollo en la rama `develop` |
+| Versiones y herramientas locales | Definidas en DEC-009 |
+| Laravel | Scaffold creado en `backend/` con Sanctum, Pest, Larastan y Pint; conexión a MySQL pendiente de E1-04 |
+| React | No creado |
 | Laravel Boost y Context7 | Acordados; no instalados ni verificados |
 | Docker Compose | No configurado |
 | Funcionalidades y pruebas | No implementadas |
