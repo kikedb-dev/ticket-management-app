@@ -6,6 +6,8 @@ use App\Enums\TicketPriority;
 use App\Enums\TicketStatus;
 use Database\Factories\TicketFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -49,6 +51,52 @@ class Ticket extends Model
             'resolved_at' => 'datetime',
             'version' => 'integer',
         ];
+    }
+
+    /**
+     * Tickets que la cuenta puede ver (RF-02, RN-12). Se aplica antes de contar y paginar.
+     *
+     * - Administrador: todos.
+     * - Agente: los que solicitó y los que tiene asignados.
+     * - Solicitante: solo los que solicitó.
+     *
+     * @param  Builder<Ticket>  $query
+     */
+    #[Scope]
+    protected function visibleTo(Builder $query, User $user): void
+    {
+        if ($user->isAdmin()) {
+            return;
+        }
+
+        $query->where(function (Builder $visible) use ($user): void {
+            $visible->where('requester_id', $user->id);
+
+            if ($user->isAgent()) {
+                $visible->orWhere('assignee_id', $user->id);
+            }
+        });
+    }
+
+    /**
+     * Busca el ticket de la ruta solo dentro del ámbito visible de la cuenta:
+     * un ticket ajeno responde 404, sin revelar que existe.
+     *
+     * @param  mixed  $value
+     * @param  string|null  $field
+     */
+    public function resolveRouteBinding($value, $field = null): ?self
+    {
+        $user = request()->user();
+
+        if (! $user instanceof User) {
+            return null;
+        }
+
+        return static::query()
+            ->visibleTo($user)
+            ->where($field ?? $this->getRouteKeyName(), $value)
+            ->first();
     }
 
     /**

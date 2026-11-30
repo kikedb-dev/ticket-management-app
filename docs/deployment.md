@@ -299,3 +299,16 @@ Comprobaciones:
 | Cuenta `marta.soto@demo.test` cambiada a `en` | `419` y `422` en inglés; luego devuelta a `es` |
 
 Incidencia: el mensaje de validación en español mostraba el nombre técnico `locale`; se agregaron nombres de campo traducidos (`idioma` / `language`).
+
+### 2026-12-01 · E2-03 · Visibilidad y permisos
+
+Cambios: ámbito `Ticket::visibleTo()`, búsqueda de `{ticket}` en rutas restringida al ámbito visible (404 para tickets ajenos) y `TicketPolicy` con la matriz de permisos.
+
+Comprobaciones:
+
+| Comprobación | Resultado |
+| --- | --- |
+| `php artisan test` | 57 pruebas aprobadas; cobertura total 98,3 %; `TicketPolicy` 100 % |
+| Matriz de permisos | 10 acciones verificadas con 6 perfiles (solicitante dueño, otro solicitante, agente asignado, otro agente, agente solicitante y administrador) |
+| Por HTTP, con rutas temporales definidas solo dentro de las pruebas | Ticket ajeno 404, inexistente 404, visible 200, acción prohibida 403 |
+| Larastan nivel 5 y Pint | Sin errores |

@@ -19,6 +19,28 @@ Estado: en construcción. Este documento se inició en E2-02 con los endpoints d
 3. `GET /api/v1/me` para conocer la cuenta y su rol al cargar la aplicación.
 4. `POST /logout` para cerrar la sesión.
 
+## Autorización sobre tickets · Implementada (E2-03)
+
+Cada solicitud sobre tickets pasa por dos controles:
+
+1. **Ámbito de visibilidad** (`Ticket::visibleTo`): el administrador ve todos los tickets; el agente, los que solicitó y los que tiene asignados; el solicitante, solo los suyos. Se aplica a los listados antes de contar y paginar, y a las rutas `/tickets/{ticket}`: un ticket fuera del ámbito responde **404**, igual que uno inexistente.
+2. **Permisos por acción** (`TicketPolicy`): sobre un ticket visible, una acción no permitida para el rol responde **403**.
+
+| Acción | Solicitante | Agente | Administrador |
+| --- | --- | --- | --- |
+| Ver el detalle | Propio | Propio o asignado | Todos |
+| Crear | Sí | Sí | Sí |
+| Comentar (ticket no resuelto) | Propio | Propio o asignado | Todos |
+| Asignar o quitar responsable | No | No | Sí |
+| Cambiar prioridad | No | No | Sí |
+| Avanzar estado | No | Si es el responsable | Sí |
+| Devolver de en progreso a abierto | No | No | Sí |
+| Reabrir un ticket resuelto | No | No | Sí |
+| Ver el historial | No | No | Sí |
+| Editar o eliminar | No | No | No |
+
+Las reglas de estado (por ejemplo, no resolver un ticket abierto o no reasignar uno resuelto) se validan en cada operación y responden **422**. Las versiones desactualizadas responden **409** (DEC-011).
+
 ## Endpoints de sesión
 
 ### `GET /sanctum/csrf-cookie` · Verificado
