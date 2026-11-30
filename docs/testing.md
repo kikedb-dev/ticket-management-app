@@ -60,6 +60,21 @@ Cómo leer el resultado:
 - Un porcentaje bajo en Policies, Actions o Form Requests indica reglas de negocio o permisos sin probar y merece atención.
 - Una cobertura alta no garantiza que las pruebas verifiquen el resultado correcto; solo indica que el código se ejecutó.
 
+## Integración continua
+
+Cada push a `develop` o `main`, y cada Pull Request hacia esas ramas, ejecuta en GitHub Actions las mismas comprobaciones de esta página (`.github/workflows/ci.yml`). Corre en una máquina temporal de GitHub: no usa el equipo local ni ningún servidor, y no despliega nada.
+
+| Trabajo | Comprobaciones |
+| --- | --- |
+| Backend (PHP 8.5, MySQL 8.4 como servicio temporal con `tickets_test`) | `php artisan test --coverage --min=80`, Larastan y Pint |
+| Frontend (Node 26) | `npm ci`, `typecheck`, `lint`, `format:check`, `test` y `build` |
+
+- La cobertura mínima de 80 % sobre `app/` (DEC-012) se exige en cada ejecución: si baja, la CI falla.
+- El resultado aparece como ✅ o ❌ junto a cada commit en GitHub, en la pestaña **Actions** y en la insignia del README.
+- Las credenciales de MySQL del workflow son valores de prueba que solo existen dentro de la máquina temporal; el workflow no usa secretos y solo tiene permiso de lectura sobre el repositorio.
+
+**Si la CI falla:** abrir la ejecución en la pestaña **Actions**, ver qué paso falló y repetir ese comando en local con Docker (tabla de [Comandos](#comandos)). Por ejemplo, si falla "Formato (Pint)", ejecutar `docker compose exec backend vendor/bin/pint` para corregir y volver a hacer commit.
+
 ## Registro de resultados
 
 Al cerrar una tarea se registran los comandos ejecutados y su resultado real, incluidos fallos y limitaciones. No se reportan pruebas que no se hayan ejecutado.

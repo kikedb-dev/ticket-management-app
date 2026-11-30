@@ -234,7 +234,22 @@ Versiones instaladas el 2026-12-01: React 19.3, React Router 8.5, TanStack Query
 
 **Consecuencias:** cualquier cambio posterior a estas reglas requiere actualizar requerimientos, modelo de datos y criterios de aceptación antes de programar.
 
+## DEC-013 — Integración continua adelantada al cierre de E2
+
+**Estado:** acordada e implementada el 2026-12-01.
+
+**Contexto:** el roadmap ubicaba GitHub Actions en E6, junto al despliegue. Al cerrar E2 ya existían comandos de prueba estables (57 pruebas en el backend) y el remoto en GitHub. La integración continua no requiere un servidor de despliegue: corre en máquinas temporales de GitHub.
+
+**Alternativas:** mantenerla en E6; adelantarla antes de implementar la API de tickets (E3).
+
+**Decisión:** adelantar E6-01. Un workflow en `.github/workflows/ci.yml` verifica backend y frontend en cada push y Pull Request hacia `develop` y `main`, con las mismas versiones del entorno local y la cobertura mínima de DEC-012.
+
+**Justificación:** cada tarea de E3 y E4 queda verificada en un entorno limpio, los fallos se detectan en minutos y el estado del proyecto es visible en el repositorio.
+
+**Consecuencias:** E6 conserva solo la preparación del despliegue. El repositorio es privado: se dispone de 2 000 minutos mensuales de GitHub Actions y la insignia solo es visible para quien tenga acceso hasta que el repositorio sea público.
+
 ## Decisiones aún pendientes
 
 - Aprovisionamiento y recuperación de acceso para cuentas reales (fuera del MVP; vistas propuestas en el lienzo de diseño).
 - Proveedor, recursos, dominio, respaldos y procedimiento de despliegue (E6).
+- Visibilidad pública del repositorio y licencia (antes de usarlo en el portafolio).

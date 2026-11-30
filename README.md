@@ -1,5 +1,7 @@
 # Ticket Management App
 
+[![CI](https://github.com/kikedb-dev/ticket-management-app/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/kikedb-dev/ticket-management-app/actions/workflows/ci.yml)
+
 Proyecto de aplicación web para centralizar solicitudes internas de soporte, incidencias y su seguimiento. Su objetivo es reunir la descripción del problema, el responsable de atención, los comentarios y el estado de cada solicitud en un solo lugar.
 
 ## Estado del proyecto

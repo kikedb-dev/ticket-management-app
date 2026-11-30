@@ -14,7 +14,8 @@ Estado actualizado: 2026-12-01. El calendario de cuatro semanas es orientativo; 
 | Laravel Boost y Context7 | Instalados; servidores MCP verificados por línea de comandos; falta la prueba desde Claude Code |
 | Docker Compose | Cinco servicios verificados el 2026-12-01 (incluye phpMyAdmin), también desde un clon limpio (E1-06) |
 | Funcionalidades y pruebas | Esquema, factories y seeder (E2-01); sesión con Sanctum (E2-02); idioma por cuenta en el backend (E2-05); visibilidad y permisos sobre tickets (E2-03); contrato completo de la API (E2-04). Endpoints de tickets pendientes (E3) |
-| Producción / CI | No configurados |
+| CI | GitHub Actions configurado el 2026-12-01 (adelantado desde E6, DEC-013) |
+| Producción | No configurada |
 
 ## Semana 1 — Definición y entorno
 
@@ -76,9 +77,9 @@ Estado actualizado: 2026-12-01. El calendario de cuatro semanas es orientativo; 
 
 ### E6. Automatización y preparación de despliegue — prioridad posterior al recorrido
 
-**Dependencias:** comandos de pruebas estables, decisión sobre destino y aprobación de la tarea.
+**Dependencias:** decisión sobre destino y aprobación de la tarea. La CI (E6-01) se adelantó al cierre de E2 (DEC-013).
 
-**Entregables previstos:** GitHub Actions para verificaciones acordadas y documentación de diferencias entre desarrollo y producción. Configuración de producción solo cuando se apruebe su alcance concreto.
+**Entregables previstos:** documentación de diferencias entre desarrollo y producción. Configuración de producción solo cuando se apruebe su alcance concreto.
 
 **Criterios de finalización:** el pipeline ejecuta comandos reproducibles y reporta fallos; el procedimiento de despliegue define secretos, HTTPS, migraciones y respaldos. Un despliegue o publicación requiere autorización separada y no se considera realizado por disponer de una guía.
 
