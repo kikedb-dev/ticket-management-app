@@ -1,7 +1,4 @@
-# Auto detect text files and perform LF normalization
-* text=auto
-
-# Los scripts y la configuración que se ejecutan dentro de contenedores Linux usan finales de línea LF.
-*.sh text eol=lf
-docker/** text eol=lf
-compose.yaml text eol=lf
+# Todos los archivos de texto usan finales de línea LF, también al clonar en Windows
+# (aunque Git tenga core.autocrlf=true). El código se ejecuta y se formatea en contenedores Linux,
+# y Prettier y Pint esperan LF.
+* text=auto eol=lf

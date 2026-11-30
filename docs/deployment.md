@@ -1,6 +1,6 @@
 # Despliegue y ejecución local
 
-Estado: el entorno de desarrollo con Docker Compose funciona y fue verificado el 2026-12-01 (E1-04). Falta repetir el procedimiento desde un clon limpio (E1-06). No existe configuración de producción (E6).
+Estado: procedimiento de ejecución local verificado desde un clon limpio el 2026-12-01 (E1-06). No existe configuración de producción (E6).
 
 Este documento reúne dos cosas:
 
@@ -40,7 +40,7 @@ Los archivos `.env` no se versionan. El frontend no usa variables `VITE_`: la AP
 
 ## Procedimiento de ejecución local
 
-Comandos para PowerShell, desde la raíz del repositorio. Verificado el 2026-12-01 en el equipo de desarrollo; pendiente de repetir desde un clon limpio (E1-06).
+Comandos para PowerShell, desde la raíz del repositorio. Verificado el 2026-12-01 desde un clon limpio de la rama `develop` en Windows.
 
 **Primera vez**
 
@@ -92,6 +92,26 @@ docker compose down
 - MySQL crea `tickets_test` solo la primera vez que inicia con el volumen vacío (`docker/mysql/init/`).
 - Al iniciar, el servicio `backend` da permiso de escritura a `storage/` y `bootstrap/cache/`, porque PHP-FPM corre como `www-data` y las carpetas montadas llegan con dueño `root`.
 - Las migraciones y los seeders nunca se ejecutan automáticamente al iniciar los contenedores.
+- El repositorio fuerza finales de línea LF (`.gitattributes`), aunque Git en Windows tenga `core.autocrlf=true`. Así Prettier, Pint y los scripts de los contenedores funcionan igual en cualquier equipo.
+
+**Comprobar que todo funciona**
+
+```powershell
+docker compose ps
+```
+
+Los cinco servicios deben aparecer en ejecución y `mysql` como *healthy*. Luego abrir `http://127.0.0.1:8080/up` (debe responder la página de estado de Laravel) y `http://127.0.0.1:5173`. Los comandos de pruebas y calidad están en [Pruebas](testing.md).
+
+**Problemas frecuentes**
+
+| Síntoma | Causa probable | Solución |
+| --- | --- | --- |
+| `docker compose up` falla con "Define DB_PASSWORD" | Falta el `.env` de la raíz o sus contraseñas | Repetir los pasos 1 y 2 |
+| Un puerto ya está en uso | Otra aplicación usa 5173, 8080 u 8081 | Cambiar `FRONTEND_PORT`, `NGINX_PORT` o `PHPMYADMIN_PORT` en el `.env` de la raíz |
+| `http://127.0.0.1:5173` no responde la primera vez | El frontend todavía instala dependencias | Esperar y revisar `docker compose logs frontend` hasta ver `ready in` |
+| `/up` responde 500 | Falta `composer install` o `key:generate` | Repetir el paso 4 |
+| No existe `tickets_test` | El volumen de MySQL se creó antes de existir el script de inicio | Crear la base desde phpMyAdmin con el usuario root, o recrear el volumen (`docker compose down -v` borra los datos locales) |
+| `laravel-boost` aparece desconectado en Claude Code | El servicio `backend` no está en ejecución | `docker compose up -d` y reconectar el servidor MCP |
 
 ## Producción
 
@@ -201,3 +221,22 @@ Comprobaciones:
 1. Con los servicios levantados (`docker compose up -d`), abrir una sesión nueva de Claude Code en la raíz del repositorio.
 2. Claude Code detecta `.mcp.json` y pide aprobar `laravel-boost` y `context7`. La aprobación la da el responsable del proyecto.
 3. Si `laravel-boost` aparece desconectado, comprobar que el servicio `backend` esté en ejecución.
+
+### 2026-12-01 · E1-06 · Verificación desde un clon limpio
+
+Se clonó `develop` (commit `055896f`) desde GitHub en una carpeta temporal y se siguió el [procedimiento de ejecución local](#procedimiento-de-ejecución-local) en PowerShell. Para no afectar el entorno en uso, el clon se ejecutó con otro nombre de proyecto de Compose (`COMPOSE_PROJECT_NAME=e106-clon-limpio`) y puertos 18080, 15173 y 18081. Al terminar se eliminaron sus contenedores, volúmenes, imagen y carpeta.
+
+Resultados:
+
+| Comprobación | Resultado |
+| --- | --- |
+| Pasos 1 a 5 (copiar `.env`, levantar, `composer install`, `key:generate`, `migrate`) | Sin errores; `tickets_test` creada al iniciar MySQL |
+| Paso 6: el frontend instala sus dependencias al iniciar | 475 paquetes en 25 s; Vite listo |
+| `/up` directo, frontend, `/up` por el proxy y phpMyAdmin | 200, 200, 200 y 200 |
+| Backend: pruebas, cobertura, Larastan y Pint | 3 pruebas aprobadas; cobertura 33,3 %; sin errores |
+| Frontend: typecheck, lint, pruebas y build | Sin errores |
+| Frontend: `format:check` | **Falló en 15 archivos** (ver incidencia) |
+| Persistencia tras `down` y `up` | Migraciones conservadas |
+| Puerto de MySQL publicado | No |
+
+Incidencia: en Windows, Git tenía `core.autocrlf=true` y el clon recibió los archivos de `frontend/` con finales de línea CRLF; Prettier espera LF. El backend no se vio afectado porque Laravel incluye su propio `.gitattributes` con `eol=lf`. Se cambió el `.gitattributes` de la raíz a `* text=auto eol=lf`; con ese ajuste, `format:check` pasó en el clon. El repositorio no requirió renormalizar archivos (ninguno tenía CRLF guardado).
