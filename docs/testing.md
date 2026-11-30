@@ -11,7 +11,7 @@ Las herramientas se definen en [DEC-009](decisions.md#dec-009--versiones-y-herra
 | Backend | Pest | Autenticación, autorización por recurso, validación, transiciones, filtros y persistencia |
 | Frontend | Vitest y Testing Library | Componentes, formularios y estados de carga, vacío y error |
 | Recorrido integral | Pest Browser | Flujos completos desde el navegador (etapa E5) |
-| Calidad estática | Larastan, Pint, ESLint y Prettier | Tipos, errores comunes y formato |
+| Calidad estática | Larastan, Pint, TypeScript, oxlint y Prettier | Tipos, errores comunes y formato |
 
 ## Base de datos de pruebas
 
@@ -34,9 +34,13 @@ PHP y Node se ejecutan dentro de los contenedores, no en el equipo anfitrión. L
 | Análisis estático | `docker compose exec backend ./vendor/bin/phpstan analyse` |
 | Formato PHP (solo revisar) | `docker compose exec backend ./vendor/bin/pint --test` |
 | Pruebas del frontend | `docker compose exec frontend npm run test` |
-| Lint del frontend | `docker compose exec frontend npm run lint` |
+| Pruebas del frontend en modo vigilancia | `docker compose exec frontend npm run test:watch` |
+| Tipos de TypeScript | `docker compose exec frontend npm run typecheck` |
+| Lint del frontend (oxlint) | `docker compose exec frontend npm run lint` |
+| Formato del frontend (solo revisar) | `docker compose exec frontend npm run format:check` |
+| Compilación de producción | `docker compose exec frontend npm run build` |
 
-El umbral mínimo de cobertura está pendiente de decisión. Los nombres de los scripts de npm se confirmarán al crear el scaffold del frontend.
+El umbral mínimo de cobertura está pendiente de decisión. Los scripts de npm ya existen en `frontend/package.json`; mientras no exista el servicio de Docker, se ejecutaron en un contenedor temporal (ver [Despliegue](deployment.md)).
 
 ## Cobertura de código y PCOV
 

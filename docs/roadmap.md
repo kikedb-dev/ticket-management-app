@@ -10,7 +10,7 @@ Estado actualizado: 2026-11-30. El calendario de cuatro semanas es orientativo; 
 | Inicialización de Git y primer commit | Realizados por el responsable del proyecto; remoto `origin` en GitHub; desarrollo en la rama `develop` |
 | Versiones y herramientas locales | Definidas en DEC-009 |
 | Laravel | Scaffold creado en `backend/` con Sanctum, Pest, Larastan y Pint; conexión a MySQL pendiente de E1-04 |
-| React | No creado |
+| React | Scaffold creado en `frontend/` con las librerías de DEC-009; proxy y recarga pendientes de verificar en E1-04 |
 | Laravel Boost y Context7 | Acordados; no instalados ni verificados |
 | Docker Compose | No configurado |
 | Funcionalidades y pruebas | No implementadas |

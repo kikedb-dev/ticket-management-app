@@ -150,15 +150,21 @@ Este registro distingue decisiones acordadas, diseño inicial para revisión y a
 | Componente | Selección |
 | --- | --- |
 | Entorno | Node 26 LTS, imagen `node:26-alpine`; npm como gestor |
-| Base | React 19, TypeScript y Vite 8, con React Compiler |
+| Base | React 19, TypeScript 7 y Vite 8 (plantilla oficial `react-ts`) |
+| Optimización | React Compiler 1.0 mediante `@rolldown/plugin-babel`; la variante nativa en Rust sigue experimental |
 | Navegación | React Router |
 | Datos del servidor | TanStack Query sobre axios |
 | Formularios | React Hook Form con esquemas Zod para las reglas de RN-09 |
 | Traducciones | react-i18next (ver DEC-010) |
-| Estilos | Tailwind CSS 4 |
-| Componentes accesibles | shadcn/ui, incorporando solo los componentes utilizados |
+| Estilos | Tailwind CSS 4 con la paleta "Sobria y operativa" en variables CSS |
+| Componentes accesibles | shadcn/ui (estilo `base-nova`, sobre Base UI) e íconos Lucide, incorporando solo los componentes utilizados |
+| Tipografías | Inter y Space Grotesk servidas desde el proyecto con Fontsource, sin depender de servicios externos |
 | Pruebas | Vitest y Testing Library; recorrido integral con Pest Browser |
-| Lint y formato | ESLint y Prettier |
+| Lint y formato | oxlint (incluido por la plantilla oficial de Vite) y Prettier |
+
+Versiones instaladas el 2026-12-01: React 19.3, React Router 8.5, TanStack Query 5.108, axios 1.21, React Hook Form 7.92, Zod 4.6, i18next 27.2, react-i18next 18.0, Vite 8.4, TypeScript 7.0, Tailwind CSS 4.3, Vitest 5.1, oxlint 1.96 y Prettier 3.10. Las versiones exactas quedan en `frontend/package-lock.json`.
+
+**Ajuste 2026-12-01:** la plantilla oficial de Vite reemplazó ESLint por oxlint y adopta TypeScript 7. Se mantienen ambas por ser la configuración oficial y más rápida, en lugar de ESLint como se había previsto.
 
 **Correo:** el MVP no envía correos. Si se aprueban las vistas de correo, se usará Mailpit para desarrollo local y Mailtrap para un ambiente de pruebas compartido.
 

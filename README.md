@@ -4,7 +4,7 @@ Proyecto de aplicación web para centralizar solicitudes internas de soporte, in
 
 ## Estado del proyecto
 
-**Etapa actual: preparación del entorno (E1).** Existe el scaffold de Laravel en `backend/`, sin funcionalidades del dominio. Todavía no hay frontend, infraestructura Docker ni una forma documentada de ejecutar la aplicación completa.
+**Etapa actual: preparación del entorno (E1).** Existen los scaffolds de Laravel en `backend/` y de React en `frontend/`, sin funcionalidades del dominio. Todavía no hay infraestructura Docker ni una forma verificada de ejecutar la aplicación completa.
 
 Esta documentación constituye una línea base para revisión. No acredita funcionalidades implementadas ni un despliegue en producción.
 
@@ -29,7 +29,7 @@ Dashboard, notificaciones por correo, adjuntos, categorías configurables, audit
 | Backend | PHP 8.5, Laravel 13, API REST, Sanctum, Eloquent y MySQL 8.4 |
 | Frontend | React 19, TypeScript, Vite 8, React Router, TanStack Query, React Hook Form, Zod y Tailwind CSS 4 |
 | Entorno local | Docker Compose, PHP-FPM, Nginx y Node 26 |
-| Calidad | Pest, Larastan, Pint, Vitest, ESLint y Prettier |
+| Calidad | Pest, Larastan, Pint, Vitest, oxlint y Prettier |
 | Asistencia al desarrollo | Laravel Boost y Context7 |
 | Documentación | Markdown y Mermaid |
 
@@ -49,26 +49,28 @@ Para la futura ejecución local se prevén Git y Docker con Docker Compose. En W
 
 ## Instalación y ejecución
 
-**Aún no disponibles.** `backend/` contiene el scaffold de Laravel, pero no existen `frontend/` ni un archivo `compose.yaml` que se pueda ejecutar.
+**Aún no disponibles.** Existen `backend/` y `frontend/`, pero no un archivo `compose.yaml` que se pueda ejecutar. El avance y los comandos ejecutados se registran en la [minuta de despliegue](docs/deployment.md).
 
 La siguiente etapa documentará un procedimiento comprobado para configurar variables, construir imágenes, instalar dependencias, generar la clave de Laravel, aplicar migraciones y cargar datos de demostración.
 
 ## Pruebas
 
-Todavía no existe una suite ejecutable. Se planifican pruebas de autenticación, autorización por recurso, validación, transiciones, filtros y persistencia, además de un recorrido integral desde el navegador. Cada funcionalidad incorporará sus comprobaciones antes de considerarse terminada. Los comandos previstos y la medición de cobertura se describen en [Pruebas](docs/testing.md).
+Existe una suite inicial mínima en `backend/` (Pest) y en `frontend/` (Vitest). Se planifican pruebas de autenticación, autorización por recurso, validación, transiciones, filtros y persistencia, además de un recorrido integral desde el navegador. Cada funcionalidad incorporará sus comprobaciones antes de considerarse terminada. Los comandos previstos y la medición de cobertura se describen en [Pruebas](docs/testing.md).
 
 ## Estructura actual
 
 ```text
 ticket-management-app/
 ├── backend/          # Scaffold de Laravel 13 (API)
+├── frontend/         # Scaffold de React 19 + TypeScript + Vite 8
 ├── docs/
 │   ├── requirements.md
 │   ├── architecture.md
 │   ├── database.md
 │   ├── decisions.md
 │   ├── roadmap.md
-│   └── testing.md
+│   ├── testing.md
+│   └── deployment.md
 ├── .gitignore
 ├── AGENTS.md
 └── README.md
@@ -84,5 +86,6 @@ Las carpetas de código e infraestructura se crearán cuando tengan contenido. E
 - [Decisiones técnicas](docs/decisions.md)
 - [Roadmap y estado de avance](docs/roadmap.md)
 - [Pruebas y cobertura](docs/testing.md)
+- [Despliegue, ejecución local y minuta](docs/deployment.md)
 
-El contrato de API y el procedimiento de instalación se incorporarán a `docs/api.md` y `docs/deployment.md` durante las etapas correspondientes. Actualmente esos archivos no existen.
+El contrato de API se incorporará a `docs/api.md` durante la etapa E2.
