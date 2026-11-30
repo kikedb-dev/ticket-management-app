@@ -6,4 +6,6 @@ return [
     'locale' => 'idioma',
     'title' => 'título',
     'description' => 'descripción',
+    'assignee' => 'responsable',
+    'version' => 'versión',
 ];

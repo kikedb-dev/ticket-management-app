@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AssigneeController;
 use App\Http\Controllers\Api\V1\CurrentUserController;
 use App\Http\Controllers\Api\V1\CurrentUserLocaleController;
+use App\Http\Controllers\Api\V1\TicketAssigneeController;
 use App\Http\Controllers\Api\V1\TicketController;
 use App\Models\Ticket;
 use Illuminate\Support\Facades\Route;
@@ -21,4 +23,11 @@ Route::prefix('v1')->name('api.v1.')->middleware('auth:sanctum')->group(function
     Route::get('/tickets/{ticket}', [TicketController::class, 'show'])
         ->can('view', 'ticket')
         ->name('tickets.show');
+    Route::put('/tickets/{ticket}/assignee', TicketAssigneeController::class)
+        ->can('assign', 'ticket')
+        ->name('tickets.assignee');
+
+    Route::get('/assignees', AssigneeController::class)
+        ->can('list-assignees')
+        ->name('assignees.index');
 });

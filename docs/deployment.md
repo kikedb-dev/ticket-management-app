@@ -327,3 +327,20 @@ Comprobaciones:
 | Recorrido real por el proxy con `diego.fuentes@demo.test` (solo lectura) | Ve sus 4 tickets del más nuevo al más antiguo; su detalle 200; un ticket ajeno 404; búsqueda "VPN" devuelve 1 |
 
 Incidencia: el `404` de Laravel incluía el nombre interno del modelo y el ID solicitado ("No query results for model [App\Models\Ticket] 1"), incluso con `APP_DEBUG=false`, y distinguía un ticket existente de uno inexistente. Se reemplazó por un mensaje propio idéntico en ambos casos; una prueba lo verifica.
+
+### 2026-12-01 · E3-02 · Asignación de responsables
+
+Cambios: `PUT /api/v1/tickets/{ticket}/assignee` (Action `AssignTicket`), `GET /api/v1/assignees` (solo administradores), excepción `TicketVersionConflict` para el `409` de DEC-011 y mensajes de reglas de estado en ambos idiomas.
+
+Control de versión: la operación lee el ticket, compara la versión enviada y aplica una actualización condicionada (`WHERE id = ? AND version = ?`) junto con su actividad en la misma transacción. Si otra persona modificó el ticket entre la lectura y la escritura, la actualización no afecta filas y responde `409` sin registrar actividad.
+
+Comprobaciones:
+
+| Comprobación | Resultado |
+| --- | --- |
+| `php artisan test` | 124 pruebas aprobadas; cobertura total 99,0 % |
+| Reglas | Asignar a solicitante o inexistente 422; reasignar resuelto 422; quitar responsable en progreso 422; mismo responsable sin cambios ni actividad |
+| Permisos | Solicitante y agente que ven el ticket 403; agente que no lo ve 404; sin sesión 401 |
+| Concurrencia | Versión desactualizada 409 con `current_version`; cambio simultáneo provocado entre lectura y escritura 409; el primer cambio se conserva |
+| RN-12 | Tras reasignar, el agente anterior recibe 404 y el nuevo 200 |
+| Larastan nivel 5 y Pint | Sin errores |

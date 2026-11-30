@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Models\User;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +21,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Solo el administrador consulta la lista de cuentas asignables (RN-03, docs/api.md).
+        Gate::define('list-assignees', fn (User $user): bool => $user->isAdmin());
     }
 }

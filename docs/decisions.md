@@ -208,7 +208,7 @@ Versiones instaladas el 2026-12-01: React 19.3, React Router 8.5, TanStack Query
 
 ## DEC-011 — Control de concurrencia optimista
 
-**Estado:** acordada el 2026-12-01 (revisión E0-02); implementación en E3.
+**Estado:** acordada el 2026-12-01 (revisión E0-02). Implementada y verificada en la asignación (E3-02); estado y prioridad la reutilizan en E3-03 y E3-04.
 
 **Contexto:** dos personas pueden modificar el mismo ticket casi al mismo tiempo, por ejemplo dos administradores asignando responsable. RNF-05 exige que un cambio no pise a otro sin aviso.
 

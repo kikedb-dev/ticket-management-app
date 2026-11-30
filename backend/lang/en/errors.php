@@ -7,4 +7,7 @@ return [
     'session_expired' => 'Your session has expired. Please sign in again.',
     'forbidden' => 'You do not have permission to perform this action.',
     'not_found' => 'We could not find what you are looking for, or you do not have access.',
+    'version_conflict' => 'Someone updated this ticket while you were editing it. Review the current information and try again.',
+    'assignee_on_resolved' => 'The assignee of a resolved ticket cannot be changed. Reopen it first.',
+    'assignee_required_in_progress' => 'A ticket in progress must have an assignee.',
 ];

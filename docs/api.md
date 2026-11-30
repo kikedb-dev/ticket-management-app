@@ -136,13 +136,13 @@ Contrato definido en E2-04 (2026-12-01) antes de implementar. Todos requieren se
 | `GET /api/v1/tickets` | Listar con búsqueda, filtros y paginación | Todas las cuentas, dentro de su ámbito | Verificado | E3-01 |
 | `POST /api/v1/tickets` | Crear | Todas las cuentas | Verificado | E3-01 |
 | `GET /api/v1/tickets/{ticket}` | Detalle | `view` | Verificado | E3-01 |
-| `PUT /api/v1/tickets/{ticket}/assignee` | Asignar, reasignar o quitar responsable | `assign` | Propuesto | E3-02 |
+| `PUT /api/v1/tickets/{ticket}/assignee` | Asignar, reasignar o quitar responsable | `assign` | Verificado | E3-02 |
 | `PUT /api/v1/tickets/{ticket}/status` | Cambiar estado | Según la transición | Propuesto | E3-03 |
 | `PUT /api/v1/tickets/{ticket}/priority` | Cambiar prioridad | `changePriority` | Propuesto | E3-04 |
 | `GET /api/v1/tickets/{ticket}/comments` | Listar comentarios | `view` | Propuesto | E3-05 |
 | `POST /api/v1/tickets/{ticket}/comments` | Comentar | `comment` | Propuesto | E3-05 |
 | `GET /api/v1/tickets/{ticket}/activities` | Historial | `viewHistory` | Propuesto | E3-06 |
-| `GET /api/v1/assignees` | Cuentas que pueden ser responsables | Solo administradores | Propuesto | E3-02 |
+| `GET /api/v1/assignees` | Cuentas que pueden ser responsables | Solo administradores | Verificado | E3-02 |
 
 ### Representación de un ticket
 
@@ -245,7 +245,7 @@ Respuesta `200`:
 | `200` | Detalle del ticket |
 | `404` | Inexistente o fuera del ámbito visible |
 
-### `PUT /api/v1/tickets/{ticket}/assignee` · Propuesto
+### `PUT /api/v1/tickets/{ticket}/assignee` · Verificado
 
 ```json
 { "assignee_id": 2, "version": 4 }
@@ -364,7 +364,7 @@ Historial en orden cronológico descendente (RF-14). Solo administradores (`403`
 
 `changes` es `null` para `created`; para responsables incluye `id` y `name`.
 
-### `GET /api/v1/assignees` · Propuesto
+### `GET /api/v1/assignees` · Verificado
 
 Cuentas que pueden ser responsables (agentes y administradores), para el selector de asignación y el filtro por responsable del administrador. Ordenadas por nombre.
 
