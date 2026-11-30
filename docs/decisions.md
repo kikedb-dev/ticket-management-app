@@ -218,7 +218,7 @@ Versiones instaladas el 2026-12-01: React 19.3, React Router 8.5, TanStack Query
 
 **Justificación:** quien llega segundo sabe que su cambio no se aplicó y decide con datos actuales. No retiene bloqueos mientras el usuario lee el ticket.
 
-**Consecuencias:** la comprobación de versión y el incremento ocurren en la misma transacción que el cambio y su actividad. Se agregan pruebas de modificación con versión vigente y desactualizada. El formato exacto del cuerpo 409 se define en `docs/api.md`.
+**Consecuencias:** la comprobación de versión y el incremento ocurren en la misma transacción que el cambio y su actividad. Se agregan pruebas de modificación con versión vigente y desactualizada. El cuerpo de la respuesta 409 está definido en [API](api.md#conflicto-por-versión-409).
 
 ## DEC-012 — Reglas confirmadas en la revisión de la línea base
 
@@ -236,6 +236,5 @@ Versiones instaladas el 2026-12-01: React 19.3, React Router 8.5, TanStack Query
 
 ## Decisiones aún pendientes
 
-- Contrato exacto de endpoints y JSON, incluido el cuerpo de la respuesta 409 (se documenta en `docs/api.md` durante E2 y E3).
 - Aprovisionamiento y recuperación de acceso para cuentas reales (fuera del MVP; vistas propuestas en el lienzo de diseño).
 - Proveedor, recursos, dominio, respaldos y procedimiento de despliegue (E6).
