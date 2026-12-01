@@ -410,3 +410,24 @@ Comprobaciones:
 Incidencia: MySQL guarda el JSON con las claves reordenadas (`to` antes que `from`). `ActivityResource` entrega siempre `from` y luego `to`.
 
 Con esta tarea se cumplen los criterios de finalización de E3.
+
+### 2026-12-01 · E4-01 · Base del frontend
+
+Cambios: router en modo de datos con zona privada protegida por `requireSession`, caché de TanStack Query, cliente HTTP único con traducción de errores a `ApiError`, aviso de sesión expirada, pantallas de carga y de error (403, 404, inesperado), barra superior con la cuenta actual y textos en `es` y `en` con i18next. Pantallas de inicio de sesión y tickets provisionales hasta E4-02 a E4-05. Nueva dependencia de desarrollo: `msw` 3.0.8, sin scripts de instalación.
+
+Comprobaciones:
+
+| Comprobación | Resultado |
+| --- | --- |
+| `npm run test` | 37 pruebas aprobadas: traducción de cada código de error, CSRF, ruta de regreso segura, redirección sin sesión, recarga en rutas internas, sesión perdida (401 y 419), indicador de carga, 404 y reintento ante error inesperado |
+| `typecheck`, `lint`, `format:check` y `build` | Sin errores |
+| Navegador integrado contra Vite y Laravel | Sin sesión: `/tickets/128` muestra "Cargando…" y lleva a `/sign-in?redirect=%2Ftickets%2F128`; `/sign-in?reason=expired` se recarga y muestra el aviso; una dirección inexistente lleva al inicio de sesión recordando la ruta |
+| `npm audit --omit=dev` | Sin vulnerabilidades |
+
+Incidencias:
+
+- `app/app.tsx` creaba la aplicación al importarse; las pruebas que lo importaban levantaban a escondidas un segundo router con su propia consulta de sesión. La aplicación se crea ahora solo en `main.tsx` y los proveedores están en `app/providers.tsx`, sin efectos al importar.
+- MSW 3 renombró `onUnhandledRequest` a `onUnhandledFrame`. Vitest no revisa tipos, así que con el nombre anterior las pruebas pasaban sin la protección contra solicitudes no simuladas; lo detectó `typecheck`. Se comprobó que una solicitud sin simular ahora hace fallar la prueba.
+- TanStack Query 5.108 marca como obsoletos `ensureQueryData` y `fetchQuery`; se usa `queryClient.query({ ...options, staleTime: 'static' })`, según su documentación vigente.
+- En el navegador, la verificación de sesión tarda de 2 a 5 segundos en este equipo (PHP leyendo archivos montados desde Windows). Sin indicador la página quedaba en blanco; se agregó la pantalla de carga.
+- La pantalla de inicio de sesión vive en `/sign-in`: el proxy de Vite reenvía `/login` a Laravel y la recarga fallaría.

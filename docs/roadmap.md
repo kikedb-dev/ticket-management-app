@@ -10,7 +10,7 @@ Estado actualizado: 2026-12-01. El calendario de cuatro semanas es orientativo; 
 | Inicialización de Git y primer commit | Realizados por el responsable del proyecto; remoto `origin` en GitHub; desarrollo en la rama `develop` |
 | Versiones y herramientas locales | Definidas en DEC-009 |
 | Laravel | Scaffold creado en `backend/` con Sanctum, Pest, Larastan y Pint; conectado a MySQL |
-| React | Scaffold creado en `frontend/` con las librerías de DEC-009; recarga y proxy verificados |
+| React | Base de navegación, sesión, errores e idiomas (E4-01); pantallas en desarrollo |
 | Laravel Boost y Context7 | Instalados y verificados por línea de comandos y desde Claude Code (E1-05) |
 | Docker Compose | Cinco servicios verificados el 2026-12-01 (incluye phpMyAdmin), también desde un clon limpio (E1-06) |
 | Funcionalidades y pruebas | Esquema, factories y seeder (E2-01); sesión con Sanctum (E2-02); idioma por cuenta en el backend (E2-05); visibilidad y permisos sobre tickets (E2-03); contrato completo de la API (E2-04); crear, listar y ver tickets con búsqueda y filtros (E3-01); asignación con control de versión (E3-02); cambios de estado con transiciones y permisos por transición (E3-03); cambio de prioridad (E3-04); comentarios (E3-05); historial y pruebas de atomicidad (E3-06). API de E3 completa; interfaz React pendiente (E4) |

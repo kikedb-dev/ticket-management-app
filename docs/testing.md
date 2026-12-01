@@ -1,6 +1,6 @@
 # Pruebas
 
-Estado: los comandos de esta página se verificaron el 2026-12-01 con Docker Compose (ver la minuta en [Despliegue](deployment.md)). La suite todavía contiene solo pruebas del scaffold; las pruebas del dominio llegan desde E2.
+Estado: los comandos de esta página se verificaron el 2026-12-01 con Docker Compose (ver la minuta en [Despliegue](deployment.md)). El backend tiene pruebas de toda la API (E2 y E3); el frontend, de la base de navegación, sesión y errores (E4-01).
 
 Las herramientas se definen en [DEC-009](decisions.md#dec-009--versiones-y-herramientas-del-entorno).
 
@@ -9,7 +9,7 @@ Las herramientas se definen en [DEC-009](decisions.md#dec-009--versiones-y-herra
 | Capa | Herramienta | Alcance |
 | --- | --- | --- |
 | Backend | Pest | Autenticación, autorización por recurso, validación, transiciones, filtros y persistencia |
-| Frontend | Vitest y Testing Library | Componentes, formularios y estados de carga, vacío y error |
+| Frontend | Vitest, Testing Library y MSW | Navegación, sesión, errores, componentes, formularios y estados de carga, vacío y error |
 | Recorrido integral | Pest Browser | Flujos completos desde el navegador (etapa E5) |
 | Calidad estática | Larastan, Pint, TypeScript, oxlint y Prettier | Tipos, errores comunes y formato |
 
@@ -74,6 +74,15 @@ Cada push a `develop` o `main`, y cada Pull Request hacia esas ramas, ejecuta en
 - Las credenciales de MySQL del workflow son valores de prueba que solo existen dentro de la máquina temporal; el workflow no usa secretos y solo tiene permiso de lectura sobre el repositorio.
 
 **Si la CI falla:** abrir la ejecución en la pestaña **Actions**, ver qué paso falló y repetir ese comando en local con Docker (tabla de [Comandos](#comandos)). Por ejemplo, si falla "Formato (Pint)", ejecutar `docker compose exec backend vendor/bin/pint` para corregir y volver a hacer commit.
+
+## Pruebas del frontend con MSW
+
+Las pruebas del frontend no llaman a Laravel. MSW (Mock Service Worker) intercepta las solicitudes reales de axios y responde lo que define cada prueba, así se prueban el cliente HTTP, la caché y el router tal como funcionan en el navegador.
+
+- `src/test/server.ts` crea el servidor simulado y ofrece respuestas comunes (`signedInAs()`, `signedOut()`).
+- `src/test/setup.ts` lo activa con `onUnhandledFrame: 'error'`: una solicitud sin respuesta definida hace fallar la prueba. En MSW 3 la opción se llama así; el nombre anterior (`onUnhandledRequest`) no existe y TypeScript lo rechaza.
+- `src/test/render-app.tsx` monta la aplicación completa en cualquier ruta con `createMemoryRouter`, como si se abriera esa dirección en el navegador.
+- Para simular a una persona se usa `@testing-library/user-event`, que dispara los eventos completos de un clic o del teclado.
 
 ## Registro de resultados
 

@@ -66,7 +66,7 @@ Este registro distingue decisiones acordadas, diseño inicial para revisión y a
 
 ## DEC-005 — Organización por funcionalidades y abstracciones acotadas
 
-**Estado:** acordada (revisión E0-02, 2026-12-01); implementación pendiente.
+**Estado:** acordada (revisión E0-02, 2026-12-01). Implementada en el backend (E2 y E3) y en la base del frontend (E4-01); la estructura real está en [Arquitectura](architecture.md#frontend--implementado-e4-01).
 
 **Contexto:** se necesita que el código permanezca localizable a medida que crezcan autenticación y tickets.
 
@@ -187,7 +187,7 @@ Versiones instaladas el 2026-12-01: React 19.3, React Router 8.5, TanStack Query
 
 ## DEC-010 — Idioma de la interfaz y zona horaria
 
-**Estado:** acordada el 2026-11-30. Backend implementado y verificado en E2-05 (2026-12-01); interfaz pendiente (E4-06).
+**Estado:** acordada el 2026-11-30. Backend implementado y verificado en E2-05 (2026-12-01). En la interfaz, la base de traducciones (`es` y `en`, con claves verificadas por TypeScript) se adelantó a E4-01 para que cada pantalla nazca traducida; el selector, la preferencia de la cuenta y las fechas quedan para E4-06.
 
 **Contexto:** el responsable pidió que la aplicación funcione en español por defecto y que cada usuario pueda trabajar en inglés. Los usuarios operan en Chile.
 

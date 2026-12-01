@@ -54,7 +54,9 @@ ticket-management-app/
 │   │   ├── features/
 │   │   │   ├── auth/
 │   │   │   └── tickets/
+│   │   ├── i18n/
 │   │   ├── services/
+│   │   ├── test/
 │   │   └── types/
 │   ├── package.json
 │   ├── package-lock.json
@@ -105,6 +107,31 @@ Laravel, Vite y TypeScript generarán otros archivos propios de sus scaffolds. E
 
 Las consultas deben evitar N+1 mediante carga explícita de relaciones necesarias. Los campos de ordenación y actualización usarán listas permitidas. La paginación se realiza en el servidor.
 
+## Frontend · Implementado (E4-01)
+
+La SPA se organiza por funcionalidades (DEC-005):
+
+| Carpeta | Contenido |
+| --- | --- |
+| `src/app/` | `create-app.ts` (crea y conecta la caché y el router), `routes.tsx` (mapa de rutas), `query-client.ts`, `providers.tsx`, la barra superior y las pantallas de error de ruta |
+| `src/services/` | `http.ts` (instancia única de axios) y `api-error.ts` (convierte cada respuesta de error en un `ApiError` con tipo) |
+| `src/features/auth/` | Consulta de la cuenta actual, protección de rutas y ruta de regreso segura |
+| `src/features/tickets/` | Pantallas de tickets |
+| `src/components/` | Pantallas reutilizables de carga y error |
+| `src/i18n/` | Textos en `es` y `en`. TypeScript exige las mismas claves en ambos idiomas |
+| `src/types/` | Contratos compartidos con la API |
+| `src/test/` | Configuración de pruebas y API simulada con MSW |
+
+**Estado del servidor y de la interfaz.** Los datos que vienen de la API (cuenta actual, tickets, comentarios) viven en la caché de TanStack Query. El estado puramente visual usa `useState`. No hay una tienda global adicional.
+
+**Rutas.** React Router en modo de datos (`createBrowserRouter`). La zona privada tiene un `loader` (`requireSession`) que pide la cuenta actual a la caché antes de dibujar la pantalla; sin sesión, redirige a `/sign-in?redirect=<ruta pedida>`. La ruta de regreso solo acepta rutas internas, para evitar redirecciones a otros sitios. Mientras se verifica la sesión en la primera carga se muestra un indicador de carga.
+
+La pantalla de inicio de sesión vive en `/sign-in` y no en `/login`: el proxy de Vite reenvía `/login` a Laravel (`POST /login`), así que recargar una pantalla de React en esa ruta pediría la página a la API.
+
+**Errores.** `services/api-error.ts` traduce cada respuesta a un tipo: `unauthenticated` (401), `sessionExpired` (419), `forbidden` (403), `notFound` (404), `conflict` (409, con `currentVersion`), `validation` (422, con errores por campo), `tooManyRequests` (429, con `retryAfter`) y `unexpected` (5xx o sin red, sin exponer el mensaje del servidor). Un 401 o 419 en cualquier consulta o mutación borra la caché y lleva al inicio de sesión con aviso de sesión expirada; la consulta que averigua si hay sesión queda excluida, porque para ella un 401 es la respuesta normal. Las pantallas de error de ruta distinguen inexistente, prohibido e inesperado, y conservan la barra superior cuando la sesión es válida.
+
+**CSRF.** Las solicitudes son del mismo origen, así que axios copia la cookie `XSRF-TOKEN` en la cabecera `X-XSRF-TOKEN` sin configuración adicional y no hace falta `withCredentials`.
+
 ## Autenticación y autorización
 
 Se utilizará Sanctum con sesiones y cookies para la SPA propia, sin tokens guardados en `localStorage`. El flujo incluye inicialización CSRF, login con regeneración de sesión, consulta del usuario actual y logout con invalidación de sesión.
@@ -121,7 +148,7 @@ Referencia de diseño: [Sanctum, autenticación de SPA](https://laravel.com/docs
 
 ## Contrato de API y errores
 
-Se propone `/api/v1` para recursos de negocio y las rutas de sesión/CSRF compatibles con Sanctum. Los endpoints y ejemplos JSON se definirán en `docs/api.md` antes de su implementación; no hay endpoints disponibles actualmente.
+Se propone `/api/v1` para recursos de negocio y las rutas de sesión/CSRF compatibles con Sanctum. Los endpoints y ejemplos JSON se definen en `docs/api.md` antes de su implementación; allí figura el estado de cada uno.
 
 Las operaciones de asignación y transición tendrán entradas específicas. No se permitirá que una actualización genérica cambie cualquier atributo del ticket.
 
