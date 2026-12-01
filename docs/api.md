@@ -139,8 +139,8 @@ Contrato definido en E2-04 (2026-12-01) antes de implementar. Todos requieren se
 | `PUT /api/v1/tickets/{ticket}/assignee` | Asignar, reasignar o quitar responsable | `assign` | Verificado | E3-02 |
 | `PUT /api/v1/tickets/{ticket}/status` | Cambiar estado | `changeStatus` y la habilidad de la transición | Verificado | E3-03 |
 | `PUT /api/v1/tickets/{ticket}/priority` | Cambiar prioridad | `changePriority` | Verificado | E3-04 |
-| `GET /api/v1/tickets/{ticket}/comments` | Listar comentarios | `view` | Propuesto | E3-05 |
-| `POST /api/v1/tickets/{ticket}/comments` | Comentar | `comment` | Propuesto | E3-05 |
+| `GET /api/v1/tickets/{ticket}/comments` | Listar comentarios | `view` | Verificado | E3-05 |
+| `POST /api/v1/tickets/{ticket}/comments` | Comentar | `comment` | Verificado | E3-05 |
 | `GET /api/v1/tickets/{ticket}/activities` | Historial | `viewHistory` | Propuesto | E3-06 |
 | `GET /api/v1/assignees` | Cuentas que pueden ser responsables | Solo administradores | Verificado | E3-02 |
 
@@ -309,9 +309,9 @@ Orden de verificación: sesión, ámbito visible y `changeStatus`; formato; vers
 | `409` | Versión desactualizada |
 | `422` | Prioridad no permitida o versión ausente |
 
-### `GET /api/v1/tickets/{ticket}/comments` · Propuesto
+### `GET /api/v1/tickets/{ticket}/comments` · Verificado
 
-Comentarios en orden cronológico ascendente, paginados con `page` y `per_page` (20 por defecto, máximo 100).
+Comentarios en orden cronológico ascendente (creación e ID), paginados con `page` y `per_page` (20 por defecto, máximo 100). Cualquier cuenta que ve el ticket puede leerlos, también si está resuelto. El autor incluye `role` para distinguir las respuestas del equipo de soporte; no se exponen correos.
 
 ```json
 {
@@ -328,19 +328,22 @@ Comentarios en orden cronológico ascendente, paginados con `page` y `per_page` 
 }
 ```
 
-### `POST /api/v1/tickets/{ticket}/comments` · Propuesto
+### `POST /api/v1/tickets/{ticket}/comments` · Verificado
 
 ```json
 { "body": "Aparece la versión 4.2." }
 ```
 
-- `body`: obligatorio, de 1 a 5 000 caracteres, texto plano; no solo espacios (RN-08, RN-09). El autor es la cuenta actual.
+- `body`: obligatorio, de 1 a 5 000 caracteres, texto plano; no solo espacios (RN-08, RN-09). Se recortan los espacios de los extremos y se conservan los saltos de línea internos.
+- El autor es la cuenta actual y el ticket, el de la ruta; `author_id` o `ticket_id` enviados se ignoran.
+- El texto se guarda y se devuelve tal cual, sin limpiar ni interpretar HTML. La interfaz lo muestra como texto plano.
 - No modifica la versión del ticket ni genera actividad (DEC-006).
+- Respuesta `201`: el comentario, con la misma forma que en el listado.
 
 | Respuesta | Caso |
 | --- | --- |
 | `201` | Comentario creado |
-| `403` | Ticket resuelto, o la cuenta no puede comentar |
+| `403` | Ticket resuelto (también para administradores), o la cuenta no puede comentar |
 | `404` | Ticket fuera del ámbito |
 | `422` | Validación |
 

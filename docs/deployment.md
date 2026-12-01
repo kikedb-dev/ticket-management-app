@@ -376,3 +376,18 @@ Comprobaciones:
 | Validación | Prioridad desconocida y versión ausente 422; nombre del campo traducido en ambos idiomas |
 | Concurrencia | Versión desactualizada 409; el primer cambio se conserva |
 | Larastan nivel 5 y Pint | Sin errores |
+
+### 2026-12-01 · E3-05 · Comentarios
+
+Cambios: `GET` y `POST /api/v1/tickets/{ticket}/comments` (`TicketCommentController`, sin Action porque es una sola escritura), `CommentResource` con el rol del autor y nombre del campo `body` traducido.
+
+Comprobaciones:
+
+| Comprobación | Resultado |
+| --- | --- |
+| `php artisan test` | 184 pruebas aprobadas; cobertura total 99,5 % |
+| Listado | Orden cronológico con desempate por ID; paginación y límites 422; autores cargados sin consultas por comentario; ticket resuelto legible |
+| Comentar | Solicitante, agente responsable y administrador 201; autor y ticket de la sesión y la ruta; versión sin cambios y sin actividad |
+| RN-08 y RN-09 | Ticket resuelto 403 para todos los perfiles; HTML guardado y devuelto tal cual; vacío, solo espacios, más de 5 000 caracteres o no texto 422; 5 000 aceptado |
+| Acceso | Ticket fuera del ámbito 404 en ambos endpoints; sin sesión 401 |
+| Larastan nivel 5 y Pint | Sin errores |

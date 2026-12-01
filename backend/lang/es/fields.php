@@ -10,4 +10,5 @@ return [
     'version' => 'versión',
     'status' => 'estado',
     'priority' => 'prioridad',
+    'body' => 'comentario',
 ];

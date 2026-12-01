@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\AssigneeController;
 use App\Http\Controllers\Api\V1\CurrentUserController;
 use App\Http\Controllers\Api\V1\CurrentUserLocaleController;
 use App\Http\Controllers\Api\V1\TicketAssigneeController;
+use App\Http\Controllers\Api\V1\TicketCommentController;
 use App\Http\Controllers\Api\V1\TicketController;
 use App\Http\Controllers\Api\V1\TicketPriorityController;
 use App\Http\Controllers\Api\V1\TicketStatusController;
@@ -34,6 +35,12 @@ Route::prefix('v1')->name('api.v1.')->middleware('auth:sanctum')->group(function
     Route::put('/tickets/{ticket}/priority', TicketPriorityController::class)
         ->can('changePriority', 'ticket')
         ->name('tickets.priority');
+    Route::get('/tickets/{ticket}/comments', [TicketCommentController::class, 'index'])
+        ->can('view', 'ticket')
+        ->name('tickets.comments.index');
+    Route::post('/tickets/{ticket}/comments', [TicketCommentController::class, 'store'])
+        ->can('comment', 'ticket')
+        ->name('tickets.comments.store');
 
     Route::get('/assignees', AssigneeController::class)
         ->can('list-assignees')
