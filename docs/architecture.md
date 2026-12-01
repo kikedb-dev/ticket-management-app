@@ -177,7 +177,7 @@ Nginx se incluye porque PHP-FPM no es un servidor HTTP. El puerto 8080 ofrece ac
 - Volumen nombrado para los datos de MySQL.
 - Montajes del código para iterar sin reconstruir imágenes por cada cambio.
 - Volumen separado para `node_modules` Linux, evitando dependencias nativas del host Windows.
-- Dependencias PHP instaladas con Composer en el entorno contenedorizado.
+- Volumen separado para `backend/vendor` (`backend-vendor`): Laravel lee cientos de archivos de `vendor/` en cada solicitud y, en Windows, leerlos desde la carpeta montada tardaba de 2 a 8 segundos por solicitud; desde el volumen tarda menos de 0,2. Las dependencias PHP se instalan con Composer dentro del contenedor. La carpeta `backend/vendor` del equipo no se actualiza.
 - Health check de MySQL y espera condicionada a su disponibilidad; comprobación HTTP de Laravel durante la verificación del entorno.
 - No ejecutar migraciones destructivas o seeders automáticamente al iniciar contenedores.
 

@@ -41,6 +41,10 @@ services:
     command: sh -c "chmod -R a+rwX storage bootstrap/cache && exec php-fpm"
     volumes:
       - ./backend:/var/www/html
+      # Las dependencias de PHP viven en un volumen de Docker y no en la carpeta del equipo:
+      # Laravel lee cientos de archivos de vendor/ en cada solicitud y, en Windows, leerlos
+      # desde la carpeta montada tarda segundos. Se llena con: docker compose exec backend composer install
+      - backend-vendor:/var/www/html/vendor
     depends_on:
       mysql:
         condition: service_healthy
@@ -85,3 +89,4 @@ services:
 volumes:
   mysql-data:
   frontend-node-modules:
+  backend-vendor:

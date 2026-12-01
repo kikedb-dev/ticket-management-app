@@ -22,7 +22,7 @@ No es necesario instalar PHP, Composer ni Node en el equipo: se ejecutan dentro 
 | --- | --- | --- | --- |
 | `frontend` | `node:26-alpine` | `http://127.0.0.1:5173` | Vite con recarga en caliente; reenvía `/api`, `/sanctum`, `/login`, `/logout` y `/up` a Nginx |
 | `nginx` | `nginx:1.30-alpine` | `http://127.0.0.1:8080` | Entrada HTTP de Laravel |
-| `backend` | Propia (`docker/php/Dockerfile`, basada en `php:8.5-fpm`) | Solo red interna | Laravel con `pdo_mysql`, `bcmath`, `intl`, `zip` y PCOV |
+| `backend` | Propia (`docker/php/Dockerfile`, basada en `php:8.5-fpm`) | Solo red interna | Laravel con `pdo_mysql`, `bcmath`, `intl`, `zip` y PCOV. Las dependencias PHP (`vendor/`) viven en el volumen `backend-vendor` |
 | `mysql` | `mysql:8.4` | Solo red interna | Bases `tickets` y `tickets_test`, datos en el volumen `mysql-data` |
 | `phpmyadmin` | `phpmyadmin:5.2` | `http://127.0.0.1:8081` | Revisión manual de datos, solo en desarrollo |
 
@@ -65,6 +65,8 @@ Comandos para PowerShell, desde la raíz del repositorio. Verificado el 2026-12-
    docker compose exec backend php artisan key:generate
    ```
 
+   Las dependencias quedan en el volumen `backend-vendor`, no en la carpeta `backend/vendor` del equipo: leerlas desde una carpeta de Windows hace que cada solicitud tarde segundos.
+
 5. Crear las tablas (paso explícito, nunca automático):
 
    ```powershell
@@ -91,7 +93,7 @@ docker compose up -d
 docker compose down
 ```
 
-`docker compose down` detiene los servicios y conserva los datos. Para borrar también la base de datos local se usa `docker compose down -v`, que es destructivo y no se usa de forma habitual.
+`docker compose down` detiene los servicios y conserva los datos. Para borrar también la base de datos local se usa `docker compose down -v`, que es destructivo y no se usa de forma habitual. Ese comando borra también los volúmenes de dependencias: después hay que repetir `composer install` (paso 4); las de Node se reinstalan solas.
 
 **phpMyAdmin:** abrir `http://127.0.0.1:8081` e ingresar con el usuario `DB_USERNAME` y la contraseña `DB_PASSWORD` del `.env` de la raíz. Ese usuario ve `tickets` y `tickets_test`.
 
@@ -119,6 +121,8 @@ Los cinco servicios deben aparecer en ejecución y `mysql` como *healthy*. Luego
 | `http://127.0.0.1:5173` no responde la primera vez | El frontend todavía instala dependencias | Esperar y revisar `docker compose logs frontend` hasta ver `ready in` |
 | `/up` responde 500 | Falta `composer install` o `key:generate` | Repetir el paso 4 |
 | No existe `tickets_test` | El volumen de MySQL se creó antes de existir el script de inicio | Crear la base desde phpMyAdmin con el usuario root, o recrear el volumen (`docker compose down -v` borra los datos locales) |
+| Cada solicitud a la API tarda varios segundos | `vendor/` se está leyendo desde la carpeta del equipo (`compose.yaml` sin el volumen `backend-vendor`) | Verificar el volumen en `compose.yaml`, recrear con `docker compose up -d backend` y repetir `composer install` |
+| `/up` responde 500 después de recrear los volúmenes | El volumen `backend-vendor` está vacío | `docker compose exec backend composer install` |
 | `laravel-boost` aparece desconectado en Claude Code | El servicio `backend` no está en ejecución | `docker compose up -d` y reconectar el servidor MCP |
 
 ## Producción
@@ -449,5 +453,21 @@ Incidencias:
 
 - El panel del navegador está en modo oscuro y los campos se veían grises: Tailwind 4 activa `dark:` con el modo oscuro del sistema y los componentes de shadcn/ui lo usan. Se limitó `dark:` a una clase `.dark`.
 - En este equipo cada intento de inicio de sesión tarda unos 10 segundos (dos viajes a PHP), así que seis intentos desde el formulario no caben en la ventana de 60 segundos del límite. Para comprobar el 429 se agotaron los intentos con curl y el intento final se hizo en el navegador, con un correo inexistente para no bloquear cuentas demo.
-- Lentitud del entorno local: incluso `GET /up` tarda de 2,4 a 5,6 segundos. La causa es que `backend/vendor` vive en la carpeta de Windows montada en el contenedor y OPcache revisa cada archivo en cada solicitud (`revalidate_freq = 0`). Una prueba temporal con `revalidate_freq = 2` bajó una solicitud en caliente a 0,22 segundos, pero la lentitud vuelve tras 2 segundos sin uso. Solo afecta al desarrollo en Windows; se propone mover `vendor` a un volumen de Docker en una tarea aparte.
+- Lentitud del entorno local: incluso `GET /up` tarda de 2,4 a 5,6 segundos. La causa es que `backend/vendor` vive en la carpeta de Windows montada en el contenedor y OPcache revisa cada archivo en cada solicitud (`revalidate_freq = 0`). Una prueba temporal con `revalidate_freq = 2` bajó una solicitud en caliente a 0,22 segundos, pero la lentitud vuelve tras 2 segundos sin uso. Solo afecta al desarrollo en Windows; se resolvió en la tarea siguiente (volumen `backend-vendor`).
 - El paquete JavaScript pasó de 152 kB a 211 kB comprimido (Zod, React Hook Form y Base UI) y Vite avisa del tamaño. Queda pendiente dividirlo por pantalla en E5; no se subió el umbral del aviso.
+
+### 2026-12-01 · Entorno · Dependencias PHP en un volumen de Docker
+
+Cambio: `compose.yaml` monta el volumen `backend-vendor` en `/var/www/html/vendor`, igual que `frontend-node-modules` en el frontend. Se recreó el servicio `backend` y se ejecutó `composer install` dentro del contenedor para llenar el volumen.
+
+Comprobaciones (6 solicitudes separadas por 3 segundos, como clics de una persona):
+
+| Solicitud | Antes | Después |
+| --- | --- | --- |
+| `GET /up` por Nginx | 2,6 a 8,4 s | 0,11 a 0,43 s |
+| `GET /api/v1/me` por Nginx | 2,3 a 3,0 s | 0,13 a 0,16 s |
+| `GET /api/v1/me` por Vite | No medido | 0,12 a 0,16 s |
+| `php artisan test` | 201 pruebas aprobadas | 201 pruebas aprobadas |
+| Larastan nivel 5 y Pint | Sin errores | Sin errores |
+
+Consecuencias: la carpeta `backend/vendor` del equipo deja de actualizarse; si un editor la usa para autocompletar, ve la versión anterior. Las pruebas, Larastan, Pint y Laravel Boost se ejecutan dentro del contenedor y usan el volumen. `docker compose down -v` borra el volumen y obliga a repetir `composer install`. Producción no monta carpetas del equipo, así que el problema no aplica allí.
