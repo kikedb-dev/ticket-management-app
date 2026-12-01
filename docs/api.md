@@ -138,7 +138,7 @@ Contrato definido en E2-04 (2026-12-01) antes de implementar. Todos requieren se
 | `GET /api/v1/tickets/{ticket}` | Detalle | `view` | Verificado | E3-01 |
 | `PUT /api/v1/tickets/{ticket}/assignee` | Asignar, reasignar o quitar responsable | `assign` | Verificado | E3-02 |
 | `PUT /api/v1/tickets/{ticket}/status` | Cambiar estado | `changeStatus` y la habilidad de la transición | Verificado | E3-03 |
-| `PUT /api/v1/tickets/{ticket}/priority` | Cambiar prioridad | `changePriority` | Propuesto | E3-04 |
+| `PUT /api/v1/tickets/{ticket}/priority` | Cambiar prioridad | `changePriority` | Verificado | E3-04 |
 | `GET /api/v1/tickets/{ticket}/comments` | Listar comentarios | `view` | Propuesto | E3-05 |
 | `POST /api/v1/tickets/{ticket}/comments` | Comentar | `comment` | Propuesto | E3-05 |
 | `GET /api/v1/tickets/{ticket}/activities` | Historial | `viewHistory` | Propuesto | E3-06 |
@@ -291,13 +291,15 @@ Orden de verificación: sesión, ámbito visible y `changeStatus`; formato; vers
 | `409` | Versión desactualizada |
 | `422` | Transición no permitida o ticket sin responsable |
 
-### `PUT /api/v1/tickets/{ticket}/priority` · Propuesto
+### `PUT /api/v1/tickets/{ticket}/priority` · Verificado
 
 ```json
 { "priority": "high", "version": 4 }
 ```
 
-Registra `priority_changed` si el valor cambia (RF-07, RN-10).
+- `priority`: `low`, `medium` o `high`. `version`: obligatoria (DEC-011).
+- Se puede cambiar en cualquier estado, incluso en un ticket resuelto. No modifica estado, responsable ni `resolved_at`.
+- Registra `priority_changed` con la prioridad anterior y la nueva si el valor cambia. Enviar la prioridad actual responde `200` sin cambios ni actividad (RF-07, RN-10).
 
 | Respuesta | Caso |
 | --- | --- |
@@ -305,7 +307,7 @@ Registra `priority_changed` si el valor cambia (RF-07, RN-10).
 | `403` | La cuenta no es administradora |
 | `404` | Ticket fuera del ámbito |
 | `409` | Versión desactualizada |
-| `422` | Prioridad no permitida |
+| `422` | Prioridad no permitida o versión ausente |
 
 ### `GET /api/v1/tickets/{ticket}/comments` · Propuesto
 

@@ -361,3 +361,18 @@ Comprobaciones:
 | Larastan nivel 5 y Pint | Sin errores |
 
 Incidencia: la prueba de cambio simultáneo de E3-02 interfería en la primera lectura de `tickets`, que es la búsqueda de la ruta, no la lectura de la operación. El `409` salía del primer control de versión y la rama de la actualización condicionada quedaba sin probar (lo reveló el informe de cobertura). La prueba ahora interfiere después de la segunda lectura y cubre esa rama.
+
+### 2026-12-01 · E3-04 · Cambio de prioridad
+
+Cambios: `PUT /api/v1/tickets/{ticket}/priority` (Action `ChangeTicketPriority`, solo administradores) con control de versión mediante `Ticket::updateVersioned()`. Se permite en cualquier estado, incluso en tickets resueltos.
+
+Comprobaciones:
+
+| Comprobación | Resultado |
+| --- | --- |
+| `php artisan test` | 158 pruebas aprobadas; cobertura total 99,5 % |
+| Reglas | Cambio con actividad `priority_changed`; misma prioridad sin cambios ni actividad; estado, responsable y `resolved_at` intactos; ticket resuelto admitido |
+| Permisos | Solicitante y agente responsable 403; agente que no ve el ticket 404; sin sesión 401 |
+| Validación | Prioridad desconocida y versión ausente 422; nombre del campo traducido en ambos idiomas |
+| Concurrencia | Versión desactualizada 409; el primer cambio se conserva |
+| Larastan nivel 5 y Pint | Sin errores |

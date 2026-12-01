@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\CurrentUserController;
 use App\Http\Controllers\Api\V1\CurrentUserLocaleController;
 use App\Http\Controllers\Api\V1\TicketAssigneeController;
 use App\Http\Controllers\Api\V1\TicketController;
+use App\Http\Controllers\Api\V1\TicketPriorityController;
 use App\Http\Controllers\Api\V1\TicketStatusController;
 use App\Models\Ticket;
 use Illuminate\Support\Facades\Route;
@@ -30,6 +31,9 @@ Route::prefix('v1')->name('api.v1.')->middleware('auth:sanctum')->group(function
     Route::put('/tickets/{ticket}/status', TicketStatusController::class)
         ->can('changeStatus', 'ticket')
         ->name('tickets.status');
+    Route::put('/tickets/{ticket}/priority', TicketPriorityController::class)
+        ->can('changePriority', 'ticket')
+        ->name('tickets.priority');
 
     Route::get('/assignees', AssigneeController::class)
         ->can('list-assignees')

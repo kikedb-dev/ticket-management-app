@@ -9,4 +9,5 @@ return [
     'assignee' => 'assignee',
     'version' => 'version',
     'status' => 'status',
+    'priority' => 'priority',
 ];
