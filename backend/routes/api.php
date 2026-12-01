@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AssigneeController;
 use App\Http\Controllers\Api\V1\CurrentUserController;
 use App\Http\Controllers\Api\V1\CurrentUserLocaleController;
+use App\Http\Controllers\Api\V1\TicketActivityController;
 use App\Http\Controllers\Api\V1\TicketAssigneeController;
 use App\Http\Controllers\Api\V1\TicketCommentController;
 use App\Http\Controllers\Api\V1\TicketController;
@@ -41,6 +42,9 @@ Route::prefix('v1')->name('api.v1.')->middleware('auth:sanctum')->group(function
     Route::post('/tickets/{ticket}/comments', [TicketCommentController::class, 'store'])
         ->can('comment', 'ticket')
         ->name('tickets.comments.store');
+    Route::get('/tickets/{ticket}/activities', TicketActivityController::class)
+        ->can('viewHistory', 'ticket')
+        ->name('tickets.activities.index');
 
     Route::get('/assignees', AssigneeController::class)
         ->can('list-assignees')

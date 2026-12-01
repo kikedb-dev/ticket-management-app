@@ -13,7 +13,7 @@ Estado actualizado: 2026-12-01. El calendario de cuatro semanas es orientativo; 
 | React | Scaffold creado en `frontend/` con las librerías de DEC-009; recarga y proxy verificados |
 | Laravel Boost y Context7 | Instalados; servidores MCP verificados por línea de comandos; falta la prueba desde Claude Code |
 | Docker Compose | Cinco servicios verificados el 2026-12-01 (incluye phpMyAdmin), también desde un clon limpio (E1-06) |
-| Funcionalidades y pruebas | Esquema, factories y seeder (E2-01); sesión con Sanctum (E2-02); idioma por cuenta en el backend (E2-05); visibilidad y permisos sobre tickets (E2-03); contrato completo de la API (E2-04); crear, listar y ver tickets con búsqueda y filtros (E3-01); asignación con control de versión (E3-02); cambios de estado con transiciones y permisos por transición (E3-03); cambio de prioridad (E3-04); comentarios (E3-05). Historial pendiente |
+| Funcionalidades y pruebas | Esquema, factories y seeder (E2-01); sesión con Sanctum (E2-02); idioma por cuenta en el backend (E2-05); visibilidad y permisos sobre tickets (E2-03); contrato completo de la API (E2-04); crear, listar y ver tickets con búsqueda y filtros (E3-01); asignación con control de versión (E3-02); cambios de estado con transiciones y permisos por transición (E3-03); cambio de prioridad (E3-04); comentarios (E3-05); historial y pruebas de atomicidad (E3-06). API de E3 completa; interfaz React pendiente (E4) |
 | CI | GitHub Actions configurado el 2026-12-01 (adelantado desde E6, DEC-013) |
 | Producción | No configurada |
 
@@ -54,6 +54,8 @@ Estado actualizado: 2026-12-01. El calendario de cuatro semanas es orientativo; 
 **Entregables:** crear, listar y consultar; asignar, comentar y transicionar; prioridad e historial básico. Validaciones y respuestas de error documentadas.
 
 **Criterios de finalización:** API completa el recorrido abierto → en progreso → resuelto; permite reapertura administrativa; rechaza transiciones, asignaciones y comentarios no autorizados. Pruebas de reglas y atomicidad de actividad. El control de concurrencia tiene estrategia y verificación concretas.
+
+**Estado:** completada el 2026-12-01. Los criterios se verifican con pruebas automatizadas; el detalle por tarea está en `docs/deployment.md`.
 
 ## Semana 3 — Interfaz e integración
 

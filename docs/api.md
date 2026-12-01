@@ -141,7 +141,7 @@ Contrato definido en E2-04 (2026-12-01) antes de implementar. Todos requieren se
 | `PUT /api/v1/tickets/{ticket}/priority` | Cambiar prioridad | `changePriority` | Verificado | E3-04 |
 | `GET /api/v1/tickets/{ticket}/comments` | Listar comentarios | `view` | Verificado | E3-05 |
 | `POST /api/v1/tickets/{ticket}/comments` | Comentar | `comment` | Verificado | E3-05 |
-| `GET /api/v1/tickets/{ticket}/activities` | Historial | `viewHistory` | Propuesto | E3-06 |
+| `GET /api/v1/tickets/{ticket}/activities` | Historial | `viewHistory` | Verificado | E3-06 |
 | `GET /api/v1/assignees` | Cuentas que pueden ser responsables | Solo administradores | Verificado | E3-02 |
 
 ### Representación de un ticket
@@ -347,9 +347,9 @@ Comentarios en orden cronológico ascendente (creación e ID), paginados con `pa
 | `404` | Ticket fuera del ámbito |
 | `422` | Validación |
 
-### `GET /api/v1/tickets/{ticket}/activities` · Propuesto
+### `GET /api/v1/tickets/{ticket}/activities` · Verificado
 
-Historial en orden cronológico descendente (RF-14). Solo administradores (`403` para el resto).
+Historial en orden cronológico descendente, con desempate por ID descendente (RF-14). Solo administradores (`403` para el resto). Paginado con `page` y `per_page` (20 por defecto, máximo 100), con `links` y `meta` como el listado de tickets.
 
 ```json
 {
@@ -368,11 +368,22 @@ Historial en orden cronológico descendente (RF-14). Solo administradores (`403`
       "changes": { "from": "medium", "to": "high" },
       "created_at": "2026-11-26T12:22:00+00:00"
     }
-  ]
+  ],
+  "links": { "...": "..." },
+  "meta": { "...": "..." }
 }
 ```
 
-`changes` es `null` para `created`; para responsables incluye `id` y `name`.
+- `event`: `created`, `assignee_changed`, `status_changed` o `priority_changed`.
+- `changes` es `null` para `created`. En los demás eventos tiene siempre las claves `from` y `to`, en ese orden: estados o prioridades como texto, y responsables como `{ "id", "name" }` o `null` sin responsable.
+- Los nombres son los actuales de cada cuenta; en la base el evento guarda solo los IDs (DEC-006).
+
+| Respuesta | Caso |
+| --- | --- |
+| `200` | Historial, posiblemente vacío |
+| `403` | La cuenta no es administradora |
+| `404` | Ticket fuera del ámbito |
+| `422` | Paginación fuera de rango |
 
 ### `GET /api/v1/assignees` · Verificado
 

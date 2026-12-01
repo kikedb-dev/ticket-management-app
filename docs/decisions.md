@@ -80,7 +80,7 @@ Este registro distingue decisiones acordadas, diseño inicial para revisión y a
 
 ## DEC-006 — Historial operativo mínimo
 
-**Estado:** acordada (revisión E0-02, 2026-12-01); implementación pendiente.
+**Estado:** acordada (revisión E0-02, 2026-12-01). Implementada y verificada en E3 (registro en E3-01 a E3-04, consulta y pruebas de atomicidad en E3-06).
 
 **Contexto:** el administrador necesita consultar cambios sin incorporar auditoría avanzada al MVP.
 
@@ -90,7 +90,7 @@ Este registro distingue decisiones acordadas, diseño inicial para revisión y a
 
 **Justificación:** cubre seguimiento básico sin almacenar copias completas ni añadir una plataforma de auditoría.
 
-**Consecuencias:** las pruebas comprobarán consistencia de eventos; no habrá edición de actividades, auditoría de todas las lecturas ni métricas de atención en esta versión.
+**Consecuencias:** las pruebas comprueban la consistencia de los eventos y que un fallo al registrar la actividad revierte el cambio; no habrá edición de actividades, auditoría de todas las lecturas ni métricas de atención en esta versión. Los cambios de responsable guardan IDs y la consulta muestra el nombre actual de la cuenta; si en el futuro se permite renombrar cuentas y se necesita el nombre histórico, habrá que guardarlo en `changes`.
 
 ## DEC-007 — Laravel Boost y Context7
 

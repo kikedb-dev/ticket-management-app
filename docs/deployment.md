@@ -391,3 +391,22 @@ Comprobaciones:
 | RN-08 y RN-09 | Ticket resuelto 403 para todos los perfiles; HTML guardado y devuelto tal cual; vacío, solo espacios, más de 5 000 caracteres o no texto 422; 5 000 aceptado |
 | Acceso | Ticket fuera del ámbito 404 en ambos endpoints; sin sesión 401 |
 | Larastan nivel 5 y Pint | Sin errores |
+
+### 2026-12-01 · E3-06 · Historial y cierre de E3
+
+Cambios: `GET /api/v1/tickets/{ticket}/activities` (`TicketActivityController`, solo administradores, paginado) y `ActivityResource`, que entrega `changes` siempre como `from` y `to` y reemplaza los IDs de responsables por `{ id, name }` con una sola consulta por página. Pruebas de atomicidad de la actividad para crear, asignar, cambiar estado y cambiar prioridad.
+
+Comprobaciones:
+
+| Comprobación | Resultado |
+| --- | --- |
+| `php artisan test` | 201 pruebas aprobadas; cobertura total 99,8 % |
+| Recorrido | Crear, asignar, iniciar, priorizar y resolver por HTTP: cinco eventos del más nuevo al más antiguo, con actor, valores y fechas |
+| Consultas | Actores y responsables cargados sin consultas por evento |
+| Permisos | Solicitante y agente responsable 403; quien no ve el ticket 404; sin sesión 401 |
+| Atomicidad | Con el registro de actividad forzado a fallar, las cuatro operaciones responden 500 y el ticket queda sin cambios. Comprobación inversa: al quitar temporalmente la transacción de `ChangeTicketPriority`, la prueba falla; se restauró el archivo |
+| Larastan nivel 5 y Pint | Sin errores |
+
+Incidencia: MySQL guarda el JSON con las claves reordenadas (`to` antes que `from`). `ActivityResource` entrega siempre `from` y luego `to`.
+
+Con esta tarea se cumplen los criterios de finalización de E3.
