@@ -91,8 +91,34 @@ export const en: Messages = {
     pageOutOfRange: 'This page does not exist.',
     firstPage: 'Go to the first page',
     loadError: 'We could not load the tickets. Check your connection and try again.',
+    newTicket: 'New ticket',
     detailTitle: 'Ticket #{{id}}',
     detailPending: 'The ticket detail is being prepared.',
+  },
+  newTicket: {
+    title: 'New ticket',
+    subtitle: 'Describe the problem or request with the detail needed to handle it.',
+    breadcrumb: 'Breadcrumb',
+    titleLabel: 'Title',
+    titleHint: 'Between 5 and 150 characters. Summarize the problem in one sentence.',
+    descriptionLabel: 'Description',
+    descriptionHint:
+      'Between 10 and 10,000 characters. Include what you tried and since when it happens.',
+    counter: '{{current}} / {{max}}',
+    defaults:
+      'The ticket will be created as <strong>Open</strong> with <strong>Medium</strong> priority. An administrator will review the priority and assign the person responsible.',
+    cancel: 'Cancel',
+    submit: 'Create ticket',
+    submitting: 'Creating ticket…',
+    created: 'Ticket #{{id}} created. You will find it in {{view}}.',
+    unexpected:
+      'We could not create the ticket. What you wrote is still here: please try again in a few moments.',
+    validation: {
+      titleLength: 'The title must be between 5 and 150 characters.',
+      titleBlank: 'The title cannot contain only spaces.',
+      descriptionLength: 'The description must be between 10 and 10,000 characters.',
+      descriptionBlank: 'The description cannot contain only spaces.',
+    },
   },
   errors: {
     notFound: {

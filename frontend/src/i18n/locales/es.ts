@@ -91,8 +91,33 @@ export const es = {
     pageOutOfRange: 'Esta página no existe.',
     firstPage: 'Ir a la primera página',
     loadError: 'No pudimos cargar los tickets. Revisa tu conexión e inténtalo de nuevo.',
+    newTicket: 'Nuevo ticket',
     detailTitle: 'Ticket #{{id}}',
     detailPending: 'El detalle del ticket está en preparación.',
+  },
+  newTicket: {
+    title: 'Nuevo ticket',
+    subtitle: 'Describe el problema o la solicitud con el detalle necesario para atenderla.',
+    breadcrumb: 'Ruta',
+    titleLabel: 'Título',
+    titleHint: 'Entre 5 y 150 caracteres. Resume el problema en una frase.',
+    descriptionLabel: 'Descripción',
+    descriptionHint: 'Entre 10 y 10.000 caracteres. Incluye qué intentaste y desde cuándo ocurre.',
+    counter: '{{current}} / {{max}}',
+    defaults:
+      'El ticket se registrará como <strong>Abierto</strong> y con prioridad <strong>Media</strong>. Un administrador revisará la prioridad y asignará a la persona responsable.',
+    cancel: 'Cancelar',
+    submit: 'Crear ticket',
+    submitting: 'Creando ticket…',
+    created: 'Ticket #{{id}} creado. Lo verás en {{view}}.',
+    unexpected:
+      'No pudimos crear el ticket. Lo que escribiste sigue aquí: inténtalo de nuevo en unos momentos.',
+    validation: {
+      titleLength: 'El título debe tener entre 5 y 150 caracteres.',
+      titleBlank: 'El título no puede contener solo espacios.',
+      descriptionLength: 'La descripción debe tener entre 10 y 10.000 caracteres.',
+      descriptionBlank: 'La descripción no puede contener solo espacios.',
+    },
   },
   errors: {
     notFound: {

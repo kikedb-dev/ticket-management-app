@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Outlet, useNavigation } from 'react-router'
+import { Toaster } from '@/components/toaster'
 
 /**
  * Raíz de todas las pantallas. Mientras una navegación espera a su loader (por ejemplo, al ir
@@ -20,6 +21,7 @@ export function RootLayout() {
         />
       )}
       <Outlet />
+      <Toaster />
     </>
   )
 }

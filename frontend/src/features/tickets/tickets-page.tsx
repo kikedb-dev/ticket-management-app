@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Ticket } from 'lucide-react'
+import { Plus, Ticket } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router'
 import { Notice } from '@/components/notice'
@@ -32,11 +32,20 @@ function TicketsList({ role }: { role: UserRole }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-1">
-        <h1 className="font-heading text-[28px] font-semibold tracking-tight">
-          {t(viewLabelKey(view, role))}
-        </h1>
-        <p className="text-sm text-muted-foreground">{t(`tickets.subtitles.${view}`)}</p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <h1 className="font-heading text-[28px] font-semibold tracking-tight">
+            {t(viewLabelKey(view, role))}
+          </h1>
+          <p className="text-sm text-muted-foreground">{t(`tickets.subtitles.${view}`)}</p>
+        </div>
+        <Link
+          to="/tickets/new"
+          className={cn(buttonVariants({ size: 'lg' }), 'h-11 gap-2 px-[18px] font-semibold')}
+        >
+          <Plus aria-hidden="true" strokeWidth={2.2} />
+          {t('tickets.newTicket')}
+        </Link>
       </div>
 
       <section

@@ -488,3 +488,17 @@ Incidencias:
 
 - oxlint (regla `react/purity`) detectó `new Date()` durante el dibujo del pie del listado. Se toma la hora una vez al montar con `useState(() => new Date())`.
 - Tres pruebas fallaban de forma intermitente: revisaban la solicitud a la API apenas aparecía el título, que no depende de los datos. Ahora esperan la solicitud con `waitFor`.
+
+### 2026-12-01 · E4-04 · Crear tickets
+
+Cambios: pantalla `/tickets/new` con título y descripción, contadores, ayudas, aviso de valores iniciales (Abierto y Media) y botones Cancelar y Crear ticket; botón "Nuevo ticket" en el listado; aviso flotante al crear y apertura del detalle; invalidación de la caché del listado. Diseño según los tableros Crear-ticket y Confirmaciones del lienzo. Nueva dependencia: `sonner` 2.0.8 (sin dependencias propias ni scripts de instalación; `npm audit` sin vulnerabilidades). Componente `textarea` de shadcn/ui, sin dependencias nuevas.
+
+Comprobaciones:
+
+| Comprobación | Resultado |
+| --- | --- |
+| `npm run test` | 94 pruebas aprobadas (13 nuevas), estables en tres ejecuciones: botón desde el listado, aviso de valores iniciales, validación sin llamar a la API, conteo de caracteres con emoji, creación con datos recortados, aviso y detalle, historial reemplazado, listado actualizado, errores 422 bajo su campo, error del servidor que conserva lo escrito, envío deshabilitado y Cancelar |
+| `typecheck`, `lint`, `format:check` y `build` | Sin errores. Paquete JavaScript: 234 kB comprimido (antes 216 kB) |
+| Navegador con `admin@demo.test` (revisado por el responsable) | Se creó el ticket #13 con un emoji en título y descripción; el contador contó el emoji como un carácter; se abrió `/tickets/13`, el ticket apareció primero en "Todos los tickets" y en "Mis solicitudes" ("1–1 de 1 ticket") |
+
+Incidencia: el contador mostraba "10.000" (formato de números del español) y la ayuda "10 000" (texto del lienzo). Se unificaron los textos en español a "10.000", el separador de miles que se usa en Chile.
