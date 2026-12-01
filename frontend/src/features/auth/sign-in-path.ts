@@ -1,4 +1,5 @@
 export const SIGN_IN_PATH = '/sign-in'
+export const SIGNED_OUT_PATH = '/signed-out'
 export const HOME_PATH = '/tickets'
 
 /** Motivo por el que se llega al inicio de sesión. Sin motivo, es una visita normal. */

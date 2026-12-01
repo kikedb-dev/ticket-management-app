@@ -5,6 +5,13 @@
 @import '@fontsource-variable/space-grotesk';
 
 /*
+  El MVP no tiene modo oscuro. Por defecto, Tailwind activa las clases dark: cuando el sistema
+  operativo está en modo oscuro, y los componentes de shadcn/ui las usan: la interfaz quedaría
+  a medias. Así, dark: solo se activa con una clase .dark, que la aplicación no usa.
+*/
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
   Paleta "Sobria y operativa" del lienzo de diseño, expresada con las variables que usan
   los componentes de shadcn/ui. Cambiar un color aquí lo cambia en toda la interfaz.
   El MVP no incluye modo oscuro.
@@ -30,6 +37,14 @@
   --input: #cdd2da;
   --ring: #1f4fd1;
   --radius: 0.5rem;
+
+  /* Avisos (lienzo de diseño): fondo suave y texto oscuro con contraste AA. */
+  --danger-soft: #fce9e7; /* credenciales incorrectas */
+  --danger-strong: #8e2016;
+  --warning-soft: #fdf0da; /* demasiados intentos */
+  --warning-strong: #6b3a00;
+  --success-soft: #e2f3e8; /* sesión cerrada */
+  --brand: #15181e; /* fondo del ícono de la marca */
 }
 
 @theme inline {
@@ -52,6 +67,12 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-success: var(--success);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-strong: var(--danger-strong);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-strong: var(--warning-strong);
+  --color-success-soft: var(--success-soft);
+  --color-brand: var(--brand);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);

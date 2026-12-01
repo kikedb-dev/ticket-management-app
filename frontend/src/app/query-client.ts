@@ -1,5 +1,20 @@
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query'
-import { isApiError } from '@/services/api-error'
+import { type ApiError, isApiError } from '@/services/api-error'
+
+interface RequestMeta extends Record<string, unknown> {
+  /** La solicitud resuelve su propio 401 o 419 (ver más abajo). */
+  handlesSessionErrors?: boolean
+}
+
+// Tipos globales de TanStack Query: los errores de consultas y mutaciones son ApiError
+// (services/http.ts convierte todo error HTTP) y meta acepta solo las claves conocidas.
+declare module '@tanstack/react-query' {
+  interface Register {
+    defaultError: ApiError
+    queryMeta: RequestMeta
+    mutationMeta: RequestMeta
+  }
+}
 
 interface QueryClientOptions {
   /** Se llama cuando una solicitud revela que la sesión ya no es válida (401 o 419). */
@@ -13,15 +28,18 @@ interface QueryClientOptions {
  *
  * Un 401 o 419 en cualquier consulta o mutación significa que la sesión expiró mientras la
  * persona usaba la aplicación. Se avisa una sola vez desde aquí, en lugar de repetir esa
- * lógica en cada pantalla. La consulta que averigua si hay sesión (meta.sessionProbe) se
- * excluye: para ella, un 401 es una respuesta esperada.
+ * lógica en cada pantalla.
+ *
+ * Excepción: las solicitudes marcadas con meta.handlesSessionErrors resuelven su propio 401 o
+ * 419. Son la consulta que averigua si hay sesión (para ella un 401 es la respuesta normal),
+ * el inicio y el cierre de sesión.
  */
 export function createQueryClient({
   onSessionLost,
   retry = true,
 }: QueryClientOptions): QueryClient {
-  const handleError = (error: unknown, meta: Record<string, unknown> | undefined) => {
-    if (meta?.sessionProbe === true) {
+  const handleError = (error: unknown, meta: RequestMeta | undefined) => {
+    if (meta?.handlesSessionErrors === true) {
       return
     }
 

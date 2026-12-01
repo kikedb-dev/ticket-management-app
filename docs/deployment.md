@@ -431,3 +431,23 @@ Incidencias:
 - TanStack Query 5.108 marca como obsoletos `ensureQueryData` y `fetchQuery`; se usa `queryClient.query({ ...options, staleTime: 'static' })`, según su documentación vigente.
 - En el navegador, la verificación de sesión tarda de 2 a 5 segundos en este equipo (PHP leyendo archivos montados desde Windows). Sin indicador la página quedaba en blanco; se agregó la pantalla de carga.
 - La pantalla de inicio de sesión vive en `/sign-in`: el proxy de Vite reenvía `/login` a Laravel y la recarga fallaría.
+
+### 2026-12-01 · E4-02 · Inicio y cierre de sesión
+
+Cambios: formulario de inicio de sesión con React Hook Form y Zod, avisos de credenciales incorrectas, bloqueo con cuenta regresiva y error inesperado; barra superior con iniciales, nombre, rol y botón de cerrar sesión; pantalla "Cerraste sesión" en `/signed-out`; barra de progreso de navegación. Diseño según los tableros Login, Login-Error, Login-Bloqueo, Sesion-Cerrada y Barra superior del lienzo. Componentes de shadcn/ui agregados: `button`, `input` y `label` (revisados con `--dry-run` y `--view` antes de escribirlos; sin dependencias nuevas).
+
+Comprobaciones:
+
+| Comprobación | Resultado |
+| --- | --- |
+| `npm run test` | 53 pruebas aprobadas (16 nuevas): validación sin llamar a la API, orden CSRF y login, regreso a la ruta pedida y descarte de un regreso a otro sitio, credenciales incorrectas, bloqueo con reloj simulado, error inesperado, estado de envío, cierre de sesión (correcto, 401 y 500) y vuelta al inicio de sesión |
+| `typecheck`, `lint`, `format:check` y `build` | Sin errores |
+| Navegador integrado contra Laravel | Validación de campos vacíos con foco en el primero; con un correo inexistente, `csrf-cookie` 204 y `POST /login` 422 con el aviso del lienzo; tras agotar los intentos, `POST /login` 429 con aviso ámbar y "Reintentar en 0:14" según `Retry-After` |
+| Inicio y cierre de sesión con una cuenta demo (realizado por el responsable en su navegador) | Entra a `/tickets` con iniciales, nombre y rol en la barra superior; el cierre de sesión funciona. Ambos tardan de 4 a 5 segundos |
+
+Incidencias:
+
+- El panel del navegador está en modo oscuro y los campos se veían grises: Tailwind 4 activa `dark:` con el modo oscuro del sistema y los componentes de shadcn/ui lo usan. Se limitó `dark:` a una clase `.dark`.
+- En este equipo cada intento de inicio de sesión tarda unos 10 segundos (dos viajes a PHP), así que seis intentos desde el formulario no caben en la ventana de 60 segundos del límite. Para comprobar el 429 se agotaron los intentos con curl y el intento final se hizo en el navegador, con un correo inexistente para no bloquear cuentas demo.
+- Lentitud del entorno local: incluso `GET /up` tarda de 2,4 a 5,6 segundos. La causa es que `backend/vendor` vive en la carpeta de Windows montada en el contenedor y OPcache revisa cada archivo en cada solicitud (`revalidate_freq = 0`). Una prueba temporal con `revalidate_freq = 2` bajó una solicitud en caliente a 0,22 segundos, pero la lentitud vuelve tras 2 segundos sin uso. Solo afecta al desarrollo en Windows; se propone mover `vendor` a un volumen de Docker en una tarea aparte.
+- El paquete JavaScript pasó de 152 kB a 211 kB comprimido (Zod, React Hook Form y Base UI) y Vite avisa del tamaño. Queda pendiente dividirlo por pantalla en E5; no se subió el umbral del aviso.

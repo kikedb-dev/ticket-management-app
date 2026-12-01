@@ -107,7 +107,7 @@ Laravel, Vite y TypeScript generarán otros archivos propios de sus scaffolds. E
 
 Las consultas deben evitar N+1 mediante carga explícita de relaciones necesarias. Los campos de ordenación y actualización usarán listas permitidas. La paginación se realiza en el servidor.
 
-## Frontend · Implementado (E4-01)
+## Frontend · Implementado (E4-01 y E4-02)
 
 La SPA se organiza por funcionalidades (DEC-005):
 
@@ -115,9 +115,9 @@ La SPA se organiza por funcionalidades (DEC-005):
 | --- | --- |
 | `src/app/` | `create-app.ts` (crea y conecta la caché y el router), `routes.tsx` (mapa de rutas), `query-client.ts`, `providers.tsx`, la barra superior y las pantallas de error de ruta |
 | `src/services/` | `http.ts` (instancia única de axios) y `api-error.ts` (convierte cada respuesta de error en un `ApiError` con tipo) |
-| `src/features/auth/` | Consulta de la cuenta actual, protección de rutas y ruta de regreso segura |
+| `src/features/auth/` | Consulta de la cuenta actual, protección de rutas, ruta de regreso segura, inicio y cierre de sesión |
 | `src/features/tickets/` | Pantallas de tickets |
-| `src/components/` | Pantallas reutilizables de carga y error |
+| `src/components/` | Pantallas de carga y error, avisos e ícono de la marca. `components/ui/` contiene los componentes de shadcn/ui (botón, campo, etiqueta), copiados al proyecto y editables |
 | `src/i18n/` | Textos en `es` y `en`. TypeScript exige las mismas claves en ambos idiomas |
 | `src/types/` | Contratos compartidos con la API |
 | `src/test/` | Configuración de pruebas y API simulada con MSW |
@@ -131,6 +131,10 @@ La pantalla de inicio de sesión vive en `/sign-in` y no en `/login`: el proxy d
 **Errores.** `services/api-error.ts` traduce cada respuesta a un tipo: `unauthenticated` (401), `sessionExpired` (419), `forbidden` (403), `notFound` (404), `conflict` (409, con `currentVersion`), `validation` (422, con errores por campo), `tooManyRequests` (429, con `retryAfter`) y `unexpected` (5xx o sin red, sin exponer el mensaje del servidor). Un 401 o 419 en cualquier consulta o mutación borra la caché y lleva al inicio de sesión con aviso de sesión expirada; la consulta que averigua si hay sesión queda excluida, porque para ella un 401 es la respuesta normal. Las pantallas de error de ruta distinguen inexistente, prohibido e inesperado, y conservan la barra superior cuando la sesión es válida.
 
 **CSRF.** Las solicitudes son del mismo origen, así que axios copia la cookie `XSRF-TOKEN` en la cabecera `X-XSRF-TOKEN` sin configuración adicional y no hace falta `withCredentials`.
+
+**Inicio y cierre de sesión (E4-02).** El formulario valida con React Hook Form y Zod antes de llamar a la API; los mensajes salen de i18next. Al enviar: `GET /sanctum/csrf-cookie`, luego `POST /login`. La cuenta que devuelve `/login` se guarda en la caché, así la zona privada abre sin volver a consultar `/me`. Un 422 muestra un aviso de credenciales incorrectas con texto propio de la interfaz, vacía la contraseña y le da el foco; un 429 bloquea el botón con una cuenta regresiva según `Retry-After`. Cerrar sesión (`POST /logout`) lleva a `/signed-out`, una confirmación pública, y después borra la caché; un 401 o 419 al cerrar se trata como sesión ya cerrada, y un error de red mantiene la sesión e informa. Las solicitudes que resuelven su propio 401 o 419 (consulta de sesión, login y logout) se marcan con `meta.handlesSessionErrors` para que no disparen el aviso de sesión expirada. Mientras una navegación espera su loader, una barra fina en la parte superior indica que hay carga en curso.
+
+**Modo oscuro.** El MVP no tiene modo oscuro. `index.css` hace que las clases `dark:` dependan de una clase `.dark` que la aplicación no usa; de lo contrario se activarían con el modo oscuro del sistema operativo y los componentes de shadcn/ui quedarían a medias.
 
 ## Autenticación y autorización
 

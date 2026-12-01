@@ -17,7 +17,7 @@ describe('rutas privadas', () => {
 
     const { router } = renderApp('/tickets')
 
-    expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Iniciar sesión' })).toBeInTheDocument()
     expect(locationOf(router)).toBe('/sign-in')
     expect(screen.queryByText('Tu sesión expiró', { exact: false })).not.toBeInTheDocument()
   })
@@ -27,7 +27,7 @@ describe('rutas privadas', () => {
 
     const { router } = renderApp('/tickets/128')
 
-    await screen.findByRole('heading', { name: 'Iniciar sesión' })
+    await screen.findByRole('button', { name: 'Iniciar sesión' })
     expect(locationOf(router)).toBe('/sign-in?redirect=%2Ftickets%2F128')
   })
 

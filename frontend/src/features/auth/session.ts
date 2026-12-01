@@ -8,7 +8,7 @@ import { HOME_PATH, signInPath } from './sign-in-path'
 /**
  * Cuenta con la sesión iniciada (GET /api/v1/me), guardada en la caché de TanStack Query.
  *
- * meta.sessionProbe marca esta consulta como "averiguar si hay sesión": su 401 es una
+ * meta.handlesSessionErrors: esta consulta averigua si hay sesión, así que su 401 es una
  * respuesta normal y no debe tratarse como una sesión perdida (ver app/query-client.ts).
  */
 export const currentUserQuery = queryOptions({
@@ -19,7 +19,7 @@ export const currentUserQuery = queryOptions({
   },
   retry: false,
   staleTime: 5 * 60 * 1000,
-  meta: { sessionProbe: true },
+  meta: { handlesSessionErrors: true },
 })
 
 /** La cuenta actual. Dentro de las rutas privadas siempre está cargada por requireSession. */

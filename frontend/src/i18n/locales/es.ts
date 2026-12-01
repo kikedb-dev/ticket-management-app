@@ -15,8 +15,32 @@ export const es = {
     expired: 'Tu sesión expiró. Vuelve a iniciar sesión para continuar.',
   },
   signIn: {
-    title: 'Iniciar sesión',
-    pending: 'El formulario de acceso está en preparación.',
+    subtitle: 'Inicia sesión con tu cuenta de la organización.',
+    email: 'Correo electrónico',
+    password: 'Contraseña',
+    submit: 'Iniciar sesión',
+    submitting: 'Iniciando sesión…',
+    retryIn: 'Reintentar en {{time}}',
+    help: '¿No puedes ingresar? Pide ayuda al administrador del sistema.',
+    invalidCredentials:
+      'El correo o la contraseña no son correctos. Revisa los datos e inténtalo de nuevo.',
+    tooManyAttempts: 'Demasiados intentos.',
+    tooManyAttemptsDetail: 'Por seguridad, espera antes de volver a intentarlo.',
+    unexpected: 'No pudimos iniciar sesión. Inténtalo de nuevo en unos momentos.',
+    validation: {
+      emailRequired: 'Ingresa tu correo electrónico.',
+      emailInvalid: 'Ingresa un correo electrónico válido.',
+      passwordRequired: 'Ingresa tu contraseña.',
+    },
+  },
+  signOut: {
+    action: 'Cerrar sesión',
+    pending: 'Cerrando sesión…',
+    failed: 'No pudimos cerrar la sesión. Inténtalo de nuevo.',
+    doneTitle: 'Cerraste sesión',
+    doneDescription:
+      'Tu sesión terminó en este navegador. Si usas un equipo compartido, puedes cerrar esta ventana.',
+    signInAgain: 'Volver a iniciar sesión',
   },
   tickets: {
     title: 'Tickets',

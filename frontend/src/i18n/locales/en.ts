@@ -16,8 +16,31 @@ export const en: Messages = {
     expired: 'Your session has expired. Please sign in again to continue.',
   },
   signIn: {
-    title: 'Sign in',
-    pending: 'The sign-in form is being prepared.',
+    subtitle: 'Sign in with your organization account.',
+    email: 'Email',
+    password: 'Password',
+    submit: 'Sign in',
+    submitting: 'Signing in…',
+    retryIn: 'Try again in {{time}}',
+    help: 'Cannot sign in? Ask your system administrator for help.',
+    invalidCredentials: 'The email or password is incorrect. Check your details and try again.',
+    tooManyAttempts: 'Too many attempts.',
+    tooManyAttemptsDetail: 'For your security, please wait before trying again.',
+    unexpected: 'We could not sign you in. Please try again in a few moments.',
+    validation: {
+      emailRequired: 'Enter your email.',
+      emailInvalid: 'Enter a valid email address.',
+      passwordRequired: 'Enter your password.',
+    },
+  },
+  signOut: {
+    action: 'Sign out',
+    pending: 'Signing out…',
+    failed: 'We could not sign you out. Please try again.',
+    doneTitle: 'You signed out',
+    doneDescription:
+      'Your session ended in this browser. If you use a shared computer, you can close this window.',
+    signInAgain: 'Sign in again',
   },
   tickets: {
     title: 'Tickets',
