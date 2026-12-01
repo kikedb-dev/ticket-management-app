@@ -2,101 +2,191 @@
 
 [![CI](https://github.com/kikedb-dev/ticket-management-app/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/kikedb-dev/ticket-management-app/actions/workflows/ci.yml)
 
-Proyecto de aplicación web para centralizar solicitudes internas de soporte, incidencias y su seguimiento. Su objetivo es reunir la descripción del problema, el responsable de atención, los comentarios y el estado de cada solicitud en un solo lugar.
+Aplicación web para centralizar solicitudes internas de soporte e incidencias. Reúne en un solo lugar la descripción del problema, el responsable de atenderlo, la conversación de seguimiento y el historial de cada cambio.
 
-## Estado del proyecto
+## Estado
 
-**Etapa actual: preparación del entorno (E1).** Existen los scaffolds de Laravel en `backend/` y de React en `frontend/`, sin funcionalidades del dominio. El entorno de desarrollo con Docker Compose está operativo.
+| Parte | Estado |
+| --- | --- |
+| Entorno de desarrollo con Docker Compose | Operativo |
+| API REST (sesión, permisos, tickets, comentarios e historial) | Completa y cubierta por pruebas automatizadas |
+| Interfaz web en React | En desarrollo |
+| Despliegue en producción | No configurado |
 
-Esta documentación constituye una línea base para revisión. No acredita funcionalidades implementadas ni un despliegue en producción.
+El avance por etapas está en el [roadmap](docs/roadmap.md).
 
-## Alcance planificado
+## Funcionalidades
 
-- Autenticación mediante sesiones y autorización con tres roles: usuario, agente y administrador.
-- Creación, listado y detalle de tickets.
-- Estados abierto, en progreso y resuelto; prioridades baja, media y alta.
-- Asignación de responsables y comentarios de seguimiento.
-- Búsqueda, filtros y paginación.
-- Historial operativo básico de creación, asignación y cambios de estado o prioridad.
-- Interfaz en español por defecto, con opción de inglés por usuario; fechas mostradas en hora de Chile (`America/Santiago`).
-- Validación, manejo de errores, interfaz responsive y pruebas de flujos críticos.
-- Datos sintéticos de demostración mediante seeders.
+Disponibles en la API:
 
-Dashboard, notificaciones por correo, adjuntos, categorías configurables, auditoría avanzada, métricas, administración avanzada de usuarios y exportación de reportes quedan fuera del MVP.
+- **Sesión segura:** inicio y cierre de sesión con cookie `HttpOnly` y protección CSRF; intentos de acceso limitados.
+- **Tres roles:** usuario, agente y administrador. Cada cuenta ve solo los tickets que le corresponden; un ticket ajeno responde como inexistente.
+- **Tickets:** creación, detalle y listado paginado con búsqueda por ID o texto y filtros combinables por estado, prioridad, responsable y vista ("mis tickets", "asignados a mí").
+- **Atención:** asignación de responsables, cambios de estado con reglas de transición, reapertura por un administrador y cambio de prioridad.
+- **Comentarios** de texto plano en tickets no resueltos.
+- **Historial** de creación, asignación, estado y prioridad, con actor y fecha, para administradores.
+- **Cambios simultáneos:** si dos personas modifican el mismo ticket, la segunda recibe un aviso en lugar de sobrescribir el cambio de la primera.
+- **Idioma por cuenta:** mensajes y validaciones en español (predeterminado) o inglés. Las fechas se guardan en UTC y la interfaz las muestra en hora de Chile.
 
-## Tecnologías previstas
+En desarrollo: la interfaz web que consume esta API, con los controles visibles según los permisos de cada rol.
+
+Fuera del alcance actual: dashboard, notificaciones por correo, adjuntos, categorías configurables, métricas, administración de usuarios desde la aplicación y exportación de reportes.
+
+### Flujo de estados
+
+```mermaid
+stateDiagram-v2
+    state "Abierto" as open
+    state "En progreso" as in_progress
+    state "Resuelto" as resolved
+
+    [*] --> open: se crea
+    open --> in_progress: responsable o administrador
+    in_progress --> resolved: responsable o administrador
+    in_progress --> open: administrador
+    resolved --> open: administrador reabre
+```
+
+Pasar a "En progreso" exige un responsable asignado. Resolver registra la fecha de resolución; reabrir la limpia y conserva el responsable.
+
+## Tecnologías
 
 | Área | Selección |
 | --- | --- |
-| Backend | PHP 8.5, Laravel 13, API REST, Sanctum, Eloquent y MySQL 8.4 |
+| Backend | PHP 8.5, Laravel 13, Sanctum, Eloquent y MySQL 8.4 |
 | Frontend | React 19, TypeScript, Vite 8, React Router, TanStack Query, React Hook Form, Zod y Tailwind CSS 4 |
 | Entorno local | Docker Compose, PHP-FPM, Nginx y Node 26 |
-| Calidad | Pest, Larastan, Pint, Vitest, oxlint y Prettier |
+| Calidad | Pest, Larastan, Pint, Vitest, oxlint, Prettier y GitHub Actions |
 | Asistencia al desarrollo | Laravel Boost y Context7 |
-| Documentación | Markdown y Mermaid |
 
-Las versiones y herramientas están definidas en [DEC-009](docs/decisions.md#dec-009--versiones-y-herramientas-del-entorno) y fijadas en los archivos de bloqueo (`composer.lock` y `package-lock.json`).
+Las versiones están definidas en [DEC-009](docs/decisions.md#dec-009--versiones-y-herramientas-del-entorno) y fijadas en `composer.lock` y `package-lock.json`.
 
-Boost es una dependencia de desarrollo del backend. Context7 es una integración de documentación para asistentes, independiente de la ejecución del frontend. Ambos están configurados en `.mcp.json` y verificados (DEC-007).
+## Arquitectura
 
-## Arquitectura general
+```mermaid
+flowchart LR
+    B[Navegador] --> V[Vite en desarrollo]
+    V -->|Proxy HTTP: API y autenticación| N[Nginx]
+    N -->|FastCGI| P[Laravel en PHP-FPM]
+    P --> D[(MySQL)]
+```
 
-Un monorepo contendrá una SPA React y un backend Laravel organizado como monolito modular. El frontend consumirá la API mediante HTTP; Laravel controlará autenticación, permisos, reglas de negocio y acceso a MySQL.
+Monorepo con una SPA en React (`frontend/`) y una API en Laravel (`backend/`). Laravel concentra la autenticación, los permisos y las reglas de negocio; la interfaz solo refleja lo que el servidor permite. En desarrollo, Vite reenvía las solicitudes a Nginx, de modo que navegador y API comparten origen y la sesión funciona con cookies. Detalle en [Arquitectura](docs/architecture.md).
 
-La arquitectura propuesta utiliza sesiones y cookies para la SPA propia, con protección CSRF. En desarrollo, Vite reenviará las solicitudes de API y autenticación a Nginx; en producción se prevé servir frontend y API bajo un mismo origen.
+## Inicio rápido
 
-## Requisitos previos
+Requisitos: Git y Docker con Compose. No hace falta instalar PHP, Composer ni Node: todo corre en contenedores. En Windows se necesita Docker Desktop con contenedores Linux.
 
-Para la futura ejecución local se prevén Git y Docker con Docker Compose. En Windows será necesario disponer de un entorno de contenedores Linux compatible. Las versiones mínimas, recursos y comandos se comprobarán durante la preparación del entorno.
+Desde la raíz del repositorio (comandos de PowerShell):
 
-## Instalación y ejecución
+1. Copiar los archivos de entorno y escribir contraseñas locales para `DB_PASSWORD` y `DB_ROOT_PASSWORD` en el `.env` de la raíz:
 
-El entorno de desarrollo se levanta con Docker Compose (frontend, Nginx, PHP-FPM, MySQL y phpMyAdmin). El procedimiento paso a paso y la minuta de lo ejecutado están en [Despliegue](docs/deployment.md). La aplicación todavía no tiene funcionalidades del dominio.
+   ```powershell
+   Copy-Item .env.example .env
+   Copy-Item backend/.env.example backend/.env
+   ```
 
-La siguiente etapa documentará un procedimiento comprobado para configurar variables, construir imágenes, instalar dependencias, generar la clave de Laravel, aplicar migraciones y cargar datos de demostración.
+2. Levantar los servicios, instalar dependencias y preparar la base:
 
-## Pruebas
+   ```powershell
+   docker compose up -d --build
+   docker compose exec backend composer install
+   docker compose exec backend php artisan key:generate
+   docker compose exec backend php artisan migrate
+   ```
 
-Existe una suite inicial mínima en `backend/` (Pest) y en `frontend/` (Vitest). Se planifican pruebas de autenticación, autorización por recurso, validación, transiciones, filtros y persistencia, además de un recorrido integral desde el navegador. Cada funcionalidad incorporará sus comprobaciones antes de considerarse terminada. Los comandos previstos y la medición de cobertura se describen en [Pruebas](docs/testing.md).
+3. Opcional: definir `DEMO_USER_PASSWORD` en `backend/.env` y cargar los datos de demostración:
 
-## Estructura actual
+   ```powershell
+   docker compose exec backend php artisan db:seed
+   ```
+
+4. Abrir `http://127.0.0.1:5173`. La API responde en `http://127.0.0.1:8080` y phpMyAdmin en `http://127.0.0.1:8081`.
+
+El procedimiento completo, las variables de entorno y la solución de problemas frecuentes están en [Despliegue y ejecución local](docs/deployment.md).
+
+### Cuentas de demostración
+
+El seeder crea datos sintéticos: seis cuentas y tickets en distintos estados. Todas usan la contraseña que se definió en `DEMO_USER_PASSWORD`; el repositorio no contiene ninguna.
+
+| Cuenta | Rol |
+| --- | --- |
+| `admin@demo.test` | Administrador |
+| `marta.soto@demo.test` | Agente |
+| `javier.rojas@demo.test` | Agente |
+| `diego.fuentes@demo.test` | Usuario |
+| `laura.pino@demo.test` | Usuario |
+| `tomas.vera@demo.test` | Usuario |
+
+## API
+
+Rutas bajo `/api/v1`, salvo la sesión. Todas las de negocio requieren sesión. El contrato completo, con ejemplos y respuestas de error, está en [API](docs/api.md).
+
+| Método y ruta | Uso |
+| --- | --- |
+| `GET /sanctum/csrf-cookie` | Obtener la cookie CSRF |
+| `POST /login` · `POST /logout` | Iniciar y cerrar sesión |
+| `GET /api/v1/me` · `PATCH /api/v1/me/locale` | Cuenta actual y su idioma |
+| `GET /api/v1/tickets` · `POST /api/v1/tickets` | Listar con filtros y crear |
+| `GET /api/v1/tickets/{ticket}` | Detalle, con las acciones disponibles para la cuenta |
+| `PUT /api/v1/tickets/{ticket}/assignee` | Asignar o quitar responsable |
+| `PUT /api/v1/tickets/{ticket}/status` | Cambiar estado |
+| `PUT /api/v1/tickets/{ticket}/priority` | Cambiar prioridad |
+| `GET /api/v1/tickets/{ticket}/comments` · `POST …/comments` | Leer y agregar comentarios |
+| `GET /api/v1/tickets/{ticket}/activities` | Historial |
+| `GET /api/v1/assignees` | Cuentas que pueden ser responsables |
+
+## Pruebas y calidad
+
+```powershell
+docker compose exec backend php artisan test
+```
+
+```powershell
+docker compose exec frontend npm run test
+```
+
+Cada push y pull request a `develop` o `main` ejecuta en GitHub Actions:
+
+- **Backend:** pruebas con Pest sobre MySQL con cobertura mínima del 80 %, análisis estático con Larastan y formato con Pint.
+- **Frontend:** verificación de tipos, oxlint, Prettier, Vitest y compilación de producción.
+
+Las pruebas del backend cubren autenticación, permisos por rol y por recurso (401, 403 y 404), validaciones, transiciones de estado, filtros, concurrencia y la atomicidad entre cada cambio y su registro en el historial. Comandos completos en [Pruebas](docs/testing.md).
+
+## Estructura
 
 ```text
 ticket-management-app/
-├── backend/          # Scaffold de Laravel 13 (API)
-├── frontend/         # Scaffold de React 19 + TypeScript + Vite 8
-├── docker/           # Imagen de PHP y configuración de Nginx y MySQL
-├── docs/
-│   ├── requirements.md
-│   ├── architecture.md
-│   ├── database.md
-│   ├── decisions.md
-│   ├── roadmap.md
-│   ├── api.md
-│   ├── testing.md
-│   └── deployment.md
-├── .env.example
-├── .gitignore
+├── backend/              # API en Laravel 13
+│   ├── app/
+│   │   ├── Actions/      # Operaciones que coordinan varias escrituras
+│   │   ├── Enums/        # Roles, estados, prioridades, eventos e idiomas
+│   │   ├── Http/         # Controladores, Form Requests, Resources y middleware
+│   │   ├── Models/
+│   │   └── Policies/     # Permisos sobre tickets
+│   ├── database/         # Migraciones, factories y seeders
+│   ├── lang/             # Mensajes en español e inglés
+│   └── tests/            # Pruebas con Pest
+├── frontend/             # SPA en React 19 + TypeScript + Vite 8
+├── docker/               # Imagen de PHP y configuración de Nginx y MySQL
+├── docs/                 # Requerimientos, arquitectura, API, decisiones y más
+├── .github/workflows/    # Integración continua
 ├── compose.yaml
-├── AGENTS.md
-├── LICENSE
-└── README.md
+├── .env.example
+├── AGENTS.md             # Reglas de trabajo del repositorio
+└── LICENSE
 ```
-
-Las carpetas de código e infraestructura se crearán cuando tengan contenido. El árbol objetivo se encuentra en [Arquitectura](docs/architecture.md).
 
 ## Documentación
 
 - [Requerimientos y criterios de aceptación](docs/requirements.md)
 - [Arquitectura y entorno de ejecución](docs/architecture.md)
 - [Modelo de datos](docs/database.md)
+- [Contrato de la API](docs/api.md)
 - [Decisiones técnicas](docs/decisions.md)
 - [Roadmap y estado de avance](docs/roadmap.md)
 - [Pruebas y cobertura](docs/testing.md)
-- [Contrato de la API](docs/api.md)
 - [Despliegue, ejecución local y minuta](docs/deployment.md)
-
-El contrato de la API está en [API](docs/api.md); se completa por etapas.
 
 ## Licencia
 
