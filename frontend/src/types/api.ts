@@ -16,3 +16,23 @@ export interface User {
 export interface DataEnvelope<T> {
   data: T
 }
+
+/** Listado paginado de Laravel: los elementos en "data" y la página en "meta". */
+export interface Paginated<T> {
+  data: T[]
+  meta: {
+    current_page: number
+    last_page: number
+    per_page: number
+    total: number
+    /** Posición del primer y último elemento de la página; null si la página está vacía. */
+    from: number | null
+    to: number | null
+  }
+}
+
+/** Referencia a otra cuenta dentro de un ticket: solo id y nombre (sin correo). */
+export interface PersonRef {
+  id: number
+  name: string
+}

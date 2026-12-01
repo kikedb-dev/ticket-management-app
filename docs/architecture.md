@@ -107,7 +107,7 @@ Laravel, Vite y TypeScript generarán otros archivos propios de sus scaffolds. E
 
 Las consultas deben evitar N+1 mediante carga explícita de relaciones necesarias. Los campos de ordenación y actualización usarán listas permitidas. La paginación se realiza en el servidor.
 
-## Frontend · Implementado (E4-01 y E4-02)
+## Frontend · Implementado (E4-01 a E4-03)
 
 La SPA se organiza por funcionalidades (DEC-005):
 
@@ -116,7 +116,7 @@ La SPA se organiza por funcionalidades (DEC-005):
 | `src/app/` | `create-app.ts` (crea y conecta la caché y el router), `routes.tsx` (mapa de rutas), `query-client.ts`, `providers.tsx`, la barra superior y las pantallas de error de ruta |
 | `src/services/` | `http.ts` (instancia única de axios) y `api-error.ts` (convierte cada respuesta de error en un `ApiError` con tipo) |
 | `src/features/auth/` | Consulta de la cuenta actual, protección de rutas, ruta de regreso segura, inicio y cierre de sesión |
-| `src/features/tickets/` | Pantallas de tickets |
+| `src/features/tickets/` | Listado con vistas por rol y paginación (E4-03), y las demás pantallas de tickets |
 | `src/components/` | Pantallas de carga y error, avisos e ícono de la marca. `components/ui/` contiene los componentes de shadcn/ui (botón, campo, etiqueta), copiados al proyecto y editables |
 | `src/i18n/` | Textos en `es` y `en`. TypeScript exige las mismas claves en ambos idiomas |
 | `src/types/` | Contratos compartidos con la API |
@@ -133,6 +133,8 @@ La pantalla de inicio de sesión vive en `/sign-in` y no en `/login`: el proxy d
 **CSRF.** Las solicitudes son del mismo origen, así que axios copia la cookie `XSRF-TOKEN` en la cabecera `X-XSRF-TOKEN` sin configuración adicional y no hace falta `withCredentials`.
 
 **Inicio y cierre de sesión (E4-02).** El formulario valida con React Hook Form y Zod antes de llamar a la API; los mensajes salen de i18next. Al enviar: `GET /sanctum/csrf-cookie`, luego `POST /login`. La cuenta que devuelve `/login` se guarda en la caché, así la zona privada abre sin volver a consultar `/me`. Un 422 muestra un aviso de credenciales incorrectas con texto propio de la interfaz, vacía la contraseña y le da el foco; un 429 bloquea el botón con una cuenta regresiva según `Retry-After`. Cerrar sesión (`POST /logout`) lleva a `/signed-out`, una confirmación pública, y después borra la caché; un 401 o 419 al cerrar se trata como sesión ya cerrada, y un error de red mantiene la sesión e informa. Las solicitudes que resuelven su propio 401 o 419 (consulta de sesión, login y logout) se marcan con `meta.handlesSessionErrors` para que no disparen el aviso de sesión expirada. Mientras una navegación espera su loader, una barra fina en la parte superior indica que hay carga en curso.
+
+**Listado (E4-03).** La barra superior muestra las vistas del rol como pestañas: el solicitante, "Mis tickets"; el agente, "Asignados a mí" y "Mis solicitudes"; el administrador, "Todos los tickets" y "Mis solicitudes". La primera es la inicial. La vista y la página viven en la dirección (`/tickets?view=mine&page=2`), así que recargar, compartir y volver atrás funcionan; un valor inválido se reemplaza por el valor por defecto. Cada combinación de vista y página es una entrada de la caché (`['tickets', 'list', { view, page }]`); al cambiar de página se mantiene la anterior atenuada hasta que llega la nueva (`keepPreviousData`). Las fechas se muestran en hora de Chile con `Intl.DateTimeFormat` (`lib/dates.ts`), con el desfase calculado (GMT-3 en verano, GMT-4 en invierno). Búsqueda y filtros llegan en E5-01, y la versión móvil con tarjetas en E5-03.
 
 **Modo oscuro.** El MVP no tiene modo oscuro. `index.css` hace que las clases `dark:` dependan de una clase `.dark` que la aplicación no usa; de lo contrario se activarían con el modo oscuro del sistema operativo y los componentes de shadcn/ui quedarían a medias.
 

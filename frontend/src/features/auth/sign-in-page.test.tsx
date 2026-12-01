@@ -85,7 +85,7 @@ describe('formulario de inicio de sesión', () => {
 
     await fillAndSubmit('  admin@demo.test ', 'contraseña-de-prueba')
 
-    expect(await screen.findByRole('heading', { name: 'Tickets' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Todos los tickets' })).toBeInTheDocument()
     expect(screen.getByText(demoAdmin.name)).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/tickets')
     expect(mock.calls).toEqual(['csrf', 'login'])
@@ -110,7 +110,7 @@ describe('formulario de inicio de sesión', () => {
 
     await fillAndSubmit('admin@demo.test', 'contraseña-de-prueba')
 
-    await screen.findByRole('heading', { name: 'Tickets' })
+    await screen.findByRole('heading', { name: 'Todos los tickets' })
     expect(router.state.location.pathname).toBe('/tickets')
   })
 
@@ -162,7 +162,7 @@ describe('formulario de inicio de sesión', () => {
     await fillAndSubmit('admin@demo.test', 'contraseña-de-prueba')
 
     expect(await screen.findByRole('button', { name: 'Iniciando sesión…' })).toBeDisabled()
-    expect(await screen.findByRole('heading', { name: 'Tickets' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Todos los tickets' })).toBeInTheDocument()
   })
 
   it('muestra el aviso de sesión expirada', async () => {

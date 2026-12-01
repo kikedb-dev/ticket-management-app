@@ -1,18 +1,19 @@
 import { LogOut } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Link, Outlet } from 'react-router'
+import { Link, Outlet, useLocation, useSearchParams } from 'react-router'
 import { BrandMark } from '@/components/brand-mark'
 import { Button } from '@/components/ui/button'
 import { useCurrentUser } from '@/features/auth/session'
 import { HOME_PATH } from '@/features/auth/sign-in-path'
 import { useSignOut } from '@/features/auth/use-sign-out'
+import { listPath, parseListParams, viewLabelKey, viewsFor } from '@/features/tickets/views'
 import { initials } from '@/lib/initials'
-import type { User } from '@/types/api'
+import { cn } from '@/lib/utils'
+import type { User, UserRole } from '@/types/api'
 
 /**
  * Estructura de la zona privada: barra superior y contenido de la ruta.
- * Diseño: lienzo, componente Barra superior. La navegación por rol llega en E4-03 y el
- * selector de idioma en E4-06.
+ * Diseño: lienzo, componente Barra superior. El selector de idioma llega en E4-06.
  */
 export function AppLayout() {
   const { t } = useTranslation()
@@ -21,21 +22,53 @@ export function AppLayout() {
   return (
     <div className="min-h-svh">
       <header className="border-b border-border bg-card">
-        <nav
-          aria-label={t('app.mainNavigation')}
-          className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-2.5 sm:px-8"
-        >
-          <Link to={HOME_PATH} className="flex items-center gap-2.5">
-            <BrandMark size="sm" />
-            <span className="font-heading text-[17px] font-semibold">{t('app.name')}</span>
-          </Link>
+        <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-2.5 sm:px-8">
+          <div className="flex flex-wrap items-center gap-x-7 gap-y-2">
+            <Link to={HOME_PATH} className="flex items-center gap-2.5">
+              <BrandMark size="sm" />
+              <span className="font-heading text-[17px] font-semibold">{t('app.name')}</span>
+            </Link>
+            {user !== undefined && <ViewTabs role={user.role} />}
+          </div>
           {user !== undefined && <AccountMenu user={user} />}
-        </nav>
+        </div>
       </header>
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-8">
         <Outlet />
       </main>
     </div>
+  )
+}
+
+/** Pestañas del listado según el rol: "Todos los tickets", "Asignados a mí", "Mis tickets"... */
+function ViewTabs({ role }: { role: UserRole }) {
+  const { t } = useTranslation()
+  const { pathname } = useLocation()
+  const [searchParams] = useSearchParams()
+  const current = pathname === HOME_PATH ? parseListParams(searchParams, role).view : null
+
+  return (
+    <nav aria-label={t('app.mainNavigation')} className="flex flex-wrap gap-1">
+      {viewsFor(role).map((view) => {
+        const active = view === current
+
+        return (
+          <Link
+            key={view}
+            to={listPath({ view, page: 1 }, role)}
+            aria-current={active ? 'page' : undefined}
+            className={cn(
+              'inline-flex h-9 items-center rounded-lg px-3 text-sm',
+              active
+                ? 'bg-accent font-semibold text-accent-foreground'
+                : 'font-medium text-[#3b414b] hover:bg-muted',
+            )}
+          >
+            {t(viewLabelKey(view, role))}
+          </Link>
+        )
+      })}
+    </nav>
   )
 }
 

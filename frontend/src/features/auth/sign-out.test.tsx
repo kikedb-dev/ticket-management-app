@@ -8,7 +8,7 @@ import { demoAdmin, server, signedInAs } from '@/test/server'
 async function openTicketsAndSignOut(logoutResponse: () => Response) {
   server.use(signedInAs(), http.post('/logout', logoutResponse))
   const app = renderApp('/tickets')
-  await screen.findByRole('heading', { name: 'Tickets' })
+  await screen.findByRole('heading', { name: 'Todos los tickets' })
 
   await userEvent.setup().click(screen.getByRole('button', { name: 'Cerrar sesión' }))
 
@@ -71,7 +71,7 @@ describe('cierre de sesión', () => {
       }),
     )
     renderApp('/tickets')
-    await screen.findByRole('heading', { name: 'Tickets' })
+    await screen.findByRole('heading', { name: 'Todos los tickets' })
     const user = userEvent.setup()
 
     await user.click(screen.getByRole('button', { name: 'Cerrar sesión' }))

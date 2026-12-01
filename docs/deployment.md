@@ -471,3 +471,20 @@ Comprobaciones (6 solicitudes separadas por 3 segundos, como clics de una person
 | Larastan nivel 5 y Pint | Sin errores | Sin errores |
 
 Consecuencias: la carpeta `backend/vendor` del equipo deja de actualizarse; si un editor la usa para autocompletar, ve la versión anterior. Las pruebas, Larastan, Pint y Laravel Boost se ejecutan dentro del contenedor y usan el volumen. `docker compose down -v` borra el volumen y obliga a repetir `composer install`. Producción no monta carpetas del equipo, así que el problema no aplica allí.
+
+### 2026-12-01 · E4-03 · Listado de tickets
+
+Cambios: listado paginado por el servidor (`GET /api/v1/tickets`) con tabla, etiquetas de estado y prioridad, responsable o "Sin asignar", fecha en hora de Chile y pie con rango, zona horaria y paginación; pestañas por rol en la barra superior; estados de carga, vacío por vista, página inexistente y error con reintento. Diseño según los tableros Main, Listado-Agente y Estados del lienzo.
+
+Comprobaciones:
+
+| Comprobación | Resultado |
+| --- | --- |
+| `npm run test` | 81 pruebas aprobadas (28 nuevas), estables en tres ejecuciones seguidas: filas y etiquetas, fecha 12:15 UTC → 09:15 en Chile, cambio de día, GMT-3 y GMT-4, paginación con caché, vistas por rol, columna de solicitante oculta, vacíos por vista, página inexistente, error con reintento y valores inválidos en la dirección |
+| `typecheck`, `lint`, `format:check` y `build` | Sin errores |
+| Navegador con `admin@demo.test` (revisado por el responsable) | "Todos los tickets" muestra los 12 tickets de demostración del más nuevo al más antiguo, con empate resuelto por número; pie "1–12 de 12 tickets · Horas en GMT-3", página 1 de 1. "Mis solicitudes" (`?view=mine`) muestra el mensaje vacío |
+
+Incidencias:
+
+- oxlint (regla `react/purity`) detectó `new Date()` durante el dibujo del pie del listado. Se toma la hora una vez al montar con `useState(() => new Date())`.
+- Tres pruebas fallaban de forma intermitente: revisaban la solicitud a la API apenas aparecía el título, que no depende de los datos. Ahora esperan la solicitud con `waitFor`.

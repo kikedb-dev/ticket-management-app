@@ -36,7 +36,7 @@ describe('rutas privadas', () => {
 
     renderApp('/tickets')
 
-    expect(await screen.findByRole('heading', { name: 'Tickets' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Asignados a mí' })).toBeInTheDocument()
     expect(screen.getByText('Marta Soto')).toBeInTheDocument()
     expect(screen.getByText('Agente')).toBeInTheDocument()
   })
@@ -52,7 +52,7 @@ describe('rutas privadas', () => {
     renderApp('/tickets')
 
     expect(screen.getByRole('status')).toHaveTextContent('Cargando…')
-    expect(await screen.findByRole('heading', { name: 'Tickets' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Todos los tickets' })).toBeInTheDocument()
     expect(screen.queryByText('Cargando…')).not.toBeInTheDocument()
   })
 
@@ -69,7 +69,7 @@ describe('rutas privadas', () => {
 
     const { router } = renderApp('/')
 
-    await screen.findByRole('heading', { name: 'Tickets' })
+    await screen.findByRole('heading', { name: 'Todos los tickets' })
     expect(locationOf(router)).toBe('/tickets')
   })
 
@@ -78,7 +78,7 @@ describe('rutas privadas', () => {
 
     const { router } = renderApp('/sign-in')
 
-    await screen.findByRole('heading', { name: 'Tickets' })
+    await screen.findByRole('heading', { name: 'Todos los tickets' })
     expect(locationOf(router)).toBe('/tickets')
   })
 
@@ -92,7 +92,7 @@ describe('rutas privadas', () => {
     )
 
     const { router } = renderApp('/tickets')
-    await screen.findByRole('heading', { name: 'Tickets' })
+    await screen.findByRole('heading', { name: 'Todos los tickets' })
     await router.navigate('/tickets/7')
     await screen.findByRole('heading', { name: 'Ticket #7' })
 
@@ -169,6 +169,6 @@ describe('errores', () => {
     failing = false
     await userEvent.setup().click(retry)
 
-    expect(await screen.findByRole('heading', { name: 'Tickets' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Todos los tickets' })).toBeInTheDocument()
   })
 })
