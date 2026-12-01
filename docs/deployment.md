@@ -222,13 +222,13 @@ Comprobaciones:
 | Servidor MCP de Boost (`initialize` y `tools/list` dentro del contenedor) | Responde con 9 herramientas: `database-schema`, `database-query`, `database-connections`, `read-log-entries`, `last-error`, `browser-logs`, `search-docs`, `get-absolute-url` y `record-rule` |
 | Servidor MCP de Context7 (`initialize`) | Responde HTTP 200 |
 | `php artisan test`, Larastan y Pint | 3 pruebas aprobadas, sin errores |
-| Uso desde Claude Code | Pendiente: requiere que el responsable apruebe los servidores de `.mcp.json` al abrir una sesión nueva |
+| Uso desde Claude Code (2026-12-01, tras recrear los servicios) | Verificado. Boost lista las conexiones, lee el esquema de `tickets` y `ticket_activities` en MySQL, resuelve la URL absoluta de una ruta de la API y consulta la documentación de Laravel 13. Context7 resuelve React y devuelve la documentación vigente de `useActionState` |
 
 ### Activar los servidores MCP en Claude Code
 
 1. Con los servicios levantados (`docker compose up -d`), abrir una sesión nueva de Claude Code en la raíz del repositorio.
 2. Claude Code detecta `.mcp.json` y pide aprobar `laravel-boost` y `context7`. La aprobación la da el responsable del proyecto.
-3. Si `laravel-boost` aparece desconectado, comprobar que el servicio `backend` esté en ejecución.
+3. Si `laravel-boost` aparece desconectado, comprobar que el servicio `backend` esté en ejecución. Si la sesión se abrió antes de que Docker terminara de levantar, reiniciarla con los servicios en marcha.
 
 ### 2026-12-01 · E1-06 · Verificación desde un clon limpio
 

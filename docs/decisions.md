@@ -94,7 +94,7 @@ Este registro distingue decisiones acordadas, diseño inicial para revisión y a
 
 ## DEC-007 — Laravel Boost y Context7
 
-**Estado:** instalados el 2026-12-01; servidores MCP verificados por línea de comandos. Falta la verificación desde Claude Code tras aprobar los servidores del proyecto.
+**Estado:** instalados el 2026-12-01; servidores MCP verificados por línea de comandos y desde Claude Code (E1-05).
 
 **Contexto:** el desarrollo asistido requiere documentación ajustada a las dependencias utilizadas y herramientas para comprender el entorno.
 

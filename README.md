@@ -35,9 +35,9 @@ Dashboard, notificaciones por correo, adjuntos, categorías configurables, audit
 | Asistencia al desarrollo | Laravel Boost y Context7 |
 | Documentación | Markdown y Mermaid |
 
-Las versiones y herramientas están definidas en [DEC-009](docs/decisions.md#dec-009--versiones-y-herramientas-del-entorno), pero todavía no se han instalado ni creado archivos de bloqueo.
+Las versiones y herramientas están definidas en [DEC-009](docs/decisions.md#dec-009--versiones-y-herramientas-del-entorno) y fijadas en los archivos de bloqueo (`composer.lock` y `package-lock.json`).
 
-Boost será una dependencia de desarrollo del backend. Context7 será una integración de documentación para asistentes, independiente de la ejecución del frontend. Ambos están acordados, pero **pendientes de instalación y verificación**.
+Boost es una dependencia de desarrollo del backend. Context7 es una integración de documentación para asistentes, independiente de la ejecución del frontend. Ambos están configurados en `.mcp.json` y verificados (DEC-007).
 
 ## Arquitectura general
 
