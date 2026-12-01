@@ -43,19 +43,7 @@ class AssignTicket
                 throw ValidationException::withMessages(['assignee_id' => __('errors.assignee_required_in_progress')]);
             }
 
-            // Actualización condicionada: solo se aplica si nadie cambió el ticket desde que se leyó.
-            $updated = Ticket::query()
-                ->whereKey($current->getKey())
-                ->where('version', $version)
-                ->update([
-                    'assignee_id' => $assigneeId,
-                    'version' => $version + 1,
-                    'updated_at' => now(),
-                ]);
-
-            if ($updated === 0) {
-                throw new TicketVersionConflict((int) Ticket::query()->whereKey($current->getKey())->value('version'));
-            }
+            $current->updateVersioned($version, ['assignee_id' => $assigneeId]);
 
             $current->activities()->forceCreate([
                 'actor_id' => $actor->id,

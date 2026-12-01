@@ -344,3 +344,20 @@ Comprobaciones:
 | Concurrencia | Versión desactualizada 409 con `current_version`; cambio simultáneo provocado entre lectura y escritura 409; el primer cambio se conserva |
 | RN-12 | Tras reasignar, el agente anterior recibe 404 y el nuevo 200 |
 | Larastan nivel 5 y Pint | Sin errores |
+
+### 2026-12-01 · E3-03 · Cambios de estado
+
+Cambios: `PUT /api/v1/tickets/{ticket}/status` (Action `ChangeTicketStatus`), habilidad `changeStatus` en `TicketPolicy` y mensajes de transición en ambos idiomas. La actualización condicionada de DEC-011 se trasladó a `Ticket::updateVersioned()`, que usan la asignación y el cambio de estado.
+
+Comprobaciones:
+
+| Comprobación | Resultado |
+| --- | --- |
+| `php artisan test` | 144 pruebas aprobadas; cobertura total 99,4 % |
+| Recorrido | Asignar, iniciar, resolver y reabrir por HTTP: versión 5 y cuatro actividades en orden |
+| Reglas | `open → resolved` y `resolved → in_progress` 422 sin cambios; iniciar sin responsable 422; resolver fija `resolved_at`; reabrir lo limpia y conserva el responsable; mismo estado sin cambios ni actividad |
+| Permisos | Agente responsable que intenta devolver o reabrir 403; solicitante 403; agente que no ve el ticket 404; sin sesión 401 |
+| Concurrencia | Versión desactualizada 409; el primer cambio se conserva |
+| Larastan nivel 5 y Pint | Sin errores |
+
+Incidencia: la prueba de cambio simultáneo de E3-02 interfería en la primera lectura de `tickets`, que es la búsqueda de la ruta, no la lectura de la operación. El `409` salía del primer control de versión y la rama de la actualización condicionada quedaba sin probar (lo reveló el informe de cobertura). La prueba ahora interfiere después de la segunda lectura y cubre esa rama.

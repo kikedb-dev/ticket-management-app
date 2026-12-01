@@ -8,4 +8,5 @@ return [
     'description' => 'description',
     'assignee' => 'assignee',
     'version' => 'version',
+    'status' => 'status',
 ];

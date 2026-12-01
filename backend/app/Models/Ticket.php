@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\TicketPriority;
 use App\Enums\TicketStatus;
+use App\Exceptions\TicketVersionConflict;
 use Database\Factories\TicketFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -140,6 +141,31 @@ class Ticket extends Model
             fn (TicketStatus $target): bool => $user->can((string) $this->status->abilityTo($target), $this)
                 && (! $target->requiresAssignee() || $this->assignee_id !== null),
         ));
+    }
+
+    /**
+     * Actualización condicionada (DEC-011): aplica los cambios, incrementa la versión y
+     * actualiza updated_at solo si la versión sigue siendo $version. La comprobación y la
+     * escritura ocurren en una sola instrucción, así que dos cambios simultáneos no se pisan.
+     *
+     * @param  array<string, mixed>  $attributes
+     *
+     * @throws TicketVersionConflict si otra solicitud cambió el ticket antes.
+     */
+    public function updateVersioned(int $version, array $attributes): void
+    {
+        $updated = static::query()
+            ->whereKey($this->getKey())
+            ->where('version', $version)
+            ->update([
+                ...$attributes,
+                'version' => $version + 1,
+                'updated_at' => now(),
+            ]);
+
+        if ($updated === 0) {
+            throw new TicketVersionConflict((int) static::query()->whereKey($this->getKey())->value('version'));
+        }
     }
 
     /**

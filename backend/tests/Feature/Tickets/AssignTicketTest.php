@@ -131,10 +131,12 @@ it('responde 409 con versión desactualizada y conserva el cambio anterior (DEC-
 
 it('detecta un cambio simultáneo entre la lectura y la escritura', function () {
     // Simula a otra persona que modifica el ticket justo después de que la operación lo lee.
-    $interfered = false;
-    DB::listen(function (QueryExecuted $query) use (&$interfered) {
-        if (! $interfered && str_starts_with($query->sql, 'select') && str_contains($query->sql, '`tickets`')) {
-            $interfered = true;
+    // La primera lectura de `tickets` es la de la ruta; la segunda, la de AssignTicket dentro
+    // de la transacción. Se interfiere después de la segunda para que pase el primer control de
+    // versión y el conflicto lo detecte la actualización condicionada (Ticket::updateVersioned).
+    $reads = 0;
+    DB::listen(function (QueryExecuted $query) use (&$reads) {
+        if (str_starts_with($query->sql, 'select') && str_contains($query->sql, '`tickets`') && ++$reads === 2) {
             DB::table('tickets')->where('id', $this->ticket->id)->update(['version' => 7]);
         }
     });

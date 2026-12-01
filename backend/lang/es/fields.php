@@ -8,4 +8,5 @@ return [
     'description' => 'descripción',
     'assignee' => 'responsable',
     'version' => 'versión',
+    'status' => 'estado',
 ];

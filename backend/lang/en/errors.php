@@ -10,4 +10,6 @@ return [
     'version_conflict' => 'Someone updated this ticket while you were editing it. Review the current information and try again.',
     'assignee_on_resolved' => 'The assignee of a resolved ticket cannot be changed. Reopen it first.',
     'assignee_required_in_progress' => 'A ticket in progress must have an assignee.',
+    'status_transition_not_allowed' => 'This status change is not allowed from the current status of the ticket.',
+    'status_requires_assignee' => 'The ticket needs an assignee before moving to this status.',
 ];

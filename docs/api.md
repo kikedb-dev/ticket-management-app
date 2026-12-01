@@ -137,7 +137,7 @@ Contrato definido en E2-04 (2026-12-01) antes de implementar. Todos requieren se
 | `POST /api/v1/tickets` | Crear | Todas las cuentas | Verificado | E3-01 |
 | `GET /api/v1/tickets/{ticket}` | Detalle | `view` | Verificado | E3-01 |
 | `PUT /api/v1/tickets/{ticket}/assignee` | Asignar, reasignar o quitar responsable | `assign` | Verificado | E3-02 |
-| `PUT /api/v1/tickets/{ticket}/status` | Cambiar estado | Según la transición | Propuesto | E3-03 |
+| `PUT /api/v1/tickets/{ticket}/status` | Cambiar estado | `changeStatus` y la habilidad de la transición | Verificado | E3-03 |
 | `PUT /api/v1/tickets/{ticket}/priority` | Cambiar prioridad | `changePriority` | Propuesto | E3-04 |
 | `GET /api/v1/tickets/{ticket}/comments` | Listar comentarios | `view` | Propuesto | E3-05 |
 | `POST /api/v1/tickets/{ticket}/comments` | Comentar | `comment` | Propuesto | E3-05 |
@@ -263,11 +263,14 @@ Respuesta `200`:
 | `409` | Versión desactualizada |
 | `422` | Cuenta inexistente o solicitante, ticket resuelto, o quitar responsable de un ticket en progreso |
 
-### `PUT /api/v1/tickets/{ticket}/status` · Propuesto
+### `PUT /api/v1/tickets/{ticket}/status` · Verificado
 
 ```json
 { "status": "resolved", "version": 5 }
 ```
+
+- `status`: `open`, `in_progress` o `resolved`. `version`: obligatoria (DEC-011).
+- La ruta admite solo al agente responsable y a los administradores (`changeStatus`). La transición concreta se autoriza con la habilidad que indica la tabla (`advanceStatus`, `returnToOpen` o `reopen`), evaluada sobre el estado vigente del ticket.
 
 | Transición | Quién | Regla |
 | --- | --- | --- |
@@ -276,12 +279,14 @@ Respuesta `200`:
 | `in_progress → open` | Administrador | Conserva el responsable (RN-04) |
 | `resolved → open` | Administrador | Conserva el responsable y limpia `resolved_at` (RN-05) |
 
-Cualquier otra combinación, como `open → resolved`, responde `422` sin cambiar datos. Registra `status_changed` con los estados anterior y nuevo.
+Cualquier otra combinación, como `open → resolved`, responde `422` sin cambiar datos. Enviar el estado actual responde `200` sin cambios ni actividad (RN-10). Registra `status_changed` con los estados anterior y nuevo (`{"from": "open", "to": "in_progress"}`).
+
+Orden de verificación: sesión, ámbito visible y `changeStatus`; formato; versión (`409`); estado actual (sin cambios); existencia de la transición (`422`); permiso de la transición (`403`); responsable requerido (`422`).
 
 | Respuesta | Caso |
 | --- | --- |
 | `200` | Detalle actualizado |
-| `403` | La cuenta no puede realizar esa transición |
+| `403` | La cuenta no es el agente responsable ni administradora, o no puede realizar esa transición (por ejemplo, un agente que intenta reabrir) |
 | `404` | Ticket fuera del ámbito |
 | `409` | Versión desactualizada |
 | `422` | Transición no permitida o ticket sin responsable |

@@ -39,6 +39,7 @@ it('aplica la matriz de permisos sobre un ticket', function (string $ability, ar
     'comentar' => ['comment', ['owner', 'assignedAgent', 'admin']],
     'asignar' => ['assign', ['admin']],
     'cambiar prioridad' => ['changePriority', ['admin']],
+    'cambiar estado' => ['changeStatus', ['assignedAgent', 'admin']],
     'avanzar estado' => ['advanceStatus', ['assignedAgent', 'admin']],
     'devolver a abierto' => ['returnToOpen', ['admin']],
     'reabrir' => ['reopen', ['admin']],

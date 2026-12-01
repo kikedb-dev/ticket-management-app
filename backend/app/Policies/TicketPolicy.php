@@ -58,6 +58,15 @@ class TicketPolicy
     }
 
     /**
+     * Cambiar el estado en general: el agente responsable o un administrador (RF-06).
+     * La transición concreta la deciden advanceStatus, returnToOpen y reopen.
+     */
+    public function changeStatus(User $user, Ticket $ticket): bool
+    {
+        return $user->isAdmin() || $this->isAssignedAgent($user, $ticket);
+    }
+
+    /**
      * Avanzar abierto → en progreso → resuelto: el agente responsable o un administrador (RN-04).
      */
     public function advanceStatus(User $user, Ticket $ticket): bool
