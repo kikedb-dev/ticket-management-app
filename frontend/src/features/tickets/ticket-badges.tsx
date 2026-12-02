@@ -31,10 +31,13 @@ export function StatusBadge({ status }: { status: TicketStatus }) {
   )
 }
 
-export function PriorityBadge({ priority }: { priority: TicketPriority }) {
+/** label permite otro texto para la misma etiqueta, por ejemplo "Prioridad media" en el detalle. */
+export function PriorityBadge({ priority, label }: { priority: TicketPriority; label?: string }) {
   const { t } = useTranslation()
 
   return (
-    <span className={cn(chip, priorityStyles[priority])}>{t(`tickets.priority.${priority}`)}</span>
+    <span className={cn(chip, priorityStyles[priority])}>
+      {label ?? t(`tickets.priority.${priority}`)}
+    </span>
   )
 }

@@ -92,8 +92,6 @@ export const en: Messages = {
     firstPage: 'Go to the first page',
     loadError: 'We could not load the tickets. Check your connection and try again.',
     newTicket: 'New ticket',
-    detailTitle: 'Ticket #{{id}}',
-    detailPending: 'The ticket detail is being prepared.',
   },
   newTicket: {
     title: 'New ticket',
@@ -118,6 +116,24 @@ export const en: Messages = {
       titleBlank: 'The title cannot contain only spaces.',
       descriptionLength: 'The description must be between 10 and 10,000 characters.',
       descriptionBlank: 'The description cannot contain only spaces.',
+    },
+  },
+  ticketDetail: {
+    title: 'Ticket #{{id}}',
+    priorityChip: { low: 'Low priority', medium: 'Medium priority', high: 'High priority' },
+    description: 'Description',
+    details: 'Details',
+    updated: 'Updated',
+    resolved: 'Resolved',
+    notResolved: '—',
+    requesterNote:
+      'The support team updates the status of your ticket. While it is not resolved, you can add information in the comments.',
+    loading: 'Loading ticket…',
+    loadError: 'We could not load the ticket. Check your connection and try again.',
+    notFound: {
+      title: 'We could not find this ticket',
+      description: 'The number may not exist, or you may not have access to it.',
+      back: 'Back to the list',
     },
   },
   errors: {

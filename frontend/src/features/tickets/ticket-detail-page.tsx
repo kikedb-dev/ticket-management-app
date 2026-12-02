@@ -1,17 +1,228 @@
+import { useQuery } from '@tanstack/react-query'
+import { Info } from 'lucide-react'
+import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
+import { ErrorScreen, errorActionClassName } from '@/components/error-screen'
+import { Notice } from '@/components/notice'
+import { Button } from '@/components/ui/button'
+import { useCurrentUser } from '@/features/auth/session'
+import { isApiError } from '@/services/api-error'
+import { formatDateTime, timeZoneLabel } from '@/lib/dates'
+import type { UserRole } from '@/types/api'
+import { PriorityBadge, StatusBadge } from './ticket-badges'
+import { parseTicketId, ticketDetailQuery } from './ticket-detail-query'
+import type { TicketDetail } from './types'
+import { listPath, viewLabelKey, viewsFor } from './views'
 
-/** Detalle de un ticket. Provisional: el detalle real llega en E4-05. */
+/**
+ * Detalle de un ticket, solo lectura (RF-05). Diseño: lienzo, tablero TicketDetail.
+ * Los comentarios llegan en E4-06, los controles de atención en E4-07 y el historial en E5-02.
+ */
 export function TicketDetailPage() {
+  const user = useCurrentUser()
+  const id = parseTicketId(useParams().ticketId)
+
+  if (user === undefined) {
+    return null
+  }
+
+  // Una dirección como /tickets/abc no puede ser un ticket: no se consulta la API.
+  if (id === null) {
+    return <TicketNotFound role={user.role} />
+  }
+
+  return <TicketDetailView id={id} role={user.role} />
+}
+
+function TicketDetailView({ id, role }: { id: number; role: UserRole }) {
   const { t } = useTranslation()
-  const { ticketId } = useParams()
+  const ticket = useQuery(ticketDetailQuery(id))
+
+  if (isApiError(ticket.error, 'notFound')) {
+    return <TicketNotFound role={role} />
+  }
 
   return (
-    <section className="flex flex-col gap-2">
-      <h1 className="font-heading text-2xl font-semibold">
-        {t('tickets.detailTitle', { id: ticketId })}
-      </h1>
-      <p className="text-muted-foreground">{t('tickets.detailPending')}</p>
+    <div className="flex flex-col gap-5">
+      <Breadcrumb role={role} current={t('ticketDetail.title', { id })} />
+
+      {ticket.isPending ? (
+        <p aria-busy="true" className="text-sm text-muted-foreground">
+          {t('ticketDetail.loading')}
+        </p>
+      ) : ticket.isError ? (
+        <div className="flex flex-col items-start gap-3">
+          <Notice tone="danger">{t('ticketDetail.loadError')}</Notice>
+          <Button variant="outline" size="lg" onClick={() => void ticket.refetch()}>
+            {t('actions.retry')}
+          </Button>
+        </div>
+      ) : (
+        <TicketContent ticket={ticket.data} role={role} />
+      )}
+    </div>
+  )
+}
+
+function TicketContent({ ticket, role }: { ticket: TicketDetail; role: UserRole }) {
+  const { t } = useTranslation()
+
+  return (
+    <>
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-heading text-[15px] font-semibold text-muted-foreground">
+            #{ticket.id}
+          </span>
+          <StatusBadge status={ticket.status} />
+          <PriorityBadge
+            priority={ticket.priority}
+            label={t(`ticketDetail.priorityChip.${ticket.priority}`)}
+          />
+        </div>
+        <h1 className="font-heading text-[30px] font-semibold tracking-tight text-balance">
+          {ticket.title}
+        </h1>
+      </div>
+
+      <div className="flex flex-wrap items-start gap-6">
+        <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-5">
+          <section
+            aria-labelledby="ticket-description"
+            className="flex flex-col gap-2.5 rounded-xl border border-border bg-card p-6"
+          >
+            <h2
+              id="ticket-description"
+              className="text-[13px] font-semibold tracking-wide text-muted-foreground uppercase"
+            >
+              {t('ticketDetail.description')}
+            </h2>
+            {/* Texto plano (RN-08): React escapa el HTML y pre-wrap conserva los saltos de línea. */}
+            <p className="text-[15px] leading-relaxed break-words whitespace-pre-wrap text-[#23272e]">
+              {ticket.description}
+            </p>
+          </section>
+        </div>
+
+        <aside className="flex max-w-[380px] min-w-0 flex-[1_1_300px] flex-col gap-4">
+          <TicketDetails ticket={ticket} />
+          {role === 'user' && (
+            <section className="flex gap-3 rounded-xl bg-[#f3f6fd] px-[18px] py-4 text-[13px] leading-normal text-[#263a6b]">
+              <Info aria-hidden="true" className="mt-px size-[18px] flex-none" />
+              <span>{t('ticketDetail.requesterNote')}</span>
+            </section>
+          )}
+        </aside>
+      </div>
+    </>
+  )
+}
+
+function TicketDetails({ ticket }: { ticket: TicketDetail }) {
+  const { t, i18n } = useTranslation()
+  // La hora se toma una vez al montar: dibujar debe ser una función pura.
+  const [now] = useState(() => new Date())
+  const date = (iso: string | null) =>
+    iso === null
+      ? t('ticketDetail.notResolved')
+      : formatDateTime(iso, i18n.language, { withYear: true })
+
+  return (
+    <section
+      aria-labelledby="ticket-details"
+      className="flex flex-col gap-3.5 rounded-xl border border-border bg-card p-5"
+    >
+      <h2 id="ticket-details" className="text-[15px] font-semibold">
+        {t('ticketDetail.details')}
+      </h2>
+      <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-3 text-sm">
+        <Row label={t('tickets.columns.status')}>{t(`tickets.status.${ticket.status}`)}</Row>
+        <Row label={t('tickets.columns.priority')}>{t(`tickets.priority.${ticket.priority}`)}</Row>
+        <Row label={t('tickets.columns.assignee')}>
+          {ticket.assignee === null ? (
+            <span className="font-normal text-muted-foreground italic">
+              {t('tickets.unassigned')}
+            </span>
+          ) : (
+            ticket.assignee.name
+          )}
+        </Row>
+        <Row label={t('tickets.columns.requester')}>{ticket.requester.name}</Row>
+        <Row label={t('tickets.columns.created')} plain>
+          <time dateTime={ticket.created_at}>{date(ticket.created_at)}</time>
+        </Row>
+        <Row label={t('ticketDetail.updated')} plain>
+          <time dateTime={ticket.updated_at}>{date(ticket.updated_at)}</time>
+        </Row>
+        <Row label={t('ticketDetail.resolved')} plain>
+          {ticket.resolved_at === null ? (
+            date(null)
+          ) : (
+            <time dateTime={ticket.resolved_at}>{date(ticket.resolved_at)}</time>
+          )}
+        </Row>
+      </dl>
+      <span className="text-xs text-muted-foreground">
+        {t('tickets.timeZone', { zone: timeZoneLabel(now, i18n.language) })}
+      </span>
     </section>
+  )
+}
+
+function Row({
+  label,
+  plain = false,
+  children,
+}: {
+  label: string
+  plain?: boolean
+  children: ReactNode
+}) {
+  return (
+    <>
+      <dt className="text-muted-foreground">{label}</dt>
+      {/* Las fechas no se parten en dos líneas: "29 nov 2026, 06:37" se lee de corrido. */}
+      <dd className={plain ? 'whitespace-nowrap' : 'font-medium'}>{children}</dd>
+    </>
+  )
+}
+
+function Breadcrumb({ role, current }: { role: UserRole; current: string }) {
+  const { t } = useTranslation()
+  const homeView = viewsFor(role)[0]
+
+  return (
+    <nav aria-label={t('newTicket.breadcrumb')} className="flex items-center gap-2 text-[13px]">
+      <Link to={listPath({ view: homeView, page: 1 }, role)} className="text-primary">
+        {t(viewLabelKey(homeView, role))}
+      </Link>
+      <span aria-hidden="true" className="text-muted-foreground">
+        /
+      </span>
+      <span aria-current="page" className="font-medium">
+        {current}
+      </span>
+    </nav>
+  )
+}
+
+/** Inexistente o fuera del ámbito visible: el mismo mensaje en ambos casos (RF-02). */
+function TicketNotFound({ role }: { role: UserRole }) {
+  const { t } = useTranslation()
+
+  return (
+    <ErrorScreen
+      title={t('ticketDetail.notFound.title')}
+      description={t('ticketDetail.notFound.description')}
+      action={
+        <Link
+          to={listPath({ view: viewsFor(role)[0], page: 1 }, role)}
+          className={errorActionClassName}
+        >
+          {t('ticketDetail.notFound.back')}
+        </Link>
+      }
+    />
   )
 }

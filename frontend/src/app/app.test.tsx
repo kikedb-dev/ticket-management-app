@@ -61,7 +61,7 @@ describe('rutas privadas', () => {
 
     renderApp('/tickets/128')
 
-    expect(await screen.findByRole('heading', { name: 'Ticket #128' })).toBeInTheDocument()
+    expect(await screen.findByText('Ticket #128')).toBeInTheDocument()
   })
 
   it('lleva la portada al listado de tickets', async () => {
@@ -94,7 +94,7 @@ describe('rutas privadas', () => {
     const { router } = renderApp('/tickets')
     await screen.findByRole('heading', { name: 'Todos los tickets' })
     await router.navigate('/tickets/7')
-    await screen.findByRole('heading', { name: 'Ticket #7' })
+    await screen.findByText('Ticket #7')
 
     expect(requests).toBe(1)
   })
@@ -116,7 +116,7 @@ describe('sesión perdida', () => {
     )
 
     const { queryClient, router } = renderApp('/tickets/128')
-    await screen.findByRole('heading', { name: 'Ticket #128' })
+    await screen.findByText('Ticket #128')
 
     sessionActive = false
     await queryClient

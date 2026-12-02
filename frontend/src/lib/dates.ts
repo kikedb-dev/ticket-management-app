@@ -4,11 +4,19 @@
  */
 export const TIME_ZONE = 'America/Santiago'
 
-/** "2026-11-26T12:15:00+00:00" → "26 nov, 09:15" (es) o "Nov 26, 09:15" (en). */
-export function formatDateTime(iso: string, locale: string): string {
+/**
+ * "2026-11-26T12:15:00+00:00" → "26 nov, 09:15" (es) o "Nov 26, 09:15" (en).
+ * Con withYear: "26 nov 2026, 09:15", para el detalle, donde hay espacio.
+ */
+export function formatDateTime(
+  iso: string,
+  locale: string,
+  { withYear = false }: { withYear?: boolean } = {},
+): string {
   return new Intl.DateTimeFormat(locale, {
     day: 'numeric',
     month: 'short',
+    year: withYear ? 'numeric' : undefined,
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',

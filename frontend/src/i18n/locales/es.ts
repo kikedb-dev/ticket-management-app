@@ -92,8 +92,6 @@ export const es = {
     firstPage: 'Ir a la primera página',
     loadError: 'No pudimos cargar los tickets. Revisa tu conexión e inténtalo de nuevo.',
     newTicket: 'Nuevo ticket',
-    detailTitle: 'Ticket #{{id}}',
-    detailPending: 'El detalle del ticket está en preparación.',
   },
   newTicket: {
     title: 'Nuevo ticket',
@@ -117,6 +115,24 @@ export const es = {
       titleBlank: 'El título no puede contener solo espacios.',
       descriptionLength: 'La descripción debe tener entre 10 y 10.000 caracteres.',
       descriptionBlank: 'La descripción no puede contener solo espacios.',
+    },
+  },
+  ticketDetail: {
+    title: 'Ticket #{{id}}',
+    priorityChip: { low: 'Prioridad baja', medium: 'Prioridad media', high: 'Prioridad alta' },
+    description: 'Descripción',
+    details: 'Detalles',
+    updated: 'Actualizado',
+    resolved: 'Resuelto',
+    notResolved: '—',
+    requesterNote:
+      'El equipo de soporte actualiza el estado de tu ticket. Mientras no esté resuelto, puedes sumar información en los comentarios.',
+    loading: 'Cargando ticket…',
+    loadError: 'No pudimos cargar el ticket. Revisa tu conexión e inténtalo de nuevo.',
+    notFound: {
+      title: 'No encontramos este ticket',
+      description: 'Puede que el número no exista o que no tengas acceso a él.',
+      back: 'Volver al listado',
     },
   },
   errors: {

@@ -4,7 +4,14 @@ import { delay, HttpResponse, http } from 'msw'
 import { describe, expect, it } from 'vitest'
 import type { User } from '@/types/api'
 import { renderApp } from '@/test/render-app'
-import { demoAdmin, makeTicket, server, signedInAs, ticketsPage } from '@/test/server'
+import {
+  demoAdmin,
+  makeTicket,
+  makeTicketDetail,
+  server,
+  signedInAs,
+  ticketsPage,
+} from '@/test/server'
 
 const requester: User = { ...demoAdmin, id: 4, name: 'Diego Fuentes', role: 'user' }
 const validTitle = 'No puedo acceder a la VPN desde casa'
@@ -12,22 +19,7 @@ const validDescription = 'Desde ayer la conexión a la VPN falla al validar el u
 
 /** Respuesta 201 del servidor, con el ticket creado. */
 function createdTicket(id = 129) {
-  return {
-    data: {
-      ...makeTicket({ id, title: validTitle, status: 'open', priority: 'medium', assignee: null }),
-      description: validDescription,
-      updated_at: '2026-12-01T12:00:00+00:00',
-      resolved_at: null,
-      version: 1,
-      can: {
-        comment: true,
-        assign: false,
-        change_priority: false,
-        change_status_to: [],
-        view_history: false,
-      },
-    },
-  }
+  return { data: makeTicketDetail({ id, title: validTitle, description: validDescription }) }
 }
 
 function mockCreate(respond: () => Response | Promise<Response>) {
@@ -129,10 +121,28 @@ describe('crear ticket', () => {
     expect(
       await screen.findByText('Ticket #129 creado. Lo verás en Mis tickets.'),
     ).toBeInTheDocument()
-    expect(await screen.findByRole('heading', { name: 'Ticket #129' })).toBeInTheDocument()
+    expect(await screen.findByText('Ticket #129')).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/tickets/129')
     // Se envían solo título y descripción, ya recortados.
     expect(bodies).toEqual([{ title: validTitle, description: validDescription }])
+  })
+
+  it('abre el detalle del ticket creado sin una segunda solicitud', async () => {
+    mockCreate(() => HttpResponse.json(createdTicket(129), { status: 201 }))
+    const detailRequests: string[] = []
+    server.use(
+      http.get('/api/v1/tickets/:id', ({ params }) => {
+        detailRequests.push(String(params.id))
+        return HttpResponse.json(createdTicket(129))
+      }),
+    )
+    await openForm()
+
+    await fill(validTitle, validDescription)
+
+    expect(await screen.findByRole('heading', { name: validTitle })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Descripción' })).toHaveTextContent(validDescription)
+    expect(detailRequests).toEqual([])
   })
 
   it('reemplaza el formulario en el historial: volver atrás no lo muestra de nuevo', async () => {
@@ -144,7 +154,7 @@ describe('crear ticket', () => {
     await screen.findByRole('heading', { name: 'Nuevo ticket' })
 
     await fill(validTitle, validDescription)
-    await screen.findByRole('heading', { name: 'Ticket #129' })
+    await screen.findByText('Ticket #129')
     await router.navigate(-1)
 
     expect(await screen.findByRole('heading', { name: 'Todos los tickets' })).toBeInTheDocument()
@@ -170,7 +180,7 @@ describe('crear ticket', () => {
     await userEvent.setup().click(screen.getByRole('link', { name: 'Nuevo ticket' }))
     await screen.findByRole('heading', { name: 'Nuevo ticket' })
     await fill(validTitle, validDescription)
-    await screen.findByRole('heading', { name: 'Ticket #129' })
+    await screen.findByText('Ticket #129')
     await router.navigate('/tickets')
 
     expect(await screen.findByRole('link', { name: 'Ticket recién creado' })).toBeInTheDocument()
@@ -220,7 +230,7 @@ describe('crear ticket', () => {
     await fill(validTitle, validDescription)
 
     expect(await screen.findByRole('button', { name: 'Creando ticket…' })).toBeDisabled()
-    expect(await screen.findByRole('heading', { name: 'Ticket #129' })).toBeInTheDocument()
+    expect(await screen.findByText('Ticket #129')).toBeInTheDocument()
   })
 
   it('vuelve al listado con Cancelar', async () => {

@@ -1,6 +1,6 @@
 import { HttpResponse, http } from 'msw'
 import { setupServer } from 'msw/node'
-import type { TicketSummary } from '@/features/tickets/types'
+import type { TicketDetail, TicketSummary } from '@/features/tickets/types'
 import type { Paginated, User } from '@/types/api'
 
 /** Una página del listado con los tickets indicados. */
@@ -36,14 +36,36 @@ export function makeTicket(overrides: Partial<TicketSummary> = {}): TicketSummar
   }
 }
 
+/** Detalle de prueba: un ticket abierto, sin responsable, visto por un solicitante. */
+export function makeTicketDetail(overrides: Partial<TicketDetail> = {}): TicketDetail {
+  return {
+    ...makeTicket({ status: 'open', priority: 'medium', assignee: null }),
+    description: 'Desde ayer la conexión a la VPN falla al validar el usuario.',
+    updated_at: '2026-11-26T13:15:00+00:00',
+    resolved_at: null,
+    version: 1,
+    can: {
+      comment: true,
+      assign: false,
+      change_priority: false,
+      change_status_to: [],
+      view_history: false,
+    },
+    ...overrides,
+  }
+}
+
 /**
  * API simulada para las pruebas (MSW). Intercepta las solicitudes reales de axios, así se
  * prueban el cliente HTTP, la caché y el router tal como funcionan en el navegador.
  * Cada prueba define las respuestas que necesita con server.use(...). Por defecto, el
- * listado de tickets responde una página vacía.
+ * listado responde una página vacía y el detalle, un ticket de prueba con el número pedido.
  */
 export const server = setupServer(
   http.get('/api/v1/tickets', () => HttpResponse.json(ticketsPage([]))),
+  http.get('/api/v1/tickets/:id', ({ params }) =>
+    HttpResponse.json({ data: makeTicketDetail({ id: Number(params.id) }) }),
+  ),
 )
 
 export const demoAdmin: User = {

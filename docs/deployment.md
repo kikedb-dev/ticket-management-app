@@ -502,3 +502,17 @@ Comprobaciones:
 | Navegador con `admin@demo.test` (revisado por el responsable) | Se creó el ticket #13 con un emoji en título y descripción; el contador contó el emoji como un carácter; se abrió `/tickets/13`, el ticket apareció primero en "Todos los tickets" y en "Mis solicitudes" ("1–1 de 1 ticket") |
 
 Incidencia: el contador mostraba "10.000" (formato de números del español) y la ayuda "10 000" (texto del lienzo). Se unificaron los textos en español a "10.000", el separador de miles que se usa en Chile.
+
+### 2026-12-02 · E4-05 · Detalle del ticket
+
+Cambios: pantalla `/tickets/{id}` de solo lectura con ruta de migas, número, etiquetas de estado y prioridad, título, descripción y panel de detalles (estado, prioridad, responsable, solicitante y fechas de creación, actualización y resolución en hora de Chile, con año); nota para el solicitante; "No encontramos este ticket" ante un 404 o una dirección inválida; carga y error con reintento. El ticket recién creado se guarda en la caché del detalle. Diseño según el tablero TicketDetail del lienzo; comentarios, controles e historial quedan para E4-06, E4-07 y E5-02.
+
+Comprobaciones:
+
+| Comprobación | Resultado |
+| --- | --- |
+| `npm run test` | 106 pruebas aprobadas (12 nuevas), estables en tres ejecuciones: datos y fechas, resuelto y sin asignar, descripción como texto plano con saltos de línea, ruta de migas por rol, nota del solicitante, 404, dirección inválida sin consultar la API, carga y reintento, apertura desde el listado y detalle del ticket creado sin una segunda solicitud |
+| `typecheck`, `lint`, `format:check` y `build` | Sin errores |
+| Navegador con `admin@demo.test` (revisado por el responsable) | #1 en progreso, #5 resuelto con fecha de resolución y `/tickets/999` con "No encontramos este ticket" |
+
+Incidencia: en una de las capturas, las fechas del panel de detalles se partían en dos líneas porque la columna de nombres reservaba 120 px fijos. Ahora esa columna toma solo el ancho que necesita y las fechas no se parten.

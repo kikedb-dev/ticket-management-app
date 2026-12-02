@@ -100,7 +100,7 @@ describe('formulario de inicio de sesión', () => {
 
     await fillAndSubmit('admin@demo.test', 'contraseña-de-prueba')
 
-    expect(await screen.findByRole('heading', { name: 'Ticket #42' })).toBeInTheDocument()
+    expect(await screen.findByText('Ticket #42')).toBeInTheDocument()
   })
 
   it('ignora un regreso a otro sitio', async () => {
