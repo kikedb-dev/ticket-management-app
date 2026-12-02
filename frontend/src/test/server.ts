@@ -98,6 +98,15 @@ export const server = setupServer(
     HttpResponse.json({ data: makeTicketDetail({ id: Number(params.id) }) }),
   ),
   http.get('/api/v1/tickets/:id/comments', () => HttpResponse.json(commentsPage([]))),
+  http.get('/api/v1/assignees', () =>
+    HttpResponse.json({
+      data: [
+        { id: 1, name: 'Carla Méndez', role: 'admin' },
+        { id: 2, name: 'Marta Soto', role: 'agent' },
+        { id: 3, name: 'Javier Rojas', role: 'agent' },
+      ],
+    }),
+  ),
 )
 
 export const demoAdmin: User = {

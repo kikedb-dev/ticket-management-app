@@ -533,3 +533,15 @@ Incidencias:
 
 - Después de publicar, el campo conservaba el texto: React Hook Form lo había vaciado por dentro, pero `reset(valores)` borra el registro de los campos y depende de que la pantalla se vuelva a dibujar, algo que React Compiler evita al memorizar esa parte. Se usa `resetField`, que actualiza el campo directamente.
 - El contador mostraba "5000" y la ayuda "5.000": el español no agrupa por defecto los números de cuatro cifras. Los contadores usan ahora `formatNumber` con `useGrouping: 'always'`.
+
+### 2026-12-02 · E4-07 · Controles de atención
+
+Cambios: panel "Atención" para el agente responsable (iniciar atención y resolver) y panel "Gestión" para el administrador (responsable, prioridad y estado: iniciar, resolver, devolver a Abierto y reabrir), habilitados según el objeto `can`; confirmación al resolver y al reabrir; avisos flotantes de éxito; aviso de conflicto 409 con "Ver información actualizada", aviso y recarga ante un 403 y motivo del servidor ante un 422. Diseño según los tableros TicketDetail y Confirmaciones del lienzo. Componente `alert-dialog` de shadcn/ui, sin dependencias nuevas; su CLI reescribió `button.tsx` solo con cambios de formato, que Prettier revirtió.
+
+Comprobaciones:
+
+| Comprobación | Resultado |
+| --- | --- |
+| `npm run test` | 138 pruebas aprobadas (14 nuevas), estables en tres ejecuciones: controles por rol, lista de responsables solo para administradores, iniciar atención con la versión vigente, confirmación al resolver (cancelar y confirmar), ticket resuelto sin comentarios, asignar, "Sin responsable" deshabilitado en progreso, reabrir con confirmación, prioridad, iniciar deshabilitado sin responsable, devolver a Abierto, conflicto 409, 403 y 422 |
+| `typecheck`, `lint`, `format:check` y `build` | Sin errores. Paquete JavaScript: 264 kB comprimido (antes 241 kB) |
+| Navegador (revisado por el responsable) | El responsable probó los controles en su navegador e informó que funcionan correctamente; no se registraron capturas |

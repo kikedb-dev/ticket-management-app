@@ -66,7 +66,7 @@ Este registro distingue decisiones acordadas, diseño inicial para revisión y a
 
 ## DEC-005 — Organización por funcionalidades y abstracciones acotadas
 
-**Estado:** acordada (revisión E0-02, 2026-12-01). Implementada en el backend (E2 y E3) y en la base del frontend (E4-01); la estructura real está en [Arquitectura](architecture.md#frontend--implementado-e4-01-a-e4-06).
+**Estado:** acordada (revisión E0-02, 2026-12-01). Implementada en el backend (E2 y E3) y en la base del frontend (E4-01); la estructura real está en [Arquitectura](architecture.md#frontend--implementado-e4-01-a-e4-07).
 
 **Contexto:** se necesita que el código permanezca localizable a medida que crezcan autenticación y tickets.
 

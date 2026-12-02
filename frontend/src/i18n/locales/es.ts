@@ -162,6 +162,76 @@ export const es = {
       tooLong: 'El comentario puede tener hasta 5.000 caracteres.',
     },
   },
+  controls: {
+    cancel: 'Cancelar',
+    attention: 'Atención',
+    management: 'Gestión',
+    agentNote: {
+      open: 'Te asignaron este ticket. Inicia la atención para pasarlo a En progreso.',
+      in_progress:
+        'Eres responsable de este ticket. Al resolverlo ya no se podrán agregar comentarios; solo un administrador puede reabrirlo.',
+      resolved: 'El ticket está resuelto. Solo un administrador puede reabrirlo.',
+    },
+    actions: {
+      start: 'Iniciar atención',
+      resolve: 'Marcar como resuelto',
+      returnToOpen: 'Devolver a Abierto',
+      reopen: 'Reabrir ticket',
+    },
+    assignee: {
+      label: 'Responsable',
+      none: 'Sin responsable',
+      option: '{{name}} ({{role}})',
+      roles: { agent: 'agente', admin: 'administrador' },
+      submit: 'Asignar',
+      loading: 'Cargando responsables…',
+      hint: {
+        open: 'Solo cuentas de agente o administrador pueden ser responsables.',
+        in_progress: 'En progreso no admite quitar al responsable.',
+        resolved: 'Para reasignar, primero reabre el ticket.',
+      },
+    },
+    priority: { label: 'Prioridad', submit: 'Cambiar' },
+    status: {
+      label: 'Estado',
+      hint: {
+        openUnassigned: 'Asigna un responsable para pasar el ticket a En progreso.',
+        openAssigned: 'Inicia la atención cuando el responsable comience a trabajar.',
+        in_progress:
+          'Devolver a Abierto conserva al responsable; después puedes quitarlo o reasignarlo.',
+        resolved: 'Al reabrir vuelve a Abierto y conserva al responsable.',
+      },
+    },
+    confirmResolve: {
+      title: '¿Marcar el ticket #{{id}} como resuelto?',
+      description: 'Ya no se podrán agregar comentarios. Solo un administrador podrá reabrirlo.',
+      confirm: 'Resolver',
+    },
+    confirmReopen: {
+      title: '¿Reabrir el ticket #{{id}}?',
+      description:
+        'Volverá a Abierto, se borrará la fecha de resolución y {{assignee}} seguirá como responsable.',
+      descriptionUnassigned: 'Volverá a Abierto y se borrará la fecha de resolución.',
+      confirm: 'Reabrir',
+    },
+    done: {
+      started: 'Atención iniciada.',
+      resolved: 'Ticket marcado como resuelto.',
+      returned: 'Ticket devuelto a Abierto.',
+      reopened: 'Ticket reabierto.',
+      priority: 'Prioridad cambiada a {{priority}}.',
+      assigned: 'Responsable actualizado: {{name}}.',
+      unassigned: 'Responsable quitado.',
+    },
+    conflict: {
+      title: 'Alguien actualizó este ticket mientras lo editabas.',
+      detail: 'No aplicamos tu cambio. Revisa la información vigente y vuelve a intentarlo.',
+      refresh: 'Ver información actualizada',
+    },
+    forbidden:
+      'No se pudo aplicar el cambio: ya no tienes permiso sobre este ticket. Actualizamos la página con la información vigente.',
+    unexpected: 'No pudimos aplicar el cambio. Inténtalo de nuevo en unos momentos.',
+  },
   errors: {
     notFound: {
       title: 'No encontramos lo que buscas',

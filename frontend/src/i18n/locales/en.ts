@@ -163,6 +163,75 @@ export const en: Messages = {
       tooLong: 'The comment can have up to 5,000 characters.',
     },
   },
+  controls: {
+    cancel: 'Cancel',
+    attention: 'Handling',
+    management: 'Management',
+    agentNote: {
+      open: 'This ticket was assigned to you. Start handling it to move it to In progress.',
+      in_progress:
+        'You are responsible for this ticket. Once resolved, no more comments can be added; only an administrator can reopen it.',
+      resolved: 'The ticket is resolved. Only an administrator can reopen it.',
+    },
+    actions: {
+      start: 'Start handling',
+      resolve: 'Mark as resolved',
+      returnToOpen: 'Return to Open',
+      reopen: 'Reopen ticket',
+    },
+    assignee: {
+      label: 'Assignee',
+      none: 'No assignee',
+      option: '{{name}} ({{role}})',
+      roles: { agent: 'agent', admin: 'administrator' },
+      submit: 'Assign',
+      loading: 'Loading assignees…',
+      hint: {
+        open: 'Only agent or administrator accounts can be assignees.',
+        in_progress: 'An in-progress ticket must keep its assignee.',
+        resolved: 'To reassign, reopen the ticket first.',
+      },
+    },
+    priority: { label: 'Priority', submit: 'Change' },
+    status: {
+      label: 'Status',
+      hint: {
+        openUnassigned: 'Assign someone to move the ticket to In progress.',
+        openAssigned: 'Start handling when the assignee begins working on it.',
+        in_progress: 'Returning to Open keeps the assignee; you can then remove or reassign them.',
+        resolved: 'Reopening moves it back to Open and keeps the assignee.',
+      },
+    },
+    confirmResolve: {
+      title: 'Mark ticket #{{id}} as resolved?',
+      description: 'No more comments can be added. Only an administrator can reopen it.',
+      confirm: 'Resolve',
+    },
+    confirmReopen: {
+      title: 'Reopen ticket #{{id}}?',
+      description:
+        'It will return to Open, the resolution date will be cleared and {{assignee}} will stay as assignee.',
+      descriptionUnassigned: 'It will return to Open and the resolution date will be cleared.',
+      confirm: 'Reopen',
+    },
+    done: {
+      started: 'Handling started.',
+      resolved: 'Ticket marked as resolved.',
+      returned: 'Ticket returned to Open.',
+      reopened: 'Ticket reopened.',
+      priority: 'Priority changed to {{priority}}.',
+      assigned: 'Assignee updated: {{name}}.',
+      unassigned: 'Assignee removed.',
+    },
+    conflict: {
+      title: 'Someone updated this ticket while you were editing it.',
+      detail: 'We did not apply your change. Review the current information and try again.',
+      refresh: 'See updated information',
+    },
+    forbidden:
+      'The change could not be applied: you no longer have permission on this ticket. We refreshed the page with the current information.',
+    unexpected: 'We could not apply the change. Please try again in a few moments.',
+  },
   errors: {
     notFound: {
       title: 'We could not find what you are looking for',
