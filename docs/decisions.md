@@ -187,7 +187,7 @@ Versiones instaladas el 2026-12-01: React 19.3, React Router 8.5, TanStack Query
 
 ## DEC-010 — Idioma de la interfaz y zona horaria
 
-**Estado:** acordada el 2026-11-30. Backend implementado y verificado en E2-05 (2026-12-01). En la interfaz, la base de traducciones (`es` y `en`, con claves verificadas por TypeScript) se adelantó a E4-01 para que cada pantalla nazca traducida, y las etiquetas de estado y prioridad y las fechas en hora de Chile se adelantaron a E4-03, porque el listado las necesita. El selector de idioma y la preferencia de la cuenta quedan para E4-06.
+**Estado:** acordada el 2026-11-30. Backend implementado y verificado en E2-05 (2026-12-01). En la interfaz, la base de traducciones (`es` y `en`, con claves verificadas por TypeScript) se adelantó a E4-01 para que cada pantalla nazca traducida, y las etiquetas de estado y prioridad y las fechas en hora de Chile se adelantaron a E4-03, porque el listado las necesita. El selector de idioma y la preferencia de la cuenta quedan para E4-08.
 
 **Contexto:** el responsable pidió que la aplicación funcione en español por defecto y que cada usuario pueda trabajar en inglés. Los usuarios operan en Chile.
 

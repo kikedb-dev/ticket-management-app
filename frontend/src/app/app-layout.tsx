@@ -13,7 +13,7 @@ import type { User, UserRole } from '@/types/api'
 
 /**
  * Estructura de la zona privada: barra superior y contenido de la ruta.
- * Diseño: lienzo, componente Barra superior. El selector de idioma llega en E4-06.
+ * Diseño: lienzo, componente Barra superior. El selector de idioma llega en E4-08.
  */
 export function AppLayout() {
   const { t } = useTranslation()

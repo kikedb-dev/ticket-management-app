@@ -15,7 +15,7 @@ export const supportedLocales = ['es', 'en'] as const
 export type Locale = (typeof supportedLocales)[number]
 
 // Antes de iniciar sesión la interfaz está en español (DEC-010). El idioma de la cuenta
-// se aplica después, al conocer al usuario (E4-06).
+// se aplica después, al conocer al usuario (E4-08).
 void i18n.use(initReactI18next).init({
   resources: {
     es: { translation: es },
