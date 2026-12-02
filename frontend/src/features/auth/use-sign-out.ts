@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
 import { isApiError } from '@/services/api-error'
+import { clearAllDrafts } from '@/features/tickets/comments/comment-draft'
 import { http } from '@/services/http'
 import { SIGNED_OUT_PATH } from './sign-in-path'
 
@@ -31,6 +32,8 @@ export function useSignOut() {
       // privada vuelve a pedir datos de una cuenta que ya cerró sesión.
       await navigate(SIGNED_OUT_PATH, { replace: true })
       queryClient.clear()
+      // Los borradores de comentarios no deben quedar para la próxima persona en esta pestaña.
+      clearAllDrafts()
     },
     meta: { handlesSessionErrors: true },
   })

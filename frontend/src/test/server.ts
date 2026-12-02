@@ -1,5 +1,6 @@
 import { HttpResponse, http } from 'msw'
 import { setupServer } from 'msw/node'
+import type { TicketComment } from '@/features/tickets/comments/comments-query'
 import type { TicketDetail, TicketSummary } from '@/features/tickets/types'
 import type { Paginated, User } from '@/types/api'
 
@@ -36,6 +37,36 @@ export function makeTicket(overrides: Partial<TicketSummary> = {}): TicketSummar
   }
 }
 
+/** Una página de comentarios. */
+export function commentsPage(
+  comments: TicketComment[],
+  meta: Partial<Paginated<TicketComment>['meta']> = {},
+): Paginated<TicketComment> {
+  return {
+    data: comments,
+    meta: {
+      current_page: 1,
+      last_page: 1,
+      per_page: 20,
+      total: comments.length,
+      from: comments.length === 0 ? null : 1,
+      to: comments.length === 0 ? null : comments.length,
+      ...meta,
+    },
+  }
+}
+
+/** Comentario de prueba. */
+export function makeComment(overrides: Partial<TicketComment> = {}): TicketComment {
+  return {
+    id: 31,
+    body: 'Hola, Diego. ¿Qué versión del cliente VPN tienes instalada?',
+    author: { id: 2, name: 'Marta Soto', role: 'agent' },
+    created_at: '2026-11-26T12:40:00+00:00',
+    ...overrides,
+  }
+}
+
 /** Detalle de prueba: un ticket abierto, sin responsable, visto por un solicitante. */
 export function makeTicketDetail(overrides: Partial<TicketDetail> = {}): TicketDetail {
   return {
@@ -66,6 +97,7 @@ export const server = setupServer(
   http.get('/api/v1/tickets/:id', ({ params }) =>
     HttpResponse.json({ data: makeTicketDetail({ id: Number(params.id) }) }),
   ),
+  http.get('/api/v1/tickets/:id/comments', () => HttpResponse.json(commentsPage([]))),
 )
 
 export const demoAdmin: User = {

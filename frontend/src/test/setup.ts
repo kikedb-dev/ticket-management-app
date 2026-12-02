@@ -13,6 +13,8 @@ beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 afterEach(() => {
   cleanup()
   server.resetHandlers()
+  // Los borradores de comentarios viven en sessionStorage: cada prueba empieza sin ellos.
+  sessionStorage.clear()
 })
 
 afterAll(() => server.close())

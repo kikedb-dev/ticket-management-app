@@ -136,6 +136,33 @@ export const en: Messages = {
       back: 'Back to the list',
     },
   },
+  comments: {
+    title: 'Comments',
+    count_one: '{{count}} comment',
+    count_other: '{{count}} comments',
+    empty: 'There are no comments on this ticket yet.',
+    loading: 'Loading comments…',
+    loadError: 'We could not load the comments.',
+    showMore: 'Show more comments',
+    loadingMore: 'Loading more comments…',
+    roles: { user: 'Requester', agent: 'Agent', admin: 'Administrator' },
+    label: 'Add a comment',
+    placeholder: 'Write information that helps handle the ticket',
+    note: 'Plain text. Comments cannot be edited or deleted.',
+    submit: 'Comment',
+    submitting: 'Posting…',
+    published: 'Comment posted.',
+    draftRestored: 'We recovered the comment you had not sent yet.',
+    locked: 'Resolved ticket: it no longer accepts comments.',
+    resolvedWhileWriting:
+      'This ticket was resolved while you were writing and no longer accepts comments. Your text, in case you want to keep it:',
+    unexpected: 'We could not post the comment. Your text is still here: please try again.',
+    validation: {
+      required: 'Write a comment before posting it.',
+      blank: 'The comment cannot contain only spaces.',
+      tooLong: 'The comment can have up to 5,000 characters.',
+    },
+  },
   errors: {
     notFound: {
       title: 'We could not find what you are looking for',

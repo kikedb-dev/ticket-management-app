@@ -516,3 +516,20 @@ Comprobaciones:
 | Navegador con `admin@demo.test` (revisado por el responsable) | #1 en progreso, #5 resuelto con fecha de resolución y `/tickets/999` con "No encontramos este ticket" |
 
 Incidencia: en una de las capturas, las fechas del panel de detalles se partían en dos líneas porque la columna de nombres reservaba 120 px fijos. Ahora esa columna toma solo el ancho que necesita y las fechas no se parten.
+
+### 2026-12-02 · E4-06 · Comentarios
+
+Cambios: sección "Comentarios" en el detalle con lista paginada (`useInfiniteQuery`), autor con iniciales, rol y fecha, texto plano con saltos de línea, "Mostrar más comentarios" y formulario con contador, nota y aviso flotante al publicar. En tickets resueltos el formulario se reemplaza por un aviso; si el ticket se resuelve mientras se escribe (403), se muestra el texto y se recarga el detalle. Borrador del comentario en `sessionStorage`, restaurado tras una sesión expirada y borrado al publicar o cerrar sesión. Diseño según el tablero TicketDetail del lienzo.
+
+Comprobaciones:
+
+| Comprobación | Resultado |
+| --- | --- |
+| `npm run test` | 124 pruebas aprobadas (18 nuevas), estables en tres ejecuciones: lista con autor, rol y fecha; texto plano; vacío; paginación; publicar con texto recortado, aviso y campo vacío; validación de vacío, solo espacios y más de 5.000; error 422 y 500; envío deshabilitado; ticket resuelto; 403 durante la escritura; borrador restaurado, separado por cuenta y borrado al publicar y al cerrar sesión; separador de miles |
+| `typecheck`, `lint`, `format:check` y `build` | Sin errores |
+| Navegador con `admin@demo.test` (revisado por el responsable) | En el #1 se publicó un comentario (aviso, campo vacío, iniciales de soporte y rol "Administrador"); "Actualizado" del ticket no cambió (DEC-006). El #5 resuelto muestra el aviso en lugar del formulario. Un texto sin enviar se recuperó tras recargar la página |
+
+Incidencias:
+
+- Después de publicar, el campo conservaba el texto: React Hook Form lo había vaciado por dentro, pero `reset(valores)` borra el registro de los campos y depende de que la pantalla se vuelva a dibujar, algo que React Compiler evita al memorizar esa parte. Se usa `resetField`, que actualiza el campo directamente.
+- El contador mostraba "5000" y la ayuda "5.000": el español no agrupa por defecto los números de cuatro cifras. Los contadores usan ahora `formatNumber` con `useGrouping: 'always'`.

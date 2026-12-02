@@ -10,6 +10,7 @@ import { useCurrentUser } from '@/features/auth/session'
 import { isApiError } from '@/services/api-error'
 import { formatDateTime, timeZoneLabel } from '@/lib/dates'
 import type { UserRole } from '@/types/api'
+import { CommentsSection } from './comments/comments-section'
 import { PriorityBadge, StatusBadge } from './ticket-badges'
 import { parseTicketId, ticketDetailQuery } from './ticket-detail-query'
 import type { TicketDetail } from './types'
@@ -17,7 +18,7 @@ import { listPath, viewLabelKey, viewsFor } from './views'
 
 /**
  * Detalle de un ticket, solo lectura (RF-05). Diseño: lienzo, tablero TicketDetail.
- * Los comentarios llegan en E4-06, los controles de atención en E4-07 y el historial en E5-02.
+ * Incluye los comentarios (E4-06). Los controles de atención llegan en E4-07 y el historial en E5-02.
  */
 export function TicketDetailPage() {
   const user = useCurrentUser()
@@ -32,10 +33,10 @@ export function TicketDetailPage() {
     return <TicketNotFound role={user.role} />
   }
 
-  return <TicketDetailView id={id} role={user.role} />
+  return <TicketDetailView id={id} role={user.role} userId={user.id} />
 }
 
-function TicketDetailView({ id, role }: { id: number; role: UserRole }) {
+function TicketDetailView({ id, role, userId }: { id: number; role: UserRole; userId: number }) {
   const { t } = useTranslation()
   const ticket = useQuery(ticketDetailQuery(id))
 
@@ -59,13 +60,21 @@ function TicketDetailView({ id, role }: { id: number; role: UserRole }) {
           </Button>
         </div>
       ) : (
-        <TicketContent ticket={ticket.data} role={role} />
+        <TicketContent ticket={ticket.data} role={role} userId={userId} />
       )}
     </div>
   )
 }
 
-function TicketContent({ ticket, role }: { ticket: TicketDetail; role: UserRole }) {
+function TicketContent({
+  ticket,
+  role,
+  userId,
+}: {
+  ticket: TicketDetail
+  role: UserRole
+  userId: number
+}) {
   const { t } = useTranslation()
 
   return (
@@ -103,6 +112,7 @@ function TicketContent({ ticket, role }: { ticket: TicketDetail; role: UserRole 
               {ticket.description}
             </p>
           </section>
+          <CommentsSection ticketId={ticket.id} userId={userId} canComment={ticket.can.comment} />
         </div>
 
         <aside className="flex max-w-[380px] min-w-0 flex-[1_1_300px] flex-col gap-4">

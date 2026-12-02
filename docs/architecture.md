@@ -107,7 +107,7 @@ Laravel, Vite y TypeScript generarán otros archivos propios de sus scaffolds. E
 
 Las consultas deben evitar N+1 mediante carga explícita de relaciones necesarias. Los campos de ordenación y actualización usarán listas permitidas. La paginación se realiza en el servidor.
 
-## Frontend · Implementado (E4-01 a E4-05)
+## Frontend · Implementado (E4-01 a E4-06)
 
 La SPA se organiza por funcionalidades (DEC-005):
 
@@ -116,7 +116,7 @@ La SPA se organiza por funcionalidades (DEC-005):
 | `src/app/` | `create-app.ts` (crea y conecta la caché y el router), `routes.tsx` (mapa de rutas), `query-client.ts`, `providers.tsx`, la barra superior y las pantallas de error de ruta |
 | `src/services/` | `http.ts` (instancia única de axios) y `api-error.ts` (convierte cada respuesta de error en un `ApiError` con tipo) |
 | `src/features/auth/` | Consulta de la cuenta actual, protección de rutas, ruta de regreso segura, inicio y cierre de sesión |
-| `src/features/tickets/` | Listado con vistas por rol y paginación (E4-03), creación (E4-04), detalle (E4-05) y las demás pantallas de tickets |
+| `src/features/tickets/` | Listado con vistas por rol y paginación (E4-03), creación (E4-04), detalle (E4-05), comentarios en `comments/` (E4-06) y las demás pantallas de tickets |
 | `src/components/` | Pantallas de carga y error, avisos, avisos flotantes (`toaster.tsx`, con sonner) e ícono de la marca. `components/ui/` contiene los componentes de shadcn/ui (botón, campo, etiqueta), copiados al proyecto y editables |
 | `src/i18n/` | Textos en `es` y `en`. TypeScript exige las mismas claves en ambos idiomas |
 | `src/types/` | Contratos compartidos con la API |
@@ -139,6 +139,10 @@ La pantalla de inicio de sesión vive en `/sign-in` y no en `/login`: el proxy d
 **Creación (E4-04).** `/tickets/new` valida título (5 a 150) y descripción (10 a 10.000) con los mismos límites que el backend (RN-09). Los caracteres se cuentan como `mb_strlen` de PHP (`lib/text.ts`): `"🙂".length` vale 2 en JavaScript y 1 en Laravel. Los espacios de los extremos no cuentan y un texto solo con espacios se rechaza. Los errores 422 del servidor se muestran bajo su campo. Al crear, se invalida la caché del listado, se muestra un aviso flotante y se abre el detalle reemplazando el formulario en el historial. Los avisos flotantes usan `sonner` directamente: el componente de shadcn/ui para sonner depende de `next-themes`, que la aplicación no necesita.
 
 **Detalle (E4-05).** `/tickets/{id}` consulta `GET /api/v1/tickets/{id}` con la clave de caché `['tickets', 'detail', id]`, que reutilizarán comentarios (E4-06) y controles (E4-07). Muestra etiquetas, título, descripción como texto plano con sus saltos de línea y los detalles con fechas en hora de Chile, con año. Un 404 (ticket inexistente o fuera del ámbito) muestra "No encontramos este ticket" sin revelar si existe; una dirección que no es un número no consulta la API. Al crear un ticket, la respuesta de `POST /api/v1/tickets` se guarda en la caché del detalle, así la pantalla abre sin una segunda solicitud.
+
+**Comentarios (E4-06).** La sección del detalle usa `useInfiniteQuery`: la API entrega los comentarios de a 20, del más antiguo al más nuevo, y "Mostrar más comentarios" pide la página siguiente. El formulario aparece solo si `can.comment` lo permite; en un ticket resuelto se muestra que no admite comentarios (RN-08). Publicar invalida solo la lista, porque comentar no modifica el ticket (DEC-006). Si el servidor responde 403 porque el ticket se resolvió mientras se escribía, se muestra el texto para que no se pierda y se recarga el detalle. El texto a medio escribir se guarda como borrador en `sessionStorage`, con una clave por cuenta y ticket: si la sesión expira, al volver se restaura. Se borra al publicar, al cerrar sesión y al cerrar la pestaña.
+
+**Formularios y React Compiler.** Para vaciar un campo después de enviar se usa `resetField` y no `reset`: `reset(valores)` borra el registro interno de los campos y espera que la pantalla se vuelva a dibujar para registrarlos de nuevo, pero React Compiler memoriza esa parte y el texto seguiría visible. Los contadores usan `formatNumber` (`lib/text.ts`) con `useGrouping: 'always'`, porque el español no agrupa por defecto los números de cuatro cifras ("5000" pero "10.000").
 
 **Modo oscuro.** El MVP no tiene modo oscuro. `index.css` hace que las clases `dark:` dependan de una clase `.dark` que la aplicación no usa; de lo contrario se activarían con el modo oscuro del sistema operativo y los componentes de shadcn/ui quedarían a medias.
 

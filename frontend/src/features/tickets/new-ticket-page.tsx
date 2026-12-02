@@ -13,7 +13,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { useCurrentUser } from '@/features/auth/session'
 import { isApiError } from '@/services/api-error'
-import { charCount } from '@/lib/text'
+import { charCount, formatNumber } from '@/lib/text'
 import { cn } from '@/lib/utils'
 import type { UserRole } from '@/types/api'
 import { useCreateTicket } from './use-create-ticket'
@@ -117,7 +117,7 @@ function NewTicketForm({ role }: { role: UserRole }) {
       Object.keys(createTicket.error.fieldErrors).some((field) => field in LIMITS)
     )
 
-  const formatNumber = (value: number) => new Intl.NumberFormat(i18n.language).format(value)
+  const format = (value: number) => formatNumber(value, i18n.language)
 
   return (
     <div className="mx-auto flex max-w-[712px] flex-col gap-5">
@@ -153,7 +153,7 @@ function NewTicketForm({ role }: { role: UserRole }) {
           hint={t('newTicket.titleHint')}
           count={charCount(title.trim())}
           max={LIMITS.title.max}
-          formatNumber={formatNumber}
+          formatNumber={format}
           error={errors.title?.message}
         >
           {(describedBy) => (
@@ -173,7 +173,7 @@ function NewTicketForm({ role }: { role: UserRole }) {
           hint={t('newTicket.descriptionHint')}
           count={charCount(description.trim())}
           max={LIMITS.description.max}
-          formatNumber={formatNumber}
+          formatNumber={format}
           error={errors.description?.message}
         >
           {(describedBy) => (

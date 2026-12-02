@@ -135,6 +135,33 @@ export const es = {
       back: 'Volver al listado',
     },
   },
+  comments: {
+    title: 'Comentarios',
+    count_one: '{{count}} comentario',
+    count_other: '{{count}} comentarios',
+    empty: 'Aún no hay comentarios en este ticket.',
+    loading: 'Cargando comentarios…',
+    loadError: 'No pudimos cargar los comentarios.',
+    showMore: 'Mostrar más comentarios',
+    loadingMore: 'Cargando más comentarios…',
+    roles: { user: 'Solicitante', agent: 'Agente', admin: 'Administrador' },
+    label: 'Agregar comentario',
+    placeholder: 'Escribe información útil para la atención del ticket',
+    note: 'Texto sin formato. Los comentarios no se pueden editar ni eliminar.',
+    submit: 'Comentar',
+    submitting: 'Publicando…',
+    published: 'Comentario publicado.',
+    draftRestored: 'Recuperamos el comentario que no alcanzaste a enviar.',
+    locked: 'Ticket resuelto: no admite nuevos comentarios.',
+    resolvedWhileWriting:
+      'Este ticket se resolvió mientras escribías y ya no admite comentarios. Tu texto, por si quieres guardarlo:',
+    unexpected: 'No pudimos publicar el comentario. Tu texto sigue aquí: inténtalo de nuevo.',
+    validation: {
+      required: 'Escribe un comentario antes de publicarlo.',
+      blank: 'El comentario no puede contener solo espacios.',
+      tooLong: 'El comentario puede tener hasta 5.000 caracteres.',
+    },
+  },
   errors: {
     notFound: {
       title: 'No encontramos lo que buscas',
