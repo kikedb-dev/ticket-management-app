@@ -12,12 +12,17 @@ export const en: Messages = {
     agent: 'Agent',
     admin: 'Administrator',
   },
+  language: {
+    label: 'Interface language',
+    failed: 'We could not save the language. Please try again in a few moments.',
+  },
   session: {
     expired: 'Your session has expired. Please sign in again to continue.',
   },
   signIn: {
     subtitle: 'Sign in with your organization account.',
     email: 'Email',
+    emailPlaceholder: 'name@company.com',
     password: 'Password',
     submit: 'Sign in',
     submitting: 'Signing in…',

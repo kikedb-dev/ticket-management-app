@@ -28,4 +28,10 @@ void i18n.use(initReactI18next).init({
   interpolation: { escapeValue: false },
 })
 
+// El atributo lang del documento sigue al idioma activo: los lectores de pantalla lo usan para
+// pronunciar bien, y el navegador para elegir reglas de texto como la separación en sílabas.
+i18n.on('languageChanged', (language) => {
+  document.documentElement.lang = language
+})
+
 export default i18n

@@ -83,6 +83,8 @@ Las pruebas del frontend no llaman a Laravel. MSW (Mock Service Worker) intercep
 - `src/test/setup.ts` lo activa con `onUnhandledFrame: 'error'`: una solicitud sin respuesta definida hace fallar la prueba. En MSW 3 la opción se llama así; el nombre anterior (`onUnhandledRequest`) no existe y TypeScript lo rechaza.
 - `src/test/render-app.tsx` monta la aplicación completa en cualquier ruta con `createMemoryRouter`, como si se abriera esa dirección en el navegador.
 - Para simular a una persona se usa `@testing-library/user-event`, que dispara los eventos completos de un clic o del teclado.
+- `findBy…` y `waitFor` esperan hasta 3 segundos (`asyncUtilTimeout`). Con la suite completa los archivos corren en paralelo y la primera prueba de cada uno puede tardar más que el segundo que se espera por defecto; solo se espera más cuando hace falta.
+- Cada prueba empieza sin borradores de comentarios (`sessionStorage`) y en español.
 
 ## Registro de resultados
 

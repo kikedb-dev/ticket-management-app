@@ -545,3 +545,17 @@ Comprobaciones:
 | `npm run test` | 138 pruebas aprobadas (14 nuevas), estables en tres ejecuciones: controles por rol, lista de responsables solo para administradores, iniciar atención con la versión vigente, confirmación al resolver (cancelar y confirmar), ticket resuelto sin comentarios, asignar, "Sin responsable" deshabilitado en progreso, reabrir con confirmación, prioridad, iniciar deshabilitado sin responsable, devolver a Abierto, conflicto 409, 403 y 422 |
 | `typecheck`, `lint`, `format:check` y `build` | Sin errores. Paquete JavaScript: 264 kB comprimido (antes 241 kB) |
 | Navegador (revisado por el responsable) | El responsable probó los controles en su navegador e informó que funcionan correctamente; no se registraron capturas |
+
+### 2026-12-03 · E4-08 · Selector de idioma
+
+Cambios: selector ES / EN en la barra superior; cambio inmediato con `PATCH /api/v1/me/locale` y reversión si falla; idioma de la cuenta aplicado al verificar la sesión y al iniciarla; regreso a español al cerrar o perder la sesión; `lang` del documento según el idioma; ejemplo de correo traducido en el inicio de sesión. Con esta tarea se completan las ocho tareas de E4.
+
+Comprobaciones:
+
+| Comprobación | Resultado |
+| --- | --- |
+| `npm run test` | 145 pruebas aprobadas (7 nuevas), estables en cinco ejecuciones de la suite completa: idioma activo, cambio inmediato con textos, etiquetas, fechas y rol en inglés, reversión ante un error, zona privada abierta en el idioma de la cuenta, idioma aplicado al iniciar sesión y regreso a español al cerrar y al perder la sesión |
+| `typecheck`, `lint`, `format:check` y `build` | Sin errores |
+| Navegador (revisado por el responsable) | El responsable probó el selector en su navegador e informó que funciona correctamente; no se registraron capturas |
+
+Incidencia: con la suite completa, una prueba de comentarios falló una vez de tres; ejecutada sola pasó seis de seis. Era la primera prueba de su archivo y, con los archivos en paralelo, superó el segundo que `findBy…` espera por defecto. Se subió la espera a 3 segundos en la configuración de las pruebas; la duración total no cambió (11 a 12 segundos).

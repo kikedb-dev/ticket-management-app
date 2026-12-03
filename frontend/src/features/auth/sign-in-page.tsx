@@ -97,7 +97,7 @@ export function SignInPage() {
               id="email"
               type="email"
               autoComplete="username"
-              placeholder="nombre@empresa.cl"
+              placeholder={t('signIn.emailPlaceholder')}
               className="h-11 text-[15px]"
               aria-invalid={errors.email !== undefined}
               aria-describedby={errors.email ? 'email-error' : undefined}

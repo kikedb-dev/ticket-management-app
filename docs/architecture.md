@@ -107,7 +107,7 @@ Laravel, Vite y TypeScript generarán otros archivos propios de sus scaffolds. E
 
 Las consultas deben evitar N+1 mediante carga explícita de relaciones necesarias. Los campos de ordenación y actualización usarán listas permitidas. La paginación se realiza en el servidor.
 
-## Frontend · Implementado (E4-01 a E4-07)
+## Frontend · Implementado (E4-01 a E4-08)
 
 La SPA se organiza por funcionalidades (DEC-005):
 
@@ -143,6 +143,8 @@ La pantalla de inicio de sesión vive en `/sign-in` y no en `/login`: el proxy d
 **Comentarios (E4-06).** La sección del detalle usa `useInfiniteQuery`: la API entrega los comentarios de a 20, del más antiguo al más nuevo, y "Mostrar más comentarios" pide la página siguiente. El formulario aparece solo si `can.comment` lo permite; en un ticket resuelto se muestra que no admite comentarios (RN-08). Publicar invalida solo la lista, porque comentar no modifica el ticket (DEC-006). Si el servidor responde 403 porque el ticket se resolvió mientras se escribía, se muestra el texto para que no se pierda y se recarga el detalle. El texto a medio escribir se guarda como borrador en `sessionStorage`, con una clave por cuenta y ticket: si la sesión expira, al volver se restaura. Se borra al publicar, al cerrar sesión y al cerrar la pestaña.
 
 **Controles de atención (E4-07).** En el detalle, el agente responsable ve el panel "Atención" y el administrador el panel "Gestión"; el solicitante no ve controles. Cada acción se habilita según el objeto `can` de la API, y el servidor vuelve a verificar todo. Los cambios de estado, prioridad y responsable envían la `version` del ticket que se está viendo (DEC-011); la respuesta trae el detalle actualizado, que se guarda en la caché sin otra solicitud, y se invalida el listado. Resolver y reabrir piden confirmación con el diálogo de Base UI (`alert-dialog` de shadcn/ui). Un 409 muestra el aviso de conflicto con "Ver información actualizada"; un 403 avisa y recarga el detalle; un 422 muestra el motivo que envía el servidor. Los selectores de responsable y prioridad son `<select>` nativos.
+
+**Idioma (E4-08).** La barra superior tiene el selector ES / EN del lienzo. Al elegir un idioma, la interfaz cambia al instante y la preferencia se guarda con `PATCH /api/v1/me/locale`; si el servidor no la guarda, se vuelve al idioma anterior con un aviso. El idioma de la cuenta se aplica en el loader que verifica la sesión y al iniciar sesión, antes de dibujar la zona privada, así no hay un instante en español. Al cerrar o perder la sesión vuelve a español (DEC-010). El atributo `lang` del documento sigue al idioma activo, y las fechas, los números y los mensajes del servidor también cambian.
 
 **Formularios y React Compiler.** Para vaciar un campo después de enviar se usa `resetField` y no `reset`: `reset(valores)` borra el registro interno de los campos y espera que la pantalla se vuelva a dibujar para registrarlos de nuevo, pero React Compiler memoriza esa parte y el texto seguiría visible. Los contadores usan `formatNumber` (`lib/text.ts`) con `useGrouping: 'always'`, porque el español no agrupa por defecto los números de cuatro cifras ("5000" pero "10.000").
 

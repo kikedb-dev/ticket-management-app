@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ensureCsrfCookie, http } from '@/services/http'
 import type { DataEnvelope, User } from '@/types/api'
+import { applyAccountLocale } from './account-locale'
 import { currentUserQuery } from './session'
 
 export interface Credentials {
@@ -25,8 +26,11 @@ export function useSignIn() {
       const response = await http.post<DataEnvelope<User>>('/login', credentials)
       return response.data.data
     },
-    onSuccess: (user) => {
+    // Se espera el cambio de idioma antes de navegar, así la zona privada abre en el idioma
+    // de la cuenta desde el primer dibujo.
+    onSuccess: async (user) => {
       queryClient.setQueryData(currentUserQuery.queryKey, user)
+      await applyAccountLocale(user.locale)
     },
     meta: { handlesSessionErrors: true },
   })

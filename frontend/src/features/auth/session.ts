@@ -3,6 +3,7 @@ import { type LoaderFunctionArgs, redirect } from 'react-router'
 import { isApiError } from '@/services/api-error'
 import { http } from '@/services/http'
 import type { DataEnvelope, User } from '@/types/api'
+import { applyAccountLocale } from './account-locale'
 import { HOME_PATH, signInPath } from './sign-in-path'
 
 /**
@@ -33,7 +34,10 @@ export function useCurrentUser(): User | undefined {
  */
 async function findCurrentUser(queryClient: QueryClient): Promise<User | null> {
   try {
-    return await queryClient.query({ ...currentUserQuery, staleTime: 'static' })
+    const user = await queryClient.query({ ...currentUserQuery, staleTime: 'static' })
+    // El idioma de la cuenta se aplica aquí, antes de dibujar la pantalla (RF-16).
+    await applyAccountLocale(user.locale)
+    return user
   } catch (error) {
     if (isApiError(error, 'unauthenticated')) {
       return null

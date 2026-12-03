@@ -11,12 +11,17 @@ export const es = {
     agent: 'Agente',
     admin: 'Administrador',
   },
+  language: {
+    label: 'Idioma de la interfaz',
+    failed: 'No pudimos guardar el idioma. Inténtalo de nuevo en unos momentos.',
+  },
   session: {
     expired: 'Tu sesión expiró. Vuelve a iniciar sesión para continuar.',
   },
   signIn: {
     subtitle: 'Inicia sesión con tu cuenta de la organización.',
     email: 'Correo electrónico',
+    emailPlaceholder: 'nombre@empresa.cl',
     password: 'Contraseña',
     submit: 'Iniciar sesión',
     submitting: 'Iniciando sesión…',

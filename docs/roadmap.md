@@ -1,6 +1,6 @@
 # Roadmap
 
-Estado actualizado: 2026-12-02. El calendario de cuatro semanas es orientativo; no constituye una fecha de entrega ni una estimación cerrada.
+Estado actualizado: 2026-12-03. El calendario de cuatro semanas es orientativo; no constituye una fecha de entrega ni una estimación cerrada.
 
 ## Estado real
 
@@ -10,7 +10,7 @@ Estado actualizado: 2026-12-02. El calendario de cuatro semanas es orientativo; 
 | Inicialización de Git y primer commit | Realizados por el responsable del proyecto; remoto `origin` en GitHub; desarrollo en la rama `develop` |
 | Versiones y herramientas locales | Definidas en DEC-009 |
 | Laravel | API REST completa en `backend/` (E2 y E3) con Sanctum, Pest, Larastan y Pint; conectada a MySQL |
-| React | Base de navegación, sesión, errores e idiomas (E4-01), inicio y cierre de sesión (E4-02), listado por rol (E4-03), creación de tickets (E4-04), detalle (E4-05), comentarios (E4-06) y controles de atención (E4-07). Selector de idioma pendiente (E4-08) |
+| React | Recorrido completo de E4 (E4-01 a E4-08): navegación y sesión, inicio y cierre de sesión, listado por rol, creación, detalle, comentarios, controles de atención y selector de idioma. Búsqueda y filtros, historial, responsive y recorrido integral pendientes (E5) |
 | Laravel Boost y Context7 | Instalados y verificados por línea de comandos y desde Claude Code (E1-05) |
 | Docker Compose | Cinco servicios verificados el 2026-12-01 (incluye phpMyAdmin), también desde un clon limpio (E1-06). Dependencias PHP en el volumen `backend-vendor` |
 | Funcionalidades y pruebas | Esquema, factories y seeder (E2-01); sesión con Sanctum (E2-02); idioma por cuenta en el backend (E2-05); visibilidad y permisos sobre tickets (E2-03); contrato completo de la API (E2-04); crear, listar y ver tickets con búsqueda y filtros (E3-01); asignación con control de versión (E3-02); cambios de estado con transiciones y permisos por transición (E3-03); cambio de prioridad (E3-04); comentarios (E3-05); historial y pruebas de atomicidad (E3-06). API de E3 completa; interfaz React pendiente (E4) |
@@ -78,7 +78,7 @@ Estado actualizado: 2026-12-02. El calendario de cuatro semanas es orientativo; 
 | E4-05 | Detalle del ticket (solo lectura) | RF-05 | Hecha |
 | E4-06 | Comentarios en el detalle | RF-09, RN-08, RN-09 | Hecha |
 | E4-07 | Controles de atención: estado, prioridad, responsable y conflicto 409 | RF-06 a RF-08, DEC-011 | Hecha |
-| E4-08 | Selector de idioma y preferencia de la cuenta | RF-16 | Pendiente |
+| E4-08 | Selector de idioma y preferencia de la cuenta | RF-16 | Hecha |
 
 ## Semana 4 — Completar y verificar el MVP
 

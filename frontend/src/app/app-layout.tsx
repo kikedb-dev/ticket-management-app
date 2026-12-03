@@ -10,10 +10,11 @@ import { listPath, parseListParams, viewLabelKey, viewsFor } from '@/features/ti
 import { initials } from '@/lib/initials'
 import { cn } from '@/lib/utils'
 import type { User, UserRole } from '@/types/api'
+import { LanguageSwitcher } from './language-switcher'
 
 /**
  * Estructura de la zona privada: barra superior y contenido de la ruta.
- * Diseño: lienzo, componente Barra superior. El selector de idioma llega en E4-08.
+ * Diseño: lienzo, componente Barra superior, con el selector de idioma (E4-08).
  */
 export function AppLayout() {
   const { t } = useTranslation()
@@ -78,6 +79,7 @@ function AccountMenu({ user }: { user: User }) {
 
   return (
     <div className="flex flex-wrap items-center gap-3.5">
+      <LanguageSwitcher />
       <div className="flex items-center gap-2.5">
         <span
           aria-hidden="true"

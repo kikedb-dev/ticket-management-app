@@ -1,5 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { createBrowserRouter, type RouteObject } from 'react-router'
+import { resetLocale } from '@/features/auth/account-locale'
 import { SIGN_IN_PATH, signInPath } from '@/features/auth/sign-in-path'
 import { createQueryClient } from './query-client'
 import { createRoutes } from './routes'
@@ -42,6 +43,7 @@ export function createApp({
       // Primero se borra la caché: así la pantalla de inicio de sesión no encuentra una
       // cuenta guardada y no devuelve a la persona a la zona privada.
       queryClient.clear()
+      resetLocale()
       void router.navigate(signInPath({ redirectTo: pathname + search, reason: 'expired' }), {
         replace: true,
       })
