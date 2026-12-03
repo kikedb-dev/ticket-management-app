@@ -1,0 +1,15 @@
+# Variables de entorno: solo se versionan los archivos de ejemplo
+.env
+.env.*
+!.env.example
+
+# Registros y archivos del sistema operativo
+*.log
+.DS_Store
+Thumbs.db
+
+# Configuración local de editores y asistentes
+/.idea/
+/.vscode/
+.claude/settings.local.json
+CLAUDE.local.md

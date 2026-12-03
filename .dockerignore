@@ -1,0 +1,10 @@
+# El contexto de construcción solo necesita docker/. El código se monta como volumen en desarrollo.
+.git
+.env
+.env.*
+**/.env
+backend/vendor
+backend/storage
+frontend/node_modules
+frontend/dist
+docs

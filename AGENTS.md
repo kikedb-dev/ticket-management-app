@@ -26,6 +26,7 @@
 - No aceptar desde el cliente el autor autenticado ni campos fuera de la lista permitida.
 - Mantener migraciones, factories y seeders coherentes con las reglas del dominio.
 - Instalar Laravel Boost como dependencia de desarrollo en la etapa del backend y revisar sus archivos generados antes de incorporarlos.
+- Las guías y skills que genera Boost en `backend/` complementan este archivo; ante un conflicto, prevalece este `AGENTS.md`. Las reglas propias del proyecto para Boost se mantienen en `backend/.ai/guidelines/`.
 
 ## React y TypeScript
 
