@@ -186,7 +186,7 @@ function AdminPanel({
 }
 
 const selectClassName =
-  'h-10 min-w-0 flex-1 rounded-lg border border-input bg-card px-2.5 text-sm focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60'
+  'h-10 max-md:h-11 min-w-0 flex-1 rounded-lg border border-input bg-card px-2.5 text-sm focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60'
 
 function AssigneeControl({
   ticket,
@@ -246,7 +246,7 @@ function AssigneeControl({
         <Button
           variant="outline"
           size="lg"
-          className="h-10 px-3.5 text-[13px] font-semibold"
+          className="h-10 px-3.5 text-[13px] font-semibold max-md:h-11"
           disabled={!editable || pending || assignees.isPending || selected === current}
           onClick={submit}
         >
@@ -299,7 +299,7 @@ function PriorityControl({
         <Button
           variant="outline"
           size="lg"
-          className="h-10 px-3.5 text-[13px] font-semibold"
+          className="h-10 px-3.5 text-[13px] font-semibold max-md:h-11"
           disabled={!editable || pending || selected === ticket.priority}
           onClick={() =>
             run(

@@ -5,13 +5,15 @@ import { Link, useNavigate, useSearchParams } from 'react-router'
 import { Notice } from '@/components/notice'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { useCurrentUser } from '@/features/auth/session'
+import { useIsDesktop } from '@/lib/use-media-query'
 import { cn } from '@/lib/utils'
 import type { UserRole } from '@/types/api'
-import { assigneesQuery } from './controls/assignees-query'
 import { ticketListQuery } from './ticket-list-query'
+import { TicketsCards, TicketsCardsSkeleton } from './tickets-cards'
 import { TicketsFilters } from './tickets-filters'
 import { TicketsPagination } from './tickets-pagination'
 import { TicketsTable, TicketsTableSkeleton } from './tickets-table'
+import { useAppliedFilters } from './use-applied-filters'
 import {
   hasFilters,
   type ListFilters,
@@ -22,7 +24,10 @@ import {
   viewLabelKey,
 } from './views'
 
-/** Listado de tickets visibles para la cuenta (RF-04). Diseño: lienzo, tableros Main y Estados. */
+/**
+ * Listado de tickets visibles para la cuenta (RF-04). Diseño: lienzo, tableros Main y Estados.
+ * En el celular, tarjetas en vez de tabla (tablero Móvil-Listado, E5-03).
+ */
 export function TicketsPage() {
   const user = useCurrentUser()
 
@@ -40,6 +45,8 @@ function TicketsList({ role }: { role: UserRole }) {
   const [searchParams] = useSearchParams()
   const { view, page, filters } = parseListParams(searchParams, role)
   const list = useQuery(ticketListQuery({ view, page, filters }))
+  const isDesktop = useIsDesktop()
+  const showRequester = role !== 'user'
 
   // Cambiar un filtro vuelve a la página 1: la página anterior podría no existir con el filtro.
   const changeFilters = (next: ListFilters, options: { replace?: boolean } = {}) => {
@@ -48,23 +55,40 @@ function TicketsList({ role }: { role: UserRole }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div
+        className={cn(
+          'flex justify-between gap-4',
+          isDesktop ? 'flex-wrap items-end' : 'items-start',
+        )}
+      >
         <div className="flex flex-col gap-1">
-          <h1 className="font-heading text-[28px] font-semibold tracking-tight">
+          <h1 className="font-heading text-[24px] font-semibold tracking-tight md:text-[28px]">
             {t(viewLabelKey(view, role))}
           </h1>
           <p className="text-sm text-muted-foreground">{t(`tickets.subtitles.${view}`)}</p>
         </div>
+        {/* En el celular el botón dice solo "Nuevo"; su nombre accesible sigue completo. */}
         <Link
           to="/tickets/new"
-          className={cn(buttonVariants({ size: 'lg' }), 'h-11 gap-2 px-[18px] font-semibold')}
+          aria-label={isDesktop ? undefined : t('tickets.newTicket')}
+          className={cn(
+            buttonVariants({ size: 'lg' }),
+            'h-11 gap-2 font-semibold',
+            isDesktop ? 'px-[18px]' : 'px-3.5',
+          )}
         >
           <Plus aria-hidden="true" strokeWidth={2.2} />
-          {t('tickets.newTicket')}
+          {isDesktop ? t('tickets.newTicket') : t('tickets.newTicketShort')}
         </Link>
       </div>
 
-      <TicketsFilters role={role} filters={filters} onChange={changeFilters} />
+      <TicketsFilters
+        role={role}
+        filters={filters}
+        onChange={changeFilters}
+        // Mientras llega el resultado de un filtro nuevo, el total anterior ya no vale.
+        total={list.isPlaceholderData ? undefined : list.data?.meta.total}
+      />
 
       <section
         aria-label={t(viewLabelKey(view, role))}
@@ -72,7 +96,11 @@ function TicketsList({ role }: { role: UserRole }) {
         className="overflow-hidden rounded-[10px] border border-border bg-card"
       >
         {list.isPending ? (
-          <TicketsTableSkeleton />
+          isDesktop ? (
+            <TicketsTableSkeleton />
+          ) : (
+            <TicketsCardsSkeleton />
+          )
         ) : list.isError ? (
           <div className="flex flex-col items-start gap-3 p-5">
             <Notice tone="danger">{t('tickets.loadError')}</Notice>
@@ -101,7 +129,11 @@ function TicketsList({ role }: { role: UserRole }) {
         ) : (
           // Mientras llega otra página se atenúa la anterior, que sigue visible.
           <div className={cn('transition-opacity', list.isPlaceholderData && 'opacity-60')}>
-            <TicketsTable tickets={list.data.data} showRequester={role !== 'user'} />
+            {isDesktop ? (
+              <TicketsTable tickets={list.data.data} showRequester={showRequester} />
+            ) : (
+              <TicketsCards tickets={list.data.data} showRequester={showRequester} />
+            )}
             <TicketsPagination
               meta={list.data.meta}
               pathForPage={(target) => listPath({ view, page: target, filters }, role)}
@@ -135,30 +167,8 @@ function EmptyView({ view }: { view: TicketView }) {
 /** Sin resultados con filtros activos (lienzo, tablero Estados): dice qué se buscó. */
 function NoMatches({ filters, onClear }: { filters: ListFilters; onClear: () => void }) {
   const { t } = useTranslation()
-  const assignees = useQuery({ ...assigneesQuery, enabled: typeof filters.assignee === 'number' })
-
-  const applied = [
-    filters.status !== null &&
-      t('tickets.filters.applied', {
-        name: t('tickets.filters.status'),
-        value: t(`tickets.status.${filters.status}`),
-      }),
-    filters.priority !== null &&
-      t('tickets.filters.applied', {
-        name: t('tickets.filters.priority'),
-        value: t(`tickets.priority.${filters.priority}`),
-      }),
-    filters.assignee !== null &&
-      t('tickets.filters.applied', {
-        name: t('tickets.filters.assignee'),
-        value:
-          filters.assignee === 'none'
-            ? t('tickets.unassigned')
-            : (assignees.data?.find((person) => person.id === filters.assignee)?.name ??
-              `#${filters.assignee}`),
-      }),
-  ]
-    .filter((label): label is string => typeof label === 'string')
+  const applied = useAppliedFilters(filters)
+    .map(({ name, value }) => t('tickets.filters.applied', { name, value }))
     .join(', ')
 
   const description =

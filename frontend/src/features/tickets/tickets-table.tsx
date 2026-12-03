@@ -9,8 +9,8 @@ const headerCell = 'border-b border-border px-4 py-3 text-xs font-semibold text-
 const cell = 'px-4 py-3.5'
 
 /**
- * Tabla del listado (lienzo, tablero Main). En pantallas angostas se desplaza de lado;
- * la versión móvil con tarjetas llega en E5-03.
+ * Tabla del listado (lienzo, tablero Main), desde 768 px de ancho. Si la ventana es un poco más
+ * angosta que la tabla, se desplaza de lado; en el celular se usan tarjetas (tickets-cards.tsx).
  */
 export function TicketsTable({
   tickets,

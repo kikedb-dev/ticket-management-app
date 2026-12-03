@@ -4,6 +4,9 @@ export const es = {
   app: {
     name: 'Gestión de Tickets',
     mainNavigation: 'Navegación principal',
+    menu: 'Menú',
+    openMenu: 'Abrir menú',
+    closeMenu: 'Cerrar menú',
     loading: 'Cargando…',
   },
   roles: {
@@ -105,6 +108,16 @@ export const es = {
       anyAssignee: 'Cualquiera',
       clear: 'Limpiar filtros',
       applied: '{{name}}: {{value}}',
+      open: 'Filtros',
+      openWithCount_one: 'Filtros, {{count}} activo',
+      openWithCount_other: 'Filtros, {{count}} activos',
+      close: 'Cerrar filtros',
+      clearShort: 'Limpiar',
+      showResults_one: 'Ver {{count}} ticket',
+      showResults_other: 'Ver {{count}} tickets',
+      showResultsPending: 'Ver resultados',
+      active: 'Filtros aplicados',
+      remove: 'Quitar filtro {{name}}: {{value}}',
     },
     noMatches: {
       title: 'No hay tickets que coincidan',
@@ -116,6 +129,8 @@ export const es = {
     firstPage: 'Ir a la primera página',
     loadError: 'No pudimos cargar los tickets. Revisa tu conexión e inténtalo de nuevo.',
     newTicket: 'Nuevo ticket',
+    newTicketShort: 'Nuevo',
+    requestedBy: 'de {{name}}',
   },
   newTicket: {
     title: 'Nuevo ticket',

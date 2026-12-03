@@ -41,7 +41,8 @@ export function LanguageSwitcher() {
               }
             }}
             className={cn(
-              'h-[30px] min-w-10 rounded-md px-2.5 text-xs font-bold tracking-wider disabled:cursor-wait',
+              // En el celular los botones crecen para que el dedo acierte (E5-03).
+              'h-[30px] min-w-10 rounded-md px-2.5 text-xs font-bold tracking-wider disabled:cursor-wait max-md:h-10 max-md:min-w-12',
               active
                 ? 'bg-card text-accent-foreground shadow-[0_1px_2px_rgba(21,24,30,0.12)]'
                 : 'text-muted-foreground hover:text-foreground',

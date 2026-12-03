@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { useCurrentUser } from '@/features/auth/session'
 import { isApiError } from '@/services/api-error'
 import { formatDateTime, timeZoneLabel } from '@/lib/dates'
+import { useIsDesktop } from '@/lib/use-media-query'
 import type { UserRole } from '@/types/api'
 import { CommentsSection } from './comments/comments-section'
 import { TicketControls } from './controls/ticket-controls'
@@ -21,6 +22,7 @@ import { listPath, viewLabelKey, viewsFor } from './views'
 /**
  * Detalle de un ticket, solo lectura (RF-05). Diseño: lienzo, tablero TicketDetail.
  * Incluye los comentarios (E4-06), los controles de atención (E4-07) y el historial (E5-02).
+ * En el celular, una sola columna (tablero Móvil-Detalle, E5-03).
  */
 export function TicketDetailPage() {
   const user = useCurrentUser()
@@ -78,6 +80,37 @@ function TicketContent({
   userId: number
 }) {
   const { t } = useTranslation()
+  const isDesktop = useIsDesktop()
+
+  const description = (
+    <section
+      aria-labelledby="ticket-description"
+      className="flex flex-col gap-2.5 rounded-xl border border-border bg-card p-5 md:p-6"
+    >
+      <h2
+        id="ticket-description"
+        className="text-[13px] font-semibold tracking-wide text-muted-foreground uppercase"
+      >
+        {t('ticketDetail.description')}
+      </h2>
+      {/* Texto plano (RN-08): React escapa el HTML y pre-wrap conserva los saltos de línea. */}
+      <p className="text-[15px] leading-relaxed break-words whitespace-pre-wrap text-[#23272e]">
+        {ticket.description}
+      </p>
+    </section>
+  )
+  const comments = (
+    <CommentsSection ticketId={ticket.id} userId={userId} canComment={ticket.can.comment} />
+  )
+  const details = <TicketDetails ticket={ticket} />
+  const controls = <TicketControls ticket={ticket} role={role} userId={userId} />
+  const history = ticket.can.view_history && <HistoryPanel ticketId={ticket.id} />
+  const requesterNote = role === 'user' && (
+    <section className="flex gap-3 rounded-xl bg-[#f3f6fd] px-[18px] py-4 text-[13px] leading-normal text-[#263a6b]">
+      <Info aria-hidden="true" className="mt-px size-[18px] flex-none" />
+      <span>{t('ticketDetail.requesterNote')}</span>
+    </section>
+  )
 
   return (
     <>
@@ -92,43 +125,36 @@ function TicketContent({
             label={t(`ticketDetail.priorityChip.${ticket.priority}`)}
           />
         </div>
-        <h1 className="font-heading text-[30px] font-semibold tracking-tight text-balance">
+        <h1 className="font-heading text-[24px] font-semibold tracking-tight text-balance md:text-[30px]">
           {ticket.title}
         </h1>
       </div>
 
-      <div className="flex flex-wrap items-start gap-6">
-        <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-5">
-          <section
-            aria-labelledby="ticket-description"
-            className="flex flex-col gap-2.5 rounded-xl border border-border bg-card p-6"
-          >
-            <h2
-              id="ticket-description"
-              className="text-[13px] font-semibold tracking-wide text-muted-foreground uppercase"
-            >
-              {t('ticketDetail.description')}
-            </h2>
-            {/* Texto plano (RN-08): React escapa el HTML y pre-wrap conserva los saltos de línea. */}
-            <p className="text-[15px] leading-relaxed break-words whitespace-pre-wrap text-[#23272e]">
-              {ticket.description}
-            </p>
-          </section>
-          <CommentsSection ticketId={ticket.id} userId={userId} canComment={ticket.can.comment} />
+      {isDesktop ? (
+        <div className="flex flex-wrap items-start gap-6">
+          <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-5">
+            {description}
+            {comments}
+          </div>
+          <aside className="flex max-w-[380px] min-w-0 flex-[1_1_300px] flex-col gap-4">
+            {details}
+            {controls}
+            {history}
+            {requesterNote}
+          </aside>
         </div>
-
-        <aside className="flex max-w-[380px] min-w-0 flex-[1_1_300px] flex-col gap-4">
-          <TicketDetails ticket={ticket} />
-          <TicketControls ticket={ticket} role={role} userId={userId} />
-          {ticket.can.view_history && <HistoryPanel ticketId={ticket.id} />}
-          {role === 'user' && (
-            <section className="flex gap-3 rounded-xl bg-[#f3f6fd] px-[18px] py-4 text-[13px] leading-normal text-[#263a6b]">
-              <Info aria-hidden="true" className="mt-px size-[18px] flex-none" />
-              <span>{t('ticketDetail.requesterNote')}</span>
-            </section>
-          )}
-        </aside>
-      </div>
+      ) : (
+        // En el celular, primero lo que se usa para atender (los controles) y lo que se
+        // consulta de un vistazo; el historial, que es largo, al final.
+        <div className="flex flex-col gap-4">
+          {controls}
+          {details}
+          {requesterNote}
+          {description}
+          {comments}
+          {history}
+        </div>
+      )}
     </>
   )
 }

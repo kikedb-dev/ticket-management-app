@@ -5,6 +5,9 @@ export const en: Messages = {
   app: {
     name: 'Ticket Management',
     mainNavigation: 'Main navigation',
+    menu: 'Menu',
+    openMenu: 'Open menu',
+    closeMenu: 'Close menu',
     loading: 'Loading…',
   },
   roles: {
@@ -105,6 +108,16 @@ export const en: Messages = {
       anyAssignee: 'Anyone',
       clear: 'Clear filters',
       applied: '{{name}}: {{value}}',
+      open: 'Filters',
+      openWithCount_one: 'Filters, {{count}} active',
+      openWithCount_other: 'Filters, {{count}} active',
+      close: 'Close filters',
+      clearShort: 'Clear',
+      showResults_one: 'Show {{count}} ticket',
+      showResults_other: 'Show {{count}} tickets',
+      showResultsPending: 'Show results',
+      active: 'Applied filters',
+      remove: 'Remove filter {{name}}: {{value}}',
     },
     noMatches: {
       title: 'No matching tickets',
@@ -116,6 +129,8 @@ export const en: Messages = {
     firstPage: 'Go to the first page',
     loadError: 'We could not load the tickets. Check your connection and try again.',
     newTicket: 'New ticket',
+    newTicketShort: 'New',
+    requestedBy: 'by {{name}}',
   },
   newTicket: {
     title: 'New ticket',

@@ -30,7 +30,11 @@ export function HistoryPanel({ ticketId }: { ticketId: number }) {
       ) : activities.isError ? (
         <div className="flex flex-col items-start gap-2.5">
           <Notice tone="danger">{t('history.loadError')}</Notice>
-          <Button variant="outline" onClick={() => void activities.refetch()}>
+          <Button
+            variant="outline"
+            className="max-md:h-11 max-md:px-4"
+            onClick={() => void activities.refetch()}
+          >
             {t('actions.retry')}
           </Button>
         </div>
@@ -60,7 +64,7 @@ export function HistoryPanel({ ticketId }: { ticketId: number }) {
           {activities.hasNextPage && (
             <Button
               variant="outline"
-              className="self-start"
+              className="self-start max-md:h-11 max-md:px-4"
               disabled={activities.isFetchingNextPage}
               onClick={() => void activities.fetchNextPage()}
             >

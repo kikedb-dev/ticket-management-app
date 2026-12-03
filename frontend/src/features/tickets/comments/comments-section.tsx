@@ -65,7 +65,11 @@ export function CommentsSection({
       ) : comments.isError ? (
         <div className="flex flex-col items-start gap-3 px-6 pt-3 pb-6">
           <Notice tone="danger">{t('comments.loadError')}</Notice>
-          <Button variant="outline" onClick={() => void comments.refetch()}>
+          <Button
+            variant="outline"
+            className="max-md:h-11 max-md:px-4"
+            onClick={() => void comments.refetch()}
+          >
             {t('actions.retry')}
           </Button>
         </div>
@@ -84,6 +88,7 @@ export function CommentsSection({
             <div className="px-6 py-4">
               <Button
                 variant="outline"
+                className="max-md:h-11 max-md:px-4"
                 disabled={comments.isFetchingNextPage}
                 onClick={() => void comments.fetchNextPage()}
               >
@@ -273,7 +278,7 @@ function CommentForm({
         <Button
           type="submit"
           size="lg"
-          className="h-10 px-[18px] font-semibold"
+          className="h-10 px-[18px] font-semibold max-md:h-11"
           disabled={postComment.isPending}
         >
           {postComment.isPending ? t('comments.submitting') : t('comments.submit')}

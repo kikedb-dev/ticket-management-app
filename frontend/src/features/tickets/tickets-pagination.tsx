@@ -6,7 +6,11 @@ import { timeZoneLabel } from '@/lib/dates'
 import { cn } from '@/lib/utils'
 import type { Paginated } from '@/types/api'
 
-const pageButton = cn(buttonVariants({ variant: 'outline', size: 'lg' }), 'h-9 px-3 text-[13px]')
+// En el celular los botones miden 44 px de alto, el mínimo cómodo para el dedo (E5-03).
+const pageButton = cn(
+  buttonVariants({ variant: 'outline', size: 'lg' }),
+  'h-9 px-3 text-[13px] max-md:h-11 max-md:px-4',
+)
 
 /**
  * Pie del listado: rango, zona horaria y paginación del servidor (RN-14).

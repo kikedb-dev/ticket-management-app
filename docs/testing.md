@@ -85,6 +85,7 @@ Las pruebas del frontend no llaman a Laravel. MSW (Mock Service Worker) intercep
 - Para simular a una persona se usa `@testing-library/user-event`, que dispara los eventos completos de un clic o del teclado.
 - `findBy…` y `waitFor` esperan hasta 3 segundos (`asyncUtilTimeout`). Con la suite completa los archivos corren en paralelo y la primera prueba de cada uno puede tardar más que el segundo que se espera por defecto; solo se espera más cuando hace falta.
 - Cada prueba empieza sin borradores de comentarios (`sessionStorage`) y en español.
+- jsdom no tiene `matchMedia`. `src/test/viewport.ts` lo simula con un ancho de pantalla: cada prueba empieza en escritorio (1280 px); `setMobileViewport()` la pasa a un celular de 390 px y `setViewportWidth()` simula girar el teléfono o ensanchar la ventana. Los tamaños de CSS no se pueden comprobar en jsdom; se revisan en el navegador.
 
 ## Registro de resultados
 

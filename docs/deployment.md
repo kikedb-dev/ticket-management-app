@@ -589,3 +589,20 @@ Comprobaciones:
 | `npm run test` | 173 pruebas aprobadas (6 nuevas), estables en tres ejecuciones: los seis tipos de frase en orden, fecha y negrita, traducción al inglés, paginación, panel oculto y sin solicitud sin permiso, error con reintento y evento nuevo tras un cambio de prioridad |
 | `typecheck`, `lint`, `format:check` y `build` | Sin errores |
 | Navegador (revisado por el responsable) | El responsable probó el historial en su navegador e informó que funciona correctamente; no se registraron capturas |
+
+### 2026-12-03 · E5-03 · Responsive
+
+Cambios: versión para celular (menos de 768 px) según los tableros Móvil-Listado, Móvil-Filtros y Móvil-Detalle del lienzo. Barra superior con botón ☰ y panel lateral (pestañas, cuenta, idioma y cierre de sesión); listado en tarjetas; búsqueda con botón "Filtros", hoja inferior con los selectores, "Ver N tickets" y etiquetas de filtros activos que se quitan con un toque; detalle en una columna con los controles arriba y el historial al final; campos y botones de 44 px de alto. Se agregó el componente `sheet` de shadcn/ui (sin dependencias nuevas). Sin cambios en la API.
+
+Comprobaciones:
+
+| Comprobación | Resultado |
+| --- | --- |
+| `npm run test` | 189 pruebas aprobadas (16 nuevas), estables en cuatro ejecuciones: menú (apertura, contenido, cierre al elegir pestaña, con Escape y con su botón, foco de vuelta, cambio a escritorio), tarjetas, botón "Nuevo", cambio a tabla al ensanchar, hoja de filtros, etiquetas, "Limpiar" que conserva la búsqueda, orden del detalle en celular y en escritorio |
+| Prueba de mutación | Quitar el cierre del menú al elegir una pestaña y cambiar el orden del detalle hacen fallar las pruebas correspondientes |
+| `typecheck`, `lint`, `format:check` y `build` | Sin errores. El JavaScript pasa de 269 a 275 kB comprimido; la división del código queda para E5-04 |
+| Navegador (revisado por el responsable) | El responsable probó la versión para celular en el modo dispositivo de su navegador (menú, tarjetas, filtros y detalle) y la de escritorio, e informó que funcionan correctamente; no se registraron capturas |
+
+Incidencias:
+
+- Con la suite completa en paralelo, dos pruebas nuevas comprobaban el resultado antes de que la navegación terminara (la dirección ya había cambiado, pero la pantalla aún no). Se cambiaron para esperar el resultado visible.
