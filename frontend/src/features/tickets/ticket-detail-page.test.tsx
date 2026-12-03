@@ -151,7 +151,7 @@ describe('detalle del ticket', () => {
       '/tickets',
     )
     // La barra superior se conserva.
-    expect(screen.getByText(demoAdmin.name)).toBeInTheDocument()
+    expect(within(screen.getByRole('banner')).getByText(demoAdmin.name)).toBeInTheDocument()
   })
 
   it('no consulta la API con una dirección que no es un número de ticket', async () => {

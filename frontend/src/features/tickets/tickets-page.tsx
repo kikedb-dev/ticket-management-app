@@ -1,16 +1,26 @@
 import { useQuery } from '@tanstack/react-query'
-import { Plus, Ticket } from 'lucide-react'
+import { Plus, Search, Ticket } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { Notice } from '@/components/notice'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { useCurrentUser } from '@/features/auth/session'
 import { cn } from '@/lib/utils'
 import type { UserRole } from '@/types/api'
+import { assigneesQuery } from './controls/assignees-query'
 import { ticketListQuery } from './ticket-list-query'
+import { TicketsFilters } from './tickets-filters'
 import { TicketsPagination } from './tickets-pagination'
 import { TicketsTable, TicketsTableSkeleton } from './tickets-table'
-import { listPath, parseListParams, type TicketView, viewLabelKey } from './views'
+import {
+  hasFilters,
+  type ListFilters,
+  listPath,
+  NO_FILTERS,
+  parseListParams,
+  type TicketView,
+  viewLabelKey,
+} from './views'
 
 /** Listado de tickets visibles para la cuenta (RF-04). Diseño: lienzo, tableros Main y Estados. */
 export function TicketsPage() {
@@ -26,9 +36,15 @@ export function TicketsPage() {
 
 function TicketsList({ role }: { role: UserRole }) {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  const { view, page } = parseListParams(searchParams, role)
-  const list = useQuery(ticketListQuery({ view, page }))
+  const { view, page, filters } = parseListParams(searchParams, role)
+  const list = useQuery(ticketListQuery({ view, page, filters }))
+
+  // Cambiar un filtro vuelve a la página 1: la página anterior podría no existir con el filtro.
+  const changeFilters = (next: ListFilters, options: { replace?: boolean } = {}) => {
+    void navigate(listPath({ view, page: 1, filters: next }, role), { replace: options.replace })
+  }
 
   return (
     <div className="flex flex-col gap-5">
@@ -48,6 +64,8 @@ function TicketsList({ role }: { role: UserRole }) {
         </Link>
       </div>
 
+      <TicketsFilters role={role} filters={filters} onChange={changeFilters} />
+
       <section
         aria-label={t(viewLabelKey(view, role))}
         aria-busy={list.isFetching}
@@ -64,12 +82,16 @@ function TicketsList({ role }: { role: UserRole }) {
           </div>
         ) : list.data.data.length === 0 ? (
           list.data.meta.total === 0 ? (
-            <EmptyView view={view} />
+            hasFilters(filters) ? (
+              <NoMatches filters={filters} onClear={() => changeFilters(NO_FILTERS)} />
+            ) : (
+              <EmptyView view={view} />
+            )
           ) : (
             <div className="flex flex-col items-start gap-3 p-5">
               <p className="text-sm">{t('tickets.pageOutOfRange')}</p>
               <Link
-                to={listPath({ view, page: 1 }, role)}
+                to={listPath({ view, page: 1, filters }, role)}
                 className={buttonVariants({ variant: 'outline', size: 'lg' })}
               >
                 {t('tickets.firstPage')}
@@ -82,7 +104,7 @@ function TicketsList({ role }: { role: UserRole }) {
             <TicketsTable tickets={list.data.data} showRequester={role !== 'user'} />
             <TicketsPagination
               meta={list.data.meta}
-              pathForPage={(target) => listPath({ view, page: target }, role)}
+              pathForPage={(target) => listPath({ view, page: target, filters }, role)}
             />
           </div>
         )}
@@ -106,6 +128,64 @@ function EmptyView({ view }: { view: TicketView }) {
       <p className="max-w-sm text-sm leading-normal text-muted-foreground">
         {t(`tickets.empty.${view}.description`)}
       </p>
+    </div>
+  )
+}
+
+/** Sin resultados con filtros activos (lienzo, tablero Estados): dice qué se buscó. */
+function NoMatches({ filters, onClear }: { filters: ListFilters; onClear: () => void }) {
+  const { t } = useTranslation()
+  const assignees = useQuery({ ...assigneesQuery, enabled: typeof filters.assignee === 'number' })
+
+  const applied = [
+    filters.status !== null &&
+      t('tickets.filters.applied', {
+        name: t('tickets.filters.status'),
+        value: t(`tickets.status.${filters.status}`),
+      }),
+    filters.priority !== null &&
+      t('tickets.filters.applied', {
+        name: t('tickets.filters.priority'),
+        value: t(`tickets.priority.${filters.priority}`),
+      }),
+    filters.assignee !== null &&
+      t('tickets.filters.applied', {
+        name: t('tickets.filters.assignee'),
+        value:
+          filters.assignee === 'none'
+            ? t('tickets.unassigned')
+            : (assignees.data?.find((person) => person.id === filters.assignee)?.name ??
+              `#${filters.assignee}`),
+      }),
+  ]
+    .filter((label): label is string => typeof label === 'string')
+    .join(', ')
+
+  const description =
+    filters.q !== '' && applied !== ''
+      ? t('tickets.noMatches.queryAndFilters', { q: filters.q, filters: applied })
+      : filters.q !== ''
+        ? t('tickets.noMatches.query', { q: filters.q })
+        : t('tickets.noMatches.filters', { filters: applied })
+
+  return (
+    <div className="flex flex-col items-center gap-3.5 px-7 py-12 text-center">
+      <span
+        aria-hidden="true"
+        className="grid size-[52px] place-items-center rounded-[14px] bg-[#f1f2f5] text-muted-foreground"
+      >
+        <Search className="size-[26px]" strokeWidth={1.8} />
+      </span>
+      <h2 className="text-[17px] font-semibold">{t('tickets.noMatches.title')}</h2>
+      <p className="max-w-md text-sm leading-normal text-muted-foreground">{description}</p>
+      <Button
+        variant="outline"
+        size="lg"
+        className="h-11 px-[18px] font-semibold"
+        onClick={onClear}
+      >
+        {t('tickets.filters.clear')}
+      </Button>
     </div>
   )
 }

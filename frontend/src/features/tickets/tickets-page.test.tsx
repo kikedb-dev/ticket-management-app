@@ -154,7 +154,7 @@ describe('listado de tickets', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'No pudimos cargar los tickets. Revisa tu conexión e inténtalo de nuevo.',
     )
-    expect(screen.getByText(demoAdmin.name)).toBeInTheDocument()
+    expect(within(screen.getByRole('banner')).getByText(demoAdmin.name)).toBeInTheDocument()
 
     failing = false
     await userEvent.setup().click(screen.getByRole('button', { name: 'Reintentar' }))

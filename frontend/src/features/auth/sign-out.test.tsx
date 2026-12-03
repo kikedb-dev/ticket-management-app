@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { HttpResponse, http } from 'msw'
 import { describe, expect, it } from 'vitest'
@@ -54,7 +54,7 @@ describe('cierre de sesión', () => {
       'No pudimos cerrar la sesión. Inténtalo de nuevo.',
     )
     expect(router.state.location.pathname).toBe('/tickets')
-    expect(screen.getByText(demoAdmin.name)).toBeInTheDocument()
+    expect(within(screen.getByRole('banner')).getByText(demoAdmin.name)).toBeInTheDocument()
   })
 
   it('permite volver a iniciar sesión desde la confirmación', async () => {

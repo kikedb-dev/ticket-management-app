@@ -1,4 +1,4 @@
-import { act, screen } from '@testing-library/react'
+import { act, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { delay, HttpResponse, http } from 'msw'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -86,7 +86,7 @@ describe('formulario de inicio de sesión', () => {
     await fillAndSubmit('  admin@demo.test ', 'contraseña-de-prueba')
 
     expect(await screen.findByRole('heading', { name: 'Todos los tickets' })).toBeInTheDocument()
-    expect(screen.getByText(demoAdmin.name)).toBeInTheDocument()
+    expect(within(screen.getByRole('banner')).getByText(demoAdmin.name)).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/tickets')
     expect(mock.calls).toEqual(['csrf', 'login'])
     expect(mock.body()).toEqual({ email: 'admin@demo.test', password: 'contraseña-de-prueba' })

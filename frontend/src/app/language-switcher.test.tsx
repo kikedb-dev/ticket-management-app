@@ -57,9 +57,9 @@ describe('selector de idioma', () => {
     expect(await screen.findByRole('heading', { name: 'All tickets' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument()
     // Etiquetas, fechas y rol también cambian de idioma.
-    expect(screen.getByText('In progress')).toBeInTheDocument()
-    expect(screen.getByText('Nov 26, 09:15')).toBeInTheDocument()
-    expect(screen.getByText('Administrator')).toBeInTheDocument()
+    expect(within(screen.getByRole('table')).getByText('In progress')).toBeInTheDocument()
+    expect(within(screen.getByRole('table')).getByText('Nov 26, 09:15')).toBeInTheDocument()
+    expect(within(screen.getByRole('banner')).getByText('Administrator')).toBeInTheDocument()
     expect(document.documentElement.lang).toBe('en')
     expect(bodies).toEqual([{ locale: 'en' }])
     expect(within(switcher()).getByRole('button', { name: 'English' })).toHaveAttribute(

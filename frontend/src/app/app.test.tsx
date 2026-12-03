@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { delay, HttpResponse, http } from 'msw'
 import { describe, expect, it } from 'vitest'
@@ -148,7 +148,7 @@ describe('errores', () => {
       '/tickets',
     )
     // La barra superior se conserva.
-    expect(screen.getByText(demoAdmin.name)).toBeInTheDocument()
+    expect(within(screen.getByRole('banner')).getByText(demoAdmin.name)).toBeInTheDocument()
   })
 
   it('muestra un error inesperado si la API no responde, y permite reintentar', async () => {

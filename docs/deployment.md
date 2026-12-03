@@ -559,3 +559,21 @@ Comprobaciones:
 | Navegador (revisado por el responsable) | El responsable probó el selector en su navegador e informó que funciona correctamente; no se registraron capturas |
 
 Incidencia: con la suite completa, una prueba de comentarios falló una vez de tres; ejecutada sola pasó seis de seis. Era la primera prueba de su archivo y, con los archivos en paralelo, superó el segundo que `findBy…` espera por defecto. Se subió la espera a 3 segundos en la configuración de las pruebas; la duración total no cambió (11 a 12 segundos).
+
+### 2026-12-03 · E5-01 · Búsqueda y filtros
+
+Cambios: barra de búsqueda y filtros en el listado (texto o número, estado, prioridad y responsable para administradores) con "Limpiar filtros"; filtros en la dirección y en la clave de caché; búsqueda con espera de 300 ms o Enter; mensaje "No hay tickets que coincidan" que indica qué se buscó. Diseño según los tableros Main y Estados del lienzo. Sin cambios en la API, que filtra desde E3-01.
+
+Comprobaciones:
+
+| Comprobación | Resultado |
+| --- | --- |
+| `npm run test` | 167 pruebas aprobadas (22 nuevas), estables en tres ejecuciones: una sola búsqueda por palabra escrita, historial reemplazado, letras conservadas durante la navegación, Enter, `#128`, estado y prioridad con vuelta a la página 1, responsable y sin asignar, filtro de responsable solo para administradores, filtros leídos desde la dirección, paginación con filtros, limpiar, botón atrás, cambio de pestaña, sin coincidencias y lectura segura de la dirección |
+| Prueba de mutación | Con la espera en 0 ms, la prueba de la búsqueda falla (`[null, 'v', 'vp', 'vpn']`); restaurada a 300 ms |
+| `typecheck`, `lint`, `format:check` y `build` | Sin errores |
+| Navegador (revisado por el responsable) | El responsable probó la búsqueda y los filtros en su navegador e informó que funcionan correctamente; no se registraron capturas |
+
+Incidencias:
+
+- Al revisar por qué fallaba la prueba de mutación se encontró un error real: si se escribía una letra justo mientras la dirección se actualizaba con la búsqueda anterior, el campo se sincronizaba con esa dirección y la letra se perdía. El campo ahora recuerda la búsqueda que envió y solo se sincroniza ante cambios externos; una prueba lo cubre.
+- Los selectores de filtros repiten textos de la tabla y de la barra superior ("En progreso", el nombre de la cuenta). Seis pruebas anteriores que buscaban esos textos en toda la pantalla se acotaron a la tabla o a la barra superior.

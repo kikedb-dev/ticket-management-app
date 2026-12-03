@@ -94,7 +94,7 @@ Estado actualizado: 2026-12-03. El calendario de cuatro semanas es orientativo; 
 
 | Tarea | Contenido | Requisitos | Estado |
 | --- | --- | --- | --- |
-| E5-01 | Búsqueda y filtros en el listado (la API los ofrece desde E3-01) | RF-10 | Pendiente |
+| E5-01 | Búsqueda y filtros en el listado (la API los ofrece desde E3-01) | RF-10 | Hecha |
 | E5-02 | Historial del ticket para administradores | RF-14 | Pendiente |
 | E5-03 | Responsive: listado en tarjetas, menú móvil y detalle en una columna | RF-15 | Pendiente |
 | E5-04 | Accesibilidad básica y rendimiento: foco, teclado, títulos de pestaña y JavaScript por pantalla | RNF-06 | Pendiente |
