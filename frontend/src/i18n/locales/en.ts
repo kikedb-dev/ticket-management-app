@@ -256,6 +256,21 @@ export const en: Messages = {
       'The change could not be applied: you no longer have permission on this ticket. We refreshed the page with the current information.',
     unexpected: 'We could not apply the change. Please try again in a few moments.',
   },
+  history: {
+    title: 'History',
+    loading: 'Loading history…',
+    loadError: 'We could not load the history.',
+    showMore: 'Show more events',
+    loadingMore: 'Loading more events…',
+    events: {
+      created: 'created the ticket',
+      assigned: 'assigned the ticket to {{to}}',
+      reassigned: 'reassigned the ticket from {{from}} to {{to}}',
+      unassigned: 'removed {{from}} as assignee',
+      status: 'changed the status from {{from}} to {{to}}',
+      priority: 'changed the priority from {{from}} to {{to}}',
+    },
+  },
   errors: {
     notFound: {
       title: 'We could not find what you are looking for',

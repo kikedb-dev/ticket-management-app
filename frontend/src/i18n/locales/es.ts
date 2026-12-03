@@ -256,6 +256,21 @@ export const es = {
       'No se pudo aplicar el cambio: ya no tienes permiso sobre este ticket. Actualizamos la página con la información vigente.',
     unexpected: 'No pudimos aplicar el cambio. Inténtalo de nuevo en unos momentos.',
   },
+  history: {
+    title: 'Historial',
+    loading: 'Cargando historial…',
+    loadError: 'No pudimos cargar el historial.',
+    showMore: 'Mostrar más eventos',
+    loadingMore: 'Cargando más eventos…',
+    events: {
+      created: 'creó el ticket',
+      assigned: 'asignó el ticket a {{to}}',
+      reassigned: 'reasignó el ticket de {{from}} a {{to}}',
+      unassigned: 'quitó a {{from}} como responsable',
+      status: 'cambió el estado de {{from}} a {{to}}',
+      priority: 'cambió la prioridad de {{from}} a {{to}}',
+    },
+  },
   errors: {
     notFound: {
       title: 'No encontramos lo que buscas',

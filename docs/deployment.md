@@ -577,3 +577,15 @@ Incidencias:
 
 - Al revisar por qué fallaba la prueba de mutación se encontró un error real: si se escribía una letra justo mientras la dirección se actualizaba con la búsqueda anterior, el campo se sincronizaba con esa dirección y la letra se perdía. El campo ahora recuerda la búsqueda que envió y solo se sincroniza ante cambios externos; una prueba lo cubre.
 - Los selectores de filtros repiten textos de la tabla y de la barra superior ("En progreso", el nombre de la cuenta). Seis pruebas anteriores que buscaban esos textos en toda la pantalla se acotaron a la tabla o a la barra superior.
+
+### 2026-12-03 · E5-02 · Historial del ticket
+
+Cambios: panel "Historial" en el detalle para administradores (`can.view_history`), con cada evento en una frase traducida, quién lo hizo en negrita y la fecha con año en hora de Chile; paginación con "Mostrar más eventos"; carga y error con reintento; recarga del historial después de cada cambio desde "Gestión". Diseño según el tablero TicketDetail del lienzo. Sin cambios en la API, que lo ofrece desde E3-06.
+
+Comprobaciones:
+
+| Comprobación | Resultado |
+| --- | --- |
+| `npm run test` | 173 pruebas aprobadas (6 nuevas), estables en tres ejecuciones: los seis tipos de frase en orden, fecha y negrita, traducción al inglés, paginación, panel oculto y sin solicitud sin permiso, error con reintento y evento nuevo tras un cambio de prioridad |
+| `typecheck`, `lint`, `format:check` y `build` | Sin errores |
+| Navegador (revisado por el responsable) | El responsable probó el historial en su navegador e informó que funciona correctamente; no se registraron capturas |

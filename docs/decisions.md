@@ -66,7 +66,7 @@ Este registro distingue decisiones acordadas, diseño inicial para revisión y a
 
 ## DEC-005 — Organización por funcionalidades y abstracciones acotadas
 
-**Estado:** acordada (revisión E0-02, 2026-12-01). Implementada en el backend (E2 y E3) y en la base del frontend (E4-01); la estructura real está en [Arquitectura](architecture.md#frontend--implementado-e4-01-a-e4-08-y-e5-01).
+**Estado:** acordada (revisión E0-02, 2026-12-01). Implementada en el backend (E2 y E3) y en la base del frontend (E4-01); la estructura real está en [Arquitectura](architecture.md#frontend--implementado-e4-01-a-e4-08-e5-01-y-e5-02).
 
 **Contexto:** se necesita que el código permanezca localizable a medida que crezcan autenticación y tickets.
 
@@ -80,7 +80,7 @@ Este registro distingue decisiones acordadas, diseño inicial para revisión y a
 
 ## DEC-006 — Historial operativo mínimo
 
-**Estado:** acordada (revisión E0-02, 2026-12-01). Implementada y verificada en E3 (registro en E3-01 a E3-04, consulta y pruebas de atomicidad en E3-06).
+**Estado:** acordada (revisión E0-02, 2026-12-01). Implementada y verificada en E3 (registro en E3-01 a E3-04, consulta y pruebas de atomicidad en E3-06); visible para administradores en el detalle desde E5-02.
 
 **Contexto:** el administrador necesita consultar cambios sin incorporar auditoría avanzada al MVP.
 

@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { http } from '@/services/http'
 import type { DataEnvelope } from '@/types/api'
+import { activitiesKey } from '../history/activities-query'
 import { ticketDetailKey } from '../ticket-detail-query'
 import type { TicketDetail, TicketPriority, TicketStatus } from '../types'
 
@@ -30,7 +31,8 @@ function request(change: TicketChange): { path: string; body: Record<string, unk
 /**
  * La respuesta trae el detalle actualizado (con la versión nueva y el objeto "can"): se guarda
  * directo en la caché, así la pantalla cambia sin otra solicitud. El listado se marca como
- * desactualizado porque estado, prioridad o responsable aparecen en él.
+ * desactualizado porque estado, prioridad o responsable aparecen en él, y el historial porque
+ * el cambio registró un evento nuevo.
  */
 export function useTicketChange(ticketId: number) {
   const queryClient = useQueryClient()
@@ -47,6 +49,7 @@ export function useTicketChange(ticketId: number) {
     onSuccess: (ticket) => {
       queryClient.setQueryData(ticketDetailKey(ticket.id), ticket)
       void queryClient.invalidateQueries({ queryKey: ['tickets', 'list'] })
+      void queryClient.invalidateQueries({ queryKey: activitiesKey(ticket.id) })
     },
   })
 }

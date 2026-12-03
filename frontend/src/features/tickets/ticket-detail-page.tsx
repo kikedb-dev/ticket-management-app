@@ -12,6 +12,7 @@ import { formatDateTime, timeZoneLabel } from '@/lib/dates'
 import type { UserRole } from '@/types/api'
 import { CommentsSection } from './comments/comments-section'
 import { TicketControls } from './controls/ticket-controls'
+import { HistoryPanel } from './history/history-panel'
 import { PriorityBadge, StatusBadge } from './ticket-badges'
 import { parseTicketId, ticketDetailQuery } from './ticket-detail-query'
 import type { TicketDetail } from './types'
@@ -19,7 +20,7 @@ import { listPath, viewLabelKey, viewsFor } from './views'
 
 /**
  * Detalle de un ticket, solo lectura (RF-05). Diseño: lienzo, tablero TicketDetail.
- * Incluye los comentarios (E4-06) y los controles de atención (E4-07). El historial llega en E5-02.
+ * Incluye los comentarios (E4-06), los controles de atención (E4-07) y el historial (E5-02).
  */
 export function TicketDetailPage() {
   const user = useCurrentUser()
@@ -119,6 +120,7 @@ function TicketContent({
         <aside className="flex max-w-[380px] min-w-0 flex-[1_1_300px] flex-col gap-4">
           <TicketDetails ticket={ticket} />
           <TicketControls ticket={ticket} role={role} userId={userId} />
+          {ticket.can.view_history && <HistoryPanel ticketId={ticket.id} />}
           {role === 'user' && (
             <section className="flex gap-3 rounded-xl bg-[#f3f6fd] px-[18px] py-4 text-[13px] leading-normal text-[#263a6b]">
               <Info aria-hidden="true" className="mt-px size-[18px] flex-none" />
