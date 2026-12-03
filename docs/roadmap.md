@@ -90,6 +90,17 @@ Estado actualizado: 2026-12-03. El calendario de cuatro semanas es orientativo; 
 
 **Criterios de finalización:** RF-01 a RF-16 tienen evidencia de implementación y comprobación; un usuario ajeno no accede mediante listados, búsqueda o ID directo; móvil y escritorio permiten las acciones principales; se ejecuta un recorrido integral y se prueba instalación desde cero. No quedan errores conocidos que impidan el recorrido principal.
 
+**Tareas.** Cada una se propone, se aprueba y se entrega en su propio commit. El 2026-12-03 la tarea de responsive y accesibilidad se dividió en E5-03 y E5-04 para revisarlas por separado; el recorrido integral pasó de E5-04 a E5-05 y la documentación final de E5-05 a E5-06. El orden deja para el final la verificación y la documentación, que se hacen sobre el producto terminado.
+
+| Tarea | Contenido | Requisitos | Estado |
+| --- | --- | --- | --- |
+| E5-01 | Búsqueda y filtros en el listado (la API los ofrece desde E3-01) | RF-10 | Pendiente |
+| E5-02 | Historial del ticket para administradores | RF-14 | Pendiente |
+| E5-03 | Responsive: listado en tarjetas, menú móvil y detalle en una columna | RF-15 | Pendiente |
+| E5-04 | Accesibilidad básica y rendimiento: foco, teclado, títulos de pestaña y JavaScript por pantalla | RNF-06 | Pendiente |
+| E5-05 | Recorrido integral con los tres roles y evidencia de RF-01 a RF-16 | RNF-04 | Pendiente |
+| E5-06 | Instalación desde cero y documentación final | RNF-03 | Pendiente |
+
 ### E6. Automatización y preparación de despliegue — prioridad posterior al recorrido
 
 **Dependencias:** decisión sobre destino y aprobación de la tarea. La CI (E6-01) se adelantó al cierre de E2 (DEC-013).
