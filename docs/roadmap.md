@@ -90,7 +90,7 @@ Estado actualizado: 2026-12-03. El calendario de cuatro semanas es orientativo; 
 
 **Criterios de finalización:** RF-01 a RF-16 tienen evidencia de implementación y comprobación; un usuario ajeno no accede mediante listados, búsqueda o ID directo; móvil y escritorio permiten las acciones principales; se ejecuta un recorrido integral y se prueba instalación desde cero. No quedan errores conocidos que impidan el recorrido principal.
 
-**Tareas.** Cada una se propone, se aprueba y se entrega en su propio commit. El 2026-12-03 la tarea de responsive y accesibilidad se dividió en E5-03 y E5-04 para revisarlas por separado; el recorrido integral pasó de E5-04 a E5-05 y la documentación final de E5-05 a E5-06. El orden deja para el final la verificación y la documentación, que se hacen sobre el producto terminado.
+**Tareas.** Cada una se propone, se aprueba y se entrega en su propio commit. El 2026-12-03 la tarea de responsive y accesibilidad se dividió en E5-03 y E5-04 para revisarlas por separado; el recorrido integral pasó de E5-04 a E5-05 y la documentación final de E5-05 a E5-06. El mismo día E5-05 se dividió en E5-05a (entorno aislado y recorrido automatizado con Playwright) y E5-05b (matriz de evidencia), para revisar la infraestructura por separado. El orden deja para el final la verificación y la documentación, que se hacen sobre el producto terminado.
 
 | Tarea | Contenido | Requisitos | Estado |
 | --- | --- | --- | --- |
@@ -98,7 +98,8 @@ Estado actualizado: 2026-12-03. El calendario de cuatro semanas es orientativo; 
 | E5-02 | Historial del ticket para administradores | RF-14 | Hecha |
 | E5-03 | Responsive: listado en tarjetas, menú móvil y detalle en una columna | RF-15 | Hecha |
 | E5-04 | Accesibilidad básica y rendimiento: foco, teclado, títulos de pestaña y JavaScript por pantalla | RNF-06 | Hecha |
-| E5-05 | Recorrido integral con los tres roles y evidencia de RF-01 a RF-16 | RNF-04 | Pendiente |
+| E5-05a | Recorrido integral automatizado con los tres roles, en escritorio y celular, sobre un entorno aislado | RNF-04 | Pendiente |
+| E5-05b | Matriz de evidencia de RF-01 a RF-16: implementación y comprobación de cada requisito | RNF-04 | Pendiente |
 | E5-06 | Instalación desde cero y documentación final | RNF-03 | Pendiente |
 
 ### E6. Automatización y preparación de despliegue — prioridad posterior al recorrido
