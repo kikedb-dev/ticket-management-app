@@ -10,7 +10,7 @@ Estado actualizado: 2026-12-03. El calendario de cuatro semanas es orientativo; 
 | Inicialización de Git y primer commit | Realizados por el responsable del proyecto; remoto `origin` en GitHub; desarrollo en la rama `develop` |
 | Versiones y herramientas locales | Definidas en DEC-009 |
 | Laravel | API REST completa en `backend/` (E2 y E3) con Sanctum, Pest, Larastan y Pint; conectada a MySQL |
-| React | Recorrido completo de E4 (E4-01 a E4-08): navegación y sesión, inicio y cierre de sesión, listado por rol, creación, detalle, comentarios, controles de atención y selector de idioma. En E5: búsqueda y filtros, historial, responsive, accesibilidad y recorrido integral con Playwright (E5-01 a E5-05a) |
+| React | Recorrido completo de E4 (E4-01 a E4-08): navegación y sesión, inicio y cierre de sesión, listado por rol, creación, detalle, comentarios, controles de atención y selector de idioma. En E5: búsqueda y filtros, historial, responsive, accesibilidad, recorrido integral con Playwright y [matriz de evidencia](evidence.md) (E5-01 a E5-05b) |
 | Laravel Boost y Context7 | Instalados y verificados por línea de comandos y desde Claude Code (E1-05) |
 | Docker Compose | Cinco servicios verificados el 2026-12-01 (incluye phpMyAdmin), también desde un clon limpio (E1-06). Dependencias PHP en el volumen `backend-vendor` |
 | Funcionalidades y pruebas | Esquema, factories y seeder (E2-01); sesión con Sanctum (E2-02); idioma por cuenta en el backend (E2-05); visibilidad y permisos sobre tickets (E2-03); contrato completo de la API (E2-04); crear, listar y ver tickets con búsqueda y filtros (E3-01); asignación con control de versión (E3-02); cambios de estado con transiciones y permisos por transición (E3-03); cambio de prioridad (E3-04); comentarios (E3-05); historial y pruebas de atomicidad (E3-06). API de E3 completa; interfaz React pendiente (E4) |
@@ -99,7 +99,7 @@ Estado actualizado: 2026-12-03. El calendario de cuatro semanas es orientativo; 
 | E5-03 | Responsive: listado en tarjetas, menú móvil y detalle en una columna | RF-15 | Hecha |
 | E5-04 | Accesibilidad básica y rendimiento: foco, teclado, títulos de pestaña y JavaScript por pantalla | RNF-06 | Hecha |
 | E5-05a | Recorrido integral automatizado con los tres roles, en escritorio y celular, sobre un entorno aislado | RNF-04 | Hecha |
-| E5-05b | Matriz de evidencia de RF-01 a RF-16: implementación y comprobación de cada requisito | RNF-04 | Pendiente |
+| E5-05b | Matriz de evidencia de RF-01 a RF-16: implementación y comprobación de cada requisito | RNF-04 | Hecha |
 | E5-06 | Instalación desde cero y documentación final | RNF-03 | Pendiente |
 
 ### E6. Automatización y preparación de despliegue — prioridad posterior al recorrido

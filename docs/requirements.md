@@ -1,6 +1,6 @@
 # Requerimientos del MVP
 
-Estado: línea base revisada y aprobada por el responsable del proyecto el 2026-12-01 (E0-02). Ninguna funcionalidad de dominio está implementada todavía. Cualquier cambio posterior debe reflejarse también en el modelo de datos y en los criterios de aceptación antes de programar.
+Estado: línea base revisada y aprobada por el responsable del proyecto el 2026-12-01 (E0-02). Qué implementa y qué comprueba cada requisito está en la [Matriz de evidencia](evidence.md) (revisada el 2026-12-03). Cualquier cambio posterior debe reflejarse también en el modelo de datos y en los criterios de aceptación antes de programar.
 
 ## Objetivo y alcance
 

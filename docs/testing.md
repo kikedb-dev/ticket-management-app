@@ -14,6 +14,8 @@ Las herramientas se definen en [DEC-009](decisions.md#dec-009--versiones-y-herra
 | Recorrido integral | Playwright con Chromium | Los tres roles sobre un mismo ticket, acceso a tickets ajenos, idioma, celular y axe-core con contraste, en un entorno aislado (E5-05a) |
 | Calidad estática | Larastan, Pint, TypeScript, oxlint y Prettier | Tipos, errores comunes y formato |
 
+Qué requisito comprueba cada archivo de pruebas, y qué queda sin comprobar, está en la [Matriz de evidencia](evidence.md).
+
 ## Base de datos de pruebas
 
 La suite usa `tickets_test`, una segunda base en el mismo servidor MySQL, exclusiva para pruebas. MySQL la crea la primera vez que inicia y le da permisos al usuario de la aplicación.

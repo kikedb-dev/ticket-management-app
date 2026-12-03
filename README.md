@@ -196,6 +196,7 @@ ticket-management-app/
 - [Decisiones técnicas](docs/decisions.md)
 - [Roadmap y estado de avance](docs/roadmap.md)
 - [Pruebas y cobertura](docs/testing.md)
+- [Matriz de evidencia de requisitos](docs/evidence.md)
 - [Despliegue, ejecución local y minuta](docs/deployment.md)
 
 ## Licencia
