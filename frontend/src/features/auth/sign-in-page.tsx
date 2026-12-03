@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router'
 import { z } from 'zod'
+import { PageTitle } from '@/components/page-title'
 import { BrandMark } from '@/components/brand-mark'
 import { Notice } from '@/components/notice'
 import { Button } from '@/components/ui/button'
@@ -71,6 +72,7 @@ export function SignInPage() {
   return (
     <div className="flex min-h-svh items-center justify-center px-5 py-12">
       <main className="flex w-full max-w-[420px] flex-col gap-7">
+        <PageTitle title={t('signIn.pageTitle')} />
         <div className="flex flex-col items-center gap-3.5 text-center">
           <BrandMark />
           <div className="flex flex-col gap-1.5">

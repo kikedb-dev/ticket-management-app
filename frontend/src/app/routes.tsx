@@ -1,13 +1,8 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { redirect, type RouteObject } from 'react-router'
 import { LoadingScreen } from '@/components/loading-screen'
-import { SignInPage } from '@/features/auth/sign-in-page'
-import { SignedOutPage } from '@/features/auth/signed-out-page'
 import { redirectIfSignedIn, requireSession } from '@/features/auth/session'
 import { HOME_PATH, SIGN_IN_PATH, SIGNED_OUT_PATH } from '@/features/auth/sign-in-path'
-import { NewTicketPage } from '@/features/tickets/new-ticket-page'
-import { TicketDetailPage } from '@/features/tickets/ticket-detail-page'
-import { TicketsPage } from '@/features/tickets/tickets-page'
 import { AppLayout } from './app-layout'
 import { RootLayout } from './root-layout'
 import { NotFoundScreen, RouteError } from './route-error'
@@ -20,6 +15,11 @@ import { NotFoundScreen, RouteError } from './route-error'
  * - Todo lo demás pasa por requireSession antes de dibujarse.
  * - Hay dos límites de error: uno interno, que conserva la barra superior, y uno externo
  *   para fallas que impiden cargar la zona privada (por ejemplo, la API no responde).
+ * - Cada pantalla se descarga recién al visitarla (lazy, E5-04): quien solo inicia sesión no
+ *   baja el código del formulario de tickets ni el de los controles. import() le indica a Vite
+ *   que separe ese archivo; React Router lo pide antes de dibujar, y mientras tanto se ve la
+ *   barra de carga. Los loaders siguen aquí, sin diferir, porque son pequeños y deciden si
+ *   hay que redirigir antes de descargar nada.
  */
 export function createRoutes(queryClient: QueryClient): RouteObject[] {
   return [
@@ -32,9 +32,16 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
         {
           path: SIGN_IN_PATH,
           loader: redirectIfSignedIn(queryClient),
-          Component: SignInPage,
+          lazy: {
+            Component: async () => (await import('@/features/auth/sign-in-page')).SignInPage,
+          },
         },
-        { path: SIGNED_OUT_PATH, Component: SignedOutPage },
+        {
+          path: SIGNED_OUT_PATH,
+          lazy: {
+            Component: async () => (await import('@/features/auth/signed-out-page')).SignedOutPage,
+          },
+        },
         {
           loader: requireSession(queryClient),
           Component: AppLayout,
@@ -43,9 +50,27 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
               ErrorBoundary: RouteError,
               children: [
                 { index: true, loader: () => redirect(HOME_PATH) },
-                { path: 'tickets', Component: TicketsPage },
-                { path: 'tickets/new', Component: NewTicketPage },
-                { path: 'tickets/:ticketId', Component: TicketDetailPage },
+                {
+                  path: 'tickets',
+                  lazy: {
+                    Component: async () =>
+                      (await import('@/features/tickets/tickets-page')).TicketsPage,
+                  },
+                },
+                {
+                  path: 'tickets/new',
+                  lazy: {
+                    Component: async () =>
+                      (await import('@/features/tickets/new-ticket-page')).NewTicketPage,
+                  },
+                },
+                {
+                  path: 'tickets/:ticketId',
+                  lazy: {
+                    Component: async () =>
+                      (await import('@/features/tickets/ticket-detail-page')).TicketDetailPage,
+                  },
+                },
                 { path: '*', Component: NotFoundScreen },
               ],
             },

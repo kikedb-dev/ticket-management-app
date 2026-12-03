@@ -19,6 +19,24 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        // React y React Router se usan en todas las pantallas y cambian poco: van en un archivo
+        // propio que el navegador guarda en caché entre versiones de la aplicación. El resto se
+        // divide solo, por pantalla (rutas con lazy en src/app/routes.tsx). Juntar aquí todas
+        // las librerías arrastraría a la carga inicial las que solo usan los formularios.
+        codeSplitting: {
+          groups: [
+            {
+              name: 'react',
+              test: /node_modules[\/](react|react-dom|scheduler|react-router)[\/]/,
+            },
+          ],
+        },
+      },
+    },
+  },
   server: {
     host: '0.0.0.0',
     port: 5173,

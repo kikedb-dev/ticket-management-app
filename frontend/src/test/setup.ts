@@ -19,6 +19,21 @@ installMatchMedia()
 // En MSW 3 la opción se llama onUnhandledFrame (cubre HTTP y WebSocket).
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 
+// Las pantallas se descargan al visitarlas (import() en app/routes.tsx). En el navegador eso
+// tarda milisegundos; en las pruebas, la primera vez Vitest debe transformar cada archivo y sus
+// dependencias, y con la suite en paralelo la primera prueba de cada archivo superaría la espera
+// de findBy…. Se cargan antes de las pruebas: luego import() las encuentra listas, como en
+// producción cuando el archivo ya está en la caché del navegador.
+beforeAll(async () => {
+  await Promise.all([
+    import('@/features/auth/sign-in-page'),
+    import('@/features/auth/signed-out-page'),
+    import('@/features/tickets/tickets-page'),
+    import('@/features/tickets/new-ticket-page'),
+    import('@/features/tickets/ticket-detail-page'),
+  ])
+}, 30_000)
+
 afterEach(() => {
   cleanup()
   server.resetHandlers()

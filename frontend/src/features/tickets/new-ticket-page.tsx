@@ -6,6 +6,7 @@ import { Trans, useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { z } from 'zod'
+import { PageTitle } from '@/components/page-title'
 import { Notice } from '@/components/notice'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -134,6 +135,7 @@ function NewTicketForm({ role }: { role: UserRole }) {
       </nav>
 
       <div className="flex flex-col gap-1.5">
+        <PageTitle title={t('newTicket.title')} />
         <h1 className="font-heading text-[28px] font-semibold tracking-tight">
           {t('newTicket.title')}
         </h1>

@@ -106,9 +106,12 @@ describe('filtros', () => {
     await user.selectOptions(screen.getByLabelText('Prioridad'), 'Alta')
 
     await waitFor(() => expect(router.state.location.search).toBe('?status=open&priority=high'))
-    expect(last(requests).get('status')).toBe('open')
-    expect(last(requests).get('priority')).toBe('high')
-    expect(last(requests).get('page')).toBe('1')
+    // La dirección cambia primero; la solicitud con los filtros sale al dibujar la pantalla.
+    await waitFor(() => {
+      expect(last(requests).get('status')).toBe('open')
+      expect(last(requests).get('priority')).toBe('high')
+      expect(last(requests).get('page')).toBe('1')
+    })
   })
 
   it('filtra por responsable o sin asignar (administradores)', async () => {
@@ -120,7 +123,7 @@ describe('filtros', () => {
     await userEvent.setup().selectOptions(select, 'Sin asignar')
 
     await waitFor(() => expect(router.state.location.search).toBe('?assignee=none'))
-    expect(last(requests).get('assignee')).toBe('none')
+    await waitFor(() => expect(last(requests).get('assignee')).toBe('none'))
   })
 
   it('no ofrece el filtro de responsable a quien no es administrador', async () => {
@@ -161,9 +164,11 @@ describe('filtros', () => {
     await userEvent.setup().click(clear)
 
     await waitFor(() => expect(router.state.location.search).toBe(''))
-    expect(screen.getByLabelText('Buscar')).toHaveValue('')
-    expect(screen.getByLabelText('Estado')).toHaveValue('')
-    expect(clear).toBeDisabled()
+    await waitFor(() => {
+      expect(screen.getByLabelText('Buscar')).toHaveValue('')
+      expect(screen.getByLabelText('Estado')).toHaveValue('')
+      expect(clear).toBeDisabled()
+    })
     await waitFor(() => expect(last(requests).get('q')).toBeNull())
   })
 
@@ -185,7 +190,7 @@ describe('filtros', () => {
     await userEvent.setup().click(screen.getByRole('link', { name: 'Mis solicitudes' }))
 
     await waitFor(() => expect(router.state.location.search).toBe('?view=mine'))
-    expect(screen.getByLabelText('Estado')).toHaveValue('')
+    await waitFor(() => expect(screen.getByLabelText('Estado')).toHaveValue(''))
   })
 })
 

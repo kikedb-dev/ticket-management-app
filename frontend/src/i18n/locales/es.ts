@@ -7,6 +7,7 @@ export const es = {
     menu: 'Menú',
     openMenu: 'Abrir menú',
     closeMenu: 'Cerrar menú',
+    skipToContent: 'Saltar al contenido',
     loading: 'Cargando…',
   },
   roles: {
@@ -22,6 +23,7 @@ export const es = {
     expired: 'Tu sesión expiró. Vuelve a iniciar sesión para continuar.',
   },
   signIn: {
+    pageTitle: 'Iniciar sesión',
     subtitle: 'Inicia sesión con tu cuenta de la organización.',
     email: 'Correo electrónico',
     emailPlaceholder: 'nombre@empresa.cl',

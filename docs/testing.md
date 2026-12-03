@@ -10,6 +10,7 @@ Las herramientas se definen en [DEC-009](decisions.md#dec-009--versiones-y-herra
 | --- | --- | --- |
 | Backend | Pest | Autenticación, autorización por recurso, validación, transiciones, filtros y persistencia |
 | Frontend | Vitest, Testing Library y MSW | Navegación, sesión, errores, componentes, formularios y estados de carga, vacío y error |
+| Accesibilidad | axe-core, dentro de Vitest | Etiquetas, nombres de botones y enlaces, roles e ids en las pantallas principales (E5-04) |
 | Recorrido integral | Pest Browser | Flujos completos desde el navegador (etapa E5) |
 | Calidad estática | Larastan, Pint, TypeScript, oxlint y Prettier | Tipos, errores comunes y formato |
 
@@ -85,6 +86,9 @@ Las pruebas del frontend no llaman a Laravel. MSW (Mock Service Worker) intercep
 - Para simular a una persona se usa `@testing-library/user-event`, que dispara los eventos completos de un clic o del teclado.
 - `findBy…` y `waitFor` esperan hasta 3 segundos (`asyncUtilTimeout`). Con la suite completa los archivos corren en paralelo y la primera prueba de cada uno puede tardar más que el segundo que se espera por defecto; solo se espera más cuando hace falta.
 - Cada prueba empieza sin borradores de comentarios (`sessionStorage`) y en español.
+- Las pantallas se cargan con `import()` (rutas `lazy`). `setup.ts` las importa antes de las pruebas de cada archivo: si no, la primera prueba esperaría a que Vitest transforme la pantalla y sus dependencias, y con la suite en paralelo superaría los 3 segundos.
+- `src/test/axe.ts` ofrece `expectNoAccessibilityViolations()`, que revisa la pantalla con axe-core y falla mostrando la regla y el elemento con problemas. La regla de contraste está desactivada porque jsdom no calcula estilos; el contraste se revisa calculando los pares de colores (ver [Arquitectura](architecture.md)) y en el navegador.
+- Después de una navegación, la dirección (`router.state.location`) cambia antes de que la pantalla se dibuje y antes de que salga la solicitud nueva. Lo que depende del dibujo se comprueba con `waitFor`, no justo después de esperar la dirección.
 - jsdom no tiene `matchMedia`. `src/test/viewport.ts` lo simula con un ancho de pantalla: cada prueba empieza en escritorio (1280 px); `setMobileViewport()` la pasa a un celular de 390 px y `setViewportWidth()` simula girar el teléfono o ensanchar la ventana. Los tamaños de CSS no se pueden comprobar en jsdom; se revisan en el navegador.
 
 ## Registro de resultados

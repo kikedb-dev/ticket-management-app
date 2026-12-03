@@ -107,7 +107,7 @@ Laravel, Vite y TypeScript generarán otros archivos propios de sus scaffolds. E
 
 Las consultas deben evitar N+1 mediante carga explícita de relaciones necesarias. Los campos de ordenación y actualización usarán listas permitidas. La paginación se realiza en el servidor.
 
-## Frontend · Implementado (E4-01 a E4-08 y E5-01 a E5-03)
+## Frontend · Implementado (E4-01 a E4-08 y E5-01 a E5-04)
 
 La SPA se organiza por funcionalidades (DEC-005):
 
@@ -120,7 +120,7 @@ La SPA se organiza por funcionalidades (DEC-005):
 | `src/components/` | Pantallas de carga y error, avisos, avisos flotantes (`toaster.tsx`, con sonner) e ícono de la marca. `components/ui/` contiene los componentes de shadcn/ui (botón, campo, etiqueta, diálogo de confirmación y panel deslizable `sheet`), copiados al proyecto y editables |
 | `src/i18n/` | Textos en `es` y `en`. TypeScript exige las mismas claves en ambos idiomas |
 | `src/types/` | Contratos compartidos con la API |
-| `src/test/` | Configuración de pruebas y API simulada con MSW |
+| `src/test/` | Configuración de pruebas, API simulada con MSW, ancho de pantalla simulado y revisión con axe-core |
 
 **Estado del servidor y de la interfaz.** Los datos que vienen de la API (cuenta actual, tickets, comentarios) viven en la caché de TanStack Query. El estado puramente visual usa `useState`. No hay una tienda global adicional.
 
@@ -157,6 +157,16 @@ La pantalla de inicio de sesión vive en `/sign-in` y no en `/login`: el proxy d
 - Filtros: la búsqueda queda a la vista y un botón "Filtros", con la cantidad de filtros activos, abre los selectores en una hoja inferior. Cada cambio se aplica al instante, así el botón "Ver N tickets" muestra el total real; "Limpiar" quita los filtros de la hoja y conserva la búsqueda. Los filtros activos quedan como etiquetas que se quitan con un toque. `use-applied-filters.ts` arma sus nombres y lo comparte con el mensaje "sin resultados".
 - Detalle: una columna con, en orden, etiquetas y título, controles de atención, detalles, descripción, comentarios e historial, para que lo que se usa al atender quede arriba.
 - Campos y botones miden al menos 44 px de alto en el celular; las etiquetas de filtro miden 36 px a la vista, con un área de toque de 44 px.
+
+**Accesibilidad (E5-04, RNF-06).**
+
+- Cada pantalla pone el título de la pestaña ("Mis tickets · Gestión de Tickets", "Ticket #128 · {título} · Gestión de Tickets") con `components/page-title.tsx`, que dibuja `<title>`: React 19 lo lleva al `<head>` y lo cambia al cambiar de pantalla o de idioma. Las pantallas de error lo ponen a través de `ErrorScreen`.
+- Foco visible: una regla base en `index.css` dibuja un anillo de 2 px con `:focus-visible` en todo lo que recibe el foco con el teclado; los componentes con anillo propio lo reemplazan con `outline-none`.
+- "Saltar al contenido" es el primer elemento al pulsar Tab en la zona privada y mueve el foco al `<main>`. Al cambiar de ruta (`pathname`), el foco pasa al `<main>`; al filtrar o paginar no se mueve, para no sacar a la persona del campo que está usando.
+- Si el sistema pide menos movimiento (`prefers-reduced-motion`), las animaciones y transiciones duran casi cero.
+- Contraste: los pares de colores fijos del código se calcularon con la fórmula de WCAG; el texto más bajo es 5,58:1 (botón destructivo), sobre el mínimo de 4,5:1. El borde de campos y selectores (`--input`) pasó de `#cdd2da` (1,52:1) a `#858c96` (3,39:1 sobre blanco), sobre el 3:1 que WCAG pide para identificar un control.
+
+**JavaScript por pantalla (E5-04).** Cada pantalla se descarga al visitarla: las rutas usan `lazy` de React Router y `import()`, y Vite separa un archivo por pantalla. Los loaders no se difieren, porque deciden si hay que redirigir antes de descargar nada. React y React Router van en un archivo propio (`codeSplitting` en `vite.config.ts`), que el navegador conserva en caché entre versiones de la aplicación; el resto de las librerías se reparte solo, así Zod y React Hook Form se descargan únicamente con los formularios. La carga inicial del listado bajó de 275 a unos 210 kB comprimidos y la compilación ya no advierte por tamaño. Algunos archivos compartidos toman el nombre de un módulo que contienen (por ejemplo, `page-title-….js` o `useTimeout-….js`): es el nombre automático de Rolldown, no su único contenido.
 
 **Formularios y React Compiler.** Para vaciar un campo después de enviar se usa `resetField` y no `reset`: `reset(valores)` borra el registro interno de los campos y espera que la pantalla se vuelva a dibujar para registrarlos de nuevo, pero React Compiler memoriza esa parte y el texto seguiría visible. Los contadores usan `formatNumber` (`lib/text.ts`) con `useGrouping: 'always'`, porque el español no agrupa por defecto los números de cuatro cifras ("5000" pero "10.000").
 

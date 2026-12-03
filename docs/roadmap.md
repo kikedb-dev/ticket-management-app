@@ -97,7 +97,7 @@ Estado actualizado: 2026-12-03. El calendario de cuatro semanas es orientativo; 
 | E5-01 | Búsqueda y filtros en el listado (la API los ofrece desde E3-01) | RF-10 | Hecha |
 | E5-02 | Historial del ticket para administradores | RF-14 | Hecha |
 | E5-03 | Responsive: listado en tarjetas, menú móvil y detalle en una columna | RF-15 | Hecha |
-| E5-04 | Accesibilidad básica y rendimiento: foco, teclado, títulos de pestaña y JavaScript por pantalla | RNF-06 | Pendiente |
+| E5-04 | Accesibilidad básica y rendimiento: foco, teclado, títulos de pestaña y JavaScript por pantalla | RNF-06 | Hecha |
 | E5-05 | Recorrido integral con los tres roles y evidencia de RF-01 a RF-16 | RNF-04 | Pendiente |
 | E5-06 | Instalación desde cero y documentación final | RNF-03 | Pendiente |
 

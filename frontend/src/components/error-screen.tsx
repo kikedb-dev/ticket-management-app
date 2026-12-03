@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { PageTitle } from './page-title'
 
 interface ErrorScreenProps {
   title: string
@@ -11,6 +12,7 @@ interface ErrorScreenProps {
 export function ErrorScreen({ title, description, action }: ErrorScreenProps) {
   return (
     <section className="mx-auto flex max-w-md flex-col items-center gap-3 px-4 py-16 text-center">
+      <PageTitle title={title} />
       <h1 className="font-heading text-2xl font-semibold">{title}</h1>
       <p className="text-muted-foreground">{description}</p>
       {action !== undefined && <div className="mt-2">{action}</div>}

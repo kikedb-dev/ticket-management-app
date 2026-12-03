@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Plus, Search, Ticket } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router'
+import { PageTitle } from '@/components/page-title'
 import { Notice } from '@/components/notice'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { useCurrentUser } from '@/features/auth/session'
@@ -62,6 +63,7 @@ function TicketsList({ role }: { role: UserRole }) {
         )}
       >
         <div className="flex flex-col gap-1">
+          <PageTitle title={t(viewLabelKey(view, role))} />
           <h1 className="font-heading text-[24px] font-semibold tracking-tight md:text-[28px]">
             {t(viewLabelKey(view, role))}
           </h1>

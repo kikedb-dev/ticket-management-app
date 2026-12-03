@@ -66,7 +66,7 @@ Este registro distingue decisiones acordadas, diseño inicial para revisión y a
 
 ## DEC-005 — Organización por funcionalidades y abstracciones acotadas
 
-**Estado:** acordada (revisión E0-02, 2026-12-01). Implementada en el backend (E2 y E3) y en la base del frontend (E4-01); la estructura real está en [Arquitectura](architecture.md#frontend--implementado-e4-01-a-e4-08-y-e5-01-a-e5-03).
+**Estado:** acordada (revisión E0-02, 2026-12-01). Implementada en el backend (E2 y E3) y en la base del frontend (E4-01); la estructura real está en [Arquitectura](architecture.md#frontend--implementado-e4-01-a-e4-08-y-e5-01-a-e5-04).
 
 **Contexto:** se necesita que el código permanezca localizable a medida que crezcan autenticación y tickets.
 
@@ -168,12 +168,14 @@ Este registro distingue decisiones acordadas, diseño inicial para revisión y a
 | Estilos | Tailwind CSS 4 con la paleta "Sobria y operativa" en variables CSS |
 | Componentes accesibles | shadcn/ui (estilo `base-nova`, sobre Base UI) e íconos Lucide, incorporando solo los componentes utilizados |
 | Tipografías | Inter y Space Grotesk servidas desde el proyecto con Fontsource, sin depender de servicios externos |
-| Pruebas | Vitest y Testing Library; recorrido integral con Pest Browser |
+| Pruebas | Vitest y Testing Library; revisión automática de accesibilidad con axe-core; recorrido integral con Pest Browser |
 | Lint y formato | oxlint (incluido por la plantilla oficial de Vite) y Prettier |
 
 Versiones instaladas el 2026-12-01: React 19.3, React Router 8.5, TanStack Query 5.108, axios 1.21, React Hook Form 7.92, Zod 4.6, i18next 27.2, react-i18next 18.0, Vite 8.4, TypeScript 7.0, Tailwind CSS 4.3, Vitest 5.1, oxlint 1.96 y Prettier 3.10. Las versiones exactas quedan en `frontend/package-lock.json`.
 
 **Ajuste 2026-12-01:** la plantilla oficial de Vite reemplazó ESLint por oxlint y adopta TypeScript 7. Se mantienen ambas por ser la configuración oficial y más rápida, en lugar de ESLint como se había previsto.
+
+**Ajuste 2026-12-03 (E5-04):** se agrega axe-core 4.14 como dependencia de desarrollo para revisar la accesibilidad de las pantallas en las pruebas (RNF-06). No llega a la aplicación publicada.
 
 **Correo:** el MVP no envía correos. Si se aprueban las vistas de correo, se usará Mailpit para desarrollo local y Mailtrap para un ambiente de pruebas compartido.
 

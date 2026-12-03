@@ -8,6 +8,7 @@ export const en: Messages = {
     menu: 'Menu',
     openMenu: 'Open menu',
     closeMenu: 'Close menu',
+    skipToContent: 'Skip to content',
     loading: 'Loading…',
   },
   roles: {
@@ -23,6 +24,7 @@ export const en: Messages = {
     expired: 'Your session has expired. Please sign in again to continue.',
   },
   signIn: {
+    pageTitle: 'Sign in',
     subtitle: 'Sign in with your organization account.',
     email: 'Email',
     emailPlaceholder: 'name@company.com',

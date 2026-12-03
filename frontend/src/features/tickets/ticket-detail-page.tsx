@@ -3,6 +3,7 @@ import { Info } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
+import { PageTitle } from '@/components/page-title'
 import { ErrorScreen, errorActionClassName } from '@/components/error-screen'
 import { Notice } from '@/components/notice'
 import { Button } from '@/components/ui/button'
@@ -50,6 +51,13 @@ function TicketDetailView({ id, role, userId }: { id: number; role: UserRole; us
 
   return (
     <div className="flex flex-col gap-5">
+      <PageTitle
+        title={
+          ticket.isSuccess
+            ? `${t('ticketDetail.title', { id })} · ${ticket.data.title}`
+            : t('ticketDetail.title', { id })
+        }
+      />
       <Breadcrumb role={role} current={t('ticketDetail.title', { id })} />
 
       {ticket.isPending ? (

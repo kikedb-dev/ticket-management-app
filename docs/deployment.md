@@ -606,3 +606,23 @@ Comprobaciones:
 Incidencias:
 
 - Con la suite completa en paralelo, dos pruebas nuevas comprobaban el resultado antes de que la navegación terminara (la dirección ya había cambiado, pero la pantalla aún no). Se cambiaron para esperar el resultado visible.
+
+### 2026-12-03 · E5-04 · Accesibilidad básica y rendimiento
+
+Cambios: título de la pestaña por pantalla, en español e inglés; foco visible común con `:focus-visible`; borde de campos y selectores más oscuro (`#858c96`, 3,39:1 sobre blanco); enlace "Saltar al contenido"; foco al contenido principal al cambiar de pantalla, pero no al filtrar ni paginar; animaciones reducidas si el sistema lo pide. Cada pantalla se descarga al visitarla (rutas `lazy`), con React y React Router en un archivo propio que se guarda en caché. Nueva dependencia de desarrollo: axe-core 4.14 (ajuste de DEC-009). Sin cambios en la API.
+
+Comprobaciones:
+
+| Comprobación | Resultado |
+| --- | --- |
+| `npm run test` | 200 pruebas aprobadas (11 nuevas), estables en cinco ejecuciones: axe-core sin problemas en inicio de sesión, listado en escritorio y celular (con menú y hoja de filtros abiertos), detalle de administrador, formulario con errores y página inexistente; títulos de pestaña en ambos idiomas; "Saltar al contenido"; foco al cambiar de pantalla y no al filtrar |
+| Prueba de mutación | Una imagen sin texto alternativo hace fallar la revisión de axe-core con la regla `image-alt`; quitar el foco al cambiar de pantalla hace fallar su prueba |
+| Contraste | Todos los pares de texto calculados con la fórmula de WCAG superan 4,5:1; el más bajo es 5,58:1. El borde de los campos tenía 1,52:1, bajo el 3:1 que WCAG pide para controles; el responsable aprobó oscurecerlo a `#858c96` (3,39:1 sobre blanco, 3,14:1 sobre el fondo de página) |
+| `typecheck`, `lint`, `format:check` y `build` | Sin errores ni advertencia de tamaño. Carga inicial del listado: unos 210 kB comprimidos (antes 275 kB); Zod y React Hook Form (36 kB) solo con los formularios |
+| Navegador (revisado por el responsable) | El responsable recorrió la aplicación con el teclado en su navegador (salto al contenido, foco visible, títulos de pestaña en ambos idiomas) e informó que funciona correctamente; no se registraron capturas. El borde más oscuro se aplicó después de esa revisión, comprobado con el cálculo de contraste y la suite |
+
+Incidencias:
+
+- Con la carga diferida, la primera prueba de cada archivo esperaba a que Vitest transformara la pantalla y superaba los 3 segundos (12 fallas). La configuración de pruebas ahora importa las pantallas antes de empezar.
+- Dos pruebas de filtros de E5-01 fallaban a veces: comprobaban la solicitud apenas cambiaba la dirección, antes de que la pantalla la enviara. Ahora esperan el resultado; las que leían la pantalla en ese mismo instante también.
+

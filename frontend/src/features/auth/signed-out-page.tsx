@@ -1,6 +1,7 @@
 import { Check } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { PageTitle } from '@/components/page-title'
 import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { SIGN_IN_PATH } from './sign-in-path'
@@ -19,6 +20,7 @@ export function SignedOutPage() {
           <Check className="size-[26px]" strokeWidth={2.2} />
         </span>
         <div className="flex flex-col gap-2">
+          <PageTitle title={t('signOut.doneTitle')} />
           <h1 className="font-heading text-2xl font-semibold">{t('signOut.doneTitle')}</h1>
           <p className="text-sm leading-relaxed text-muted-foreground">
             {t('signOut.doneDescription')}
