@@ -146,6 +146,16 @@ docker compose exec backend php artisan test
 docker compose exec frontend npm run test
 ```
 
+El recorrido integral con Playwright corre en un entorno aislado, con su propia base de datos, y no modifica los datos de desarrollo:
+
+```powershell
+docker compose -f compose.e2e.yaml run --rm --build playwright
+```
+
+```powershell
+docker compose -f compose.e2e.yaml down
+```
+
 Cada push y pull request a `develop` o `main` ejecuta en GitHub Actions:
 
 - **Backend:** pruebas con Pest sobre MySQL con cobertura mínima del 80 %, análisis estático con Larastan y formato con Pint.

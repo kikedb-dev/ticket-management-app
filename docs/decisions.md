@@ -168,7 +168,7 @@ Este registro distingue decisiones acordadas, diseño inicial para revisión y a
 | Estilos | Tailwind CSS 4 con la paleta "Sobria y operativa" en variables CSS |
 | Componentes accesibles | shadcn/ui (estilo `base-nova`, sobre Base UI) e íconos Lucide, incorporando solo los componentes utilizados |
 | Tipografías | Inter y Space Grotesk servidas desde el proyecto con Fontsource, sin depender de servicios externos |
-| Pruebas | Vitest y Testing Library; revisión automática de accesibilidad con axe-core; recorrido integral con Pest Browser |
+| Pruebas | Vitest y Testing Library; revisión automática de accesibilidad con axe-core; recorrido integral con Playwright |
 | Lint y formato | oxlint (incluido por la plantilla oficial de Vite) y Prettier |
 
 Versiones instaladas el 2026-12-01: React 19.3, React Router 8.5, TanStack Query 5.108, axios 1.21, React Hook Form 7.92, Zod 4.6, i18next 27.2, react-i18next 18.0, Vite 8.4, TypeScript 7.0, Tailwind CSS 4.3, Vitest 5.1, oxlint 1.96 y Prettier 3.10. Las versiones exactas quedan en `frontend/package-lock.json`.
@@ -176,6 +176,8 @@ Versiones instaladas el 2026-12-01: React 19.3, React Router 8.5, TanStack Query
 **Ajuste 2026-12-01:** la plantilla oficial de Vite reemplazó ESLint por oxlint y adopta TypeScript 7. Se mantienen ambas por ser la configuración oficial y más rápida, en lugar de ESLint como se había previsto.
 
 **Ajuste 2026-12-03 (E5-04):** se agrega axe-core 4.14 como dependencia de desarrollo para revisar la accesibilidad de las pantallas en las pruebas (RNF-06). No llega a la aplicación publicada.
+
+**Ajuste 2026-12-03 (E5-05a):** el recorrido integral usa Playwright 1.65 (`@playwright/test`) en lugar de Pest Browser. Pest Browser está pensado para pantallas que sirve Laravel (Blade o Inertia) y necesita Node, Playwright y Chromium dentro del contenedor de PHP; esta interfaz es una aplicación React aparte, servida por Vite. Playwright, que Pest Browser usa por dentro, corre en su propio contenedor con la imagen oficial `mcr.microsoft.com/playwright`, contra un entorno aislado (`compose.e2e.yaml`). La versión de la imagen debe coincidir con la de `@playwright/test`.
 
 **Correo:** el MVP no envía correos. Si se aprueban las vistas de correo, se usará Mailpit para desarrollo local y Mailtrap para un ambiente de pruebas compartido.
 

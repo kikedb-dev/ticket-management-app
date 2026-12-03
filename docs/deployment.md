@@ -626,3 +626,23 @@ Incidencias:
 - Con la carga diferida, la primera prueba de cada archivo esperaba a que Vitest transformara la pantalla y superaba los 3 segundos (12 fallas). La configuración de pruebas ahora importa las pantallas antes de empezar.
 - Dos pruebas de filtros de E5-01 fallaban a veces: comprobaban la solicitud apenas cambiaba la dirección, antes de que la pantalla la enviara. Ahora esperan el resultado; las que leían la pantalla en ese mismo instante también.
 
+### 2026-12-03 · E5-05a · Recorrido integral con Playwright
+
+Cambios: entorno aislado `compose.e2e.yaml` (proyecto `ticket-management-e2e`: MySQL en memoria con `tickets_e2e`, backend que recarga los datos de demostración con una contraseña generada en cada ejecución, compilación servida con `vite preview` y Playwright 1.65 con Chromium); recorrido de los tres roles en escritorio, variante en celular y revisión con axe-core en el navegador. Playwright reemplaza a Pest Browser (ajuste de DEC-009). Corrección de accesibilidad encontrada por el recorrido: los botones ES/EN ahora se llaman "ES Español" y "EN English", con el texto visible al inicio (WCAG 2.5.3). Sin cambios en la API.
+
+Comprobaciones:
+
+| Comprobación | Resultado |
+| --- | --- |
+| Recorrido (`docker compose -f compose.e2e.yaml run --rm --build playwright`) | 7 pruebas aprobadas en unos 30 s, estables en tres ejecuciones desde cero: crear y comentar; tickets ajenos ocultos en listado, búsqueda, interfaz y API (404); prioridad, asignación e historial; inicio, comentario y resolución con confirmación; ticket resuelto sin comentarios; idioma inglés persistente; celular; axe-core con contraste en inicio de sesión, listado y detalle |
+| Entorno de desarrollo | Siguió levantado y sin cambios durante las ejecuciones; `compose.yaml` no se modificó |
+| `npm run test` | 200 pruebas aprobadas, estables en tres ejecuciones; Vitest excluye `e2e/` |
+| `typecheck`, `lint`, `format:check` y `build` | Sin errores; `e2e/` tiene su propio `tsconfig.e2e.json` |
+| Ejecución por el responsable | 7 pruebas aprobadas (revisado por el responsable, sin capturas) |
+
+Incidencias:
+
+- axe-core en Chromium encontró que los botones ES/EN tenían un nombre accesible distinto del texto visible ("English" para "EN"): quien usa control por voz no podía nombrarlos. En jsdom esa regla no se detecta. Se corrigió y no hubo problemas de contraste.
+- La consulta directa a la API desde la prueba respondió 401: Sanctum solo usa la cookie de sesión si la solicitud indica que viene de la aplicación (`Referer`), como hace el navegador. La prueba ahora la envía y obtiene 404.
+- La prueba en celular usaba la cuenta que el recorrido de escritorio deja en inglés; ahora usa otra solicitante para no depender del orden.
+

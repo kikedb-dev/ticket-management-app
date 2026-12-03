@@ -33,11 +33,11 @@ describe('selector de idioma', () => {
     renderApp('/tickets')
 
     await screen.findByRole('heading', { name: 'Todos los tickets' })
-    expect(within(switcher()).getByRole('button', { name: 'Español' })).toHaveAttribute(
+    expect(within(switcher()).getByRole('button', { name: 'ES Español' })).toHaveAttribute(
       'aria-pressed',
       'true',
     )
-    expect(within(switcher()).getByRole('button', { name: 'English' })).toHaveAttribute(
+    expect(within(switcher()).getByRole('button', { name: 'EN English' })).toHaveAttribute(
       'aria-pressed',
       'false',
     )
@@ -52,7 +52,7 @@ describe('selector de idioma', () => {
     renderApp('/tickets')
     await screen.findByRole('heading', { name: 'Todos los tickets' })
 
-    await userEvent.setup().click(within(switcher()).getByRole('button', { name: 'English' }))
+    await userEvent.setup().click(within(switcher()).getByRole('button', { name: 'EN English' }))
 
     expect(await screen.findByRole('heading', { name: 'All tickets' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument()
@@ -62,7 +62,7 @@ describe('selector de idioma', () => {
     expect(within(screen.getByRole('banner')).getByText('Administrator')).toBeInTheDocument()
     expect(document.documentElement.lang).toBe('en')
     expect(bodies).toEqual([{ locale: 'en' }])
-    expect(within(switcher()).getByRole('button', { name: 'English' })).toHaveAttribute(
+    expect(within(switcher()).getByRole('button', { name: 'EN English' })).toHaveAttribute(
       'aria-pressed',
       'true',
     )
@@ -77,7 +77,7 @@ describe('selector de idioma', () => {
     renderApp('/tickets')
     await screen.findByRole('heading', { name: 'Todos los tickets' })
 
-    await userEvent.setup().click(within(switcher()).getByRole('button', { name: 'English' }))
+    await userEvent.setup().click(within(switcher()).getByRole('button', { name: 'EN English' }))
 
     expect(
       await screen.findByText('No pudimos guardar el idioma. Inténtalo de nuevo en unos momentos.'),

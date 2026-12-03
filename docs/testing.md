@@ -1,6 +1,6 @@
 # Pruebas
 
-Estado: los comandos de esta página se verificaron el 2026-12-01 con Docker Compose (ver la minuta en [Despliegue](deployment.md)). El backend tiene pruebas de toda la API (E2 y E3); el frontend, de la base de navegación, sesión y errores (E4-01).
+Estado: los comandos de esta página se verificaron con Docker Compose; el recorrido integral, el 2026-12-03 (ver las minutas en [Despliegue](deployment.md)). El backend tiene pruebas de toda la API (E2 y E3); el frontend, de todas sus pantallas (E4 y E5), y el recorrido integral las usa juntas en un navegador real (E5-05a).
 
 Las herramientas se definen en [DEC-009](decisions.md#dec-009--versiones-y-herramientas-del-entorno).
 
@@ -11,7 +11,7 @@ Las herramientas se definen en [DEC-009](decisions.md#dec-009--versiones-y-herra
 | Backend | Pest | Autenticación, autorización por recurso, validación, transiciones, filtros y persistencia |
 | Frontend | Vitest, Testing Library y MSW | Navegación, sesión, errores, componentes, formularios y estados de carga, vacío y error |
 | Accesibilidad | axe-core, dentro de Vitest | Etiquetas, nombres de botones y enlaces, roles e ids en las pantallas principales (E5-04) |
-| Recorrido integral | Pest Browser | Flujos completos desde el navegador (etapa E5) |
+| Recorrido integral | Playwright con Chromium | Los tres roles sobre un mismo ticket, acceso a tickets ajenos, idioma, celular y axe-core con contraste, en un entorno aislado (E5-05a) |
 | Calidad estática | Larastan, Pint, TypeScript, oxlint y Prettier | Tipos, errores comunes y formato |
 
 ## Base de datos de pruebas
@@ -75,6 +75,37 @@ Cada push a `develop` o `main`, y cada Pull Request hacia esas ramas, ejecuta en
 - Las credenciales de MySQL del workflow son valores de prueba que solo existen dentro de la máquina temporal; el workflow no usa secretos y solo tiene permiso de lectura sobre el repositorio.
 
 **Si la CI falla:** abrir la ejecución en la pestaña **Actions**, ver qué paso falló y repetir ese comando en local con Docker (tabla de [Comandos](#comandos)). Por ejemplo, si falla "Formato (Pint)", ejecutar `docker compose exec backend vendor/bin/pint` para corregir y volver a hacer commit.
+
+## Recorrido integral con Playwright
+
+El recorrido abre la aplicación en Chromium y la usa como una persona: inicia sesión, escribe, elige y pulsa. Corre en un entorno aislado definido en `compose.e2e.yaml`, otro proyecto de Docker Compose (`ticket-management-e2e`) con su propia red y su propia base de datos en memoria. El entorno de desarrollo y sus datos no se tocan, y pueden seguir levantados.
+
+| Objetivo | Comando |
+| --- | --- |
+| Ejecutar el recorrido | `docker compose -f compose.e2e.yaml run --rm --build playwright` |
+| Detener y borrar el entorno del recorrido | `docker compose -f compose.e2e.yaml down` |
+| Ver el informe de la última ejecución | `docker compose -f compose.e2e.yaml run --rm --no-deps playwright npx playwright show-report --host 0.0.0.0` y abrir el puerto que indique |
+
+Antes de cada ejecución hay que detener el entorno anterior (`down`): la base se crea vacía al iniciar MySQL y los datos se cargan al iniciar el backend. Requiere haber levantado una vez el entorno de desarrollo, porque reutiliza sus volúmenes `backend-vendor` y `frontend-node-modules`.
+
+Qué hace cada servicio al iniciar:
+
+- `mysql` crea la base `tickets_e2e` en memoria (`tmpfs`): se pierde al detenerse.
+- `backend` genera una contraseña nueva para las cuentas de demostración, ejecuta `migrate:fresh` con `DemoSeeder` y deja la contraseña en un volumen que solo lee Playwright. No queda en ningún archivo del repositorio ni hay que conocerla.
+- `frontend` compila la aplicación (`vite build`) y la sirve con `vite preview` en `http://frontend:4173`: se prueba el mismo JavaScript que se publicaría.
+- `playwright` espera a que backend y frontend estén listos y ejecuta `frontend/e2e/`.
+
+Qué se recorre (`frontend/e2e/`):
+
+| Archivo | Contenido |
+| --- | --- |
+| `recorrido.spec.ts` | Diego (solicitante) crea un ticket y comenta; no ve tickets ajenos por listado, búsqueda ni número, en la interfaz ni en la API (404). Carla (administradora) lo busca por número, sube la prioridad, lo asigna a Marta y revisa el historial. Marta (agente) lo inicia, comenta y lo resuelve con confirmación. Diego lo ve resuelto, sin poder comentar, cambia a inglés y la preferencia se mantiene al volver a iniciar sesión. Los pasos comparten el ticket y corren en orden |
+| `celular.spec.ts` | Laura en un Pixel 7: tarjetas sin desplazamiento lateral, menú ☰, hoja de filtros con su etiqueta, detalle en una columna y creación de un ticket |
+| `accesibilidad.spec.ts` | axe-core en Chromium sobre inicio de sesión, listado y detalle, incluido el contraste de colores, que jsdom no puede medir |
+
+Si una prueba falla, Playwright guarda captura, video y la traza completa en `frontend/test-results/`, y el informe en `frontend/playwright-report/` (ambas carpetas fuera de Git). La traza se abre con `npx playwright show-trace <archivo>` o en trace.playwright.dev, y permite ver la pantalla y la red paso a paso.
+
+El recorrido no corre todavía en GitHub Actions; sumarlo queda para la etapa E6.
 
 ## Pruebas del frontend con MSW
 

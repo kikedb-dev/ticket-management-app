@@ -38,6 +38,7 @@
   },
   "devDependencies": {
     "@babel/core": "^8.1.4",
+    "@playwright/test": "^1.65.2",
     "@rolldown/plugin-babel": "^0.3.2",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^8.0.0",

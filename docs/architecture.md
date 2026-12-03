@@ -58,6 +58,7 @@ ticket-management-app/
 │   │   ├── services/
 │   │   ├── test/
 │   │   └── types/
+│   ├── e2e/
 │   ├── package.json
 │   ├── package-lock.json
 │   └── .env.example
@@ -72,6 +73,7 @@ ticket-management-app/
 ├── .env.example
 ├── .gitignore
 ├── AGENTS.md
+├── compose.e2e.yaml
 ├── compose.yaml
 └── README.md
 ```

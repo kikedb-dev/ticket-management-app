@@ -8,6 +8,9 @@ import { cn } from '@/lib/utils'
 /**
  * Nombre de cada idioma escrito en ese mismo idioma: así lo reconoce quien no entiende el idioma
  * en que está la interfaz en ese momento (convención de los selectores de idioma).
+ * El botón muestra "ES" o "EN" y el lector de pantalla oye "ES Español" o "EN English": el
+ * nombre accesible empieza por el texto visible (WCAG 2.5.3), así quien maneja el equipo con
+ * la voz puede decir "clic en EN" (E5-05a; antes el nombre era solo "English").
  */
 const nativeNames: Record<Locale, string> = { es: 'Español', en: 'English' }
 
@@ -32,7 +35,7 @@ export function LanguageSwitcher() {
             key={locale}
             type="button"
             lang={locale}
-            aria-label={nativeNames[locale]}
+            aria-label={`${locale.toUpperCase()} ${nativeNames[locale]}`}
             aria-pressed={active}
             disabled={changeLocale.isPending}
             onClick={() => {
