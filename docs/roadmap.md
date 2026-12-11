@@ -1,6 +1,6 @@
 # Roadmap
 
-Estado actualizado: 2026-12-03. El calendario de cuatro semanas es orientativo; no constituye una fecha de entrega ni una estimación cerrada.
+Estado actualizado: 2026-12-11. El calendario de cuatro semanas es orientativo; no constituye una fecha de entrega ni una estimación cerrada.
 
 ## Estado real
 
@@ -13,7 +13,7 @@ Estado actualizado: 2026-12-03. El calendario de cuatro semanas es orientativo; 
 | React | Recorrido completo de E4 (E4-01 a E4-08): navegación y sesión, inicio y cierre de sesión, listado por rol, creación, detalle, comentarios, controles de atención y selector de idioma. En E5: búsqueda y filtros, historial, responsive, accesibilidad, recorrido integral con Playwright y [matriz de evidencia](evidence.md) (E5-01 a E5-05c) |
 | Laravel Boost y Context7 | Instalados y verificados por línea de comandos y desde Claude Code (E1-05) |
 | Docker Compose | Cinco servicios verificados el 2026-12-01 (incluye phpMyAdmin), también desde un clon limpio (E1-06). Dependencias PHP en el volumen `backend-vendor` |
-| Funcionalidades y pruebas | Esquema, factories y seeder (E2-01); sesión con Sanctum (E2-02); idioma por cuenta en el backend (E2-05); visibilidad y permisos sobre tickets (E2-03); contrato completo de la API (E2-04); crear, listar y ver tickets con búsqueda y filtros (E3-01); asignación con control de versión (E3-02); cambios de estado con transiciones y permisos por transición (E3-03); cambio de prioridad (E3-04); comentarios (E3-05); historial y pruebas de atomicidad (E3-06). API de E3 completa; interfaz React pendiente (E4) |
+| Funcionalidades y pruebas | Esquema, factories y seeder (E2-01); sesión con Sanctum (E2-02); idioma por cuenta en el backend (E2-05); visibilidad y permisos sobre tickets (E2-03); contrato completo de la API (E2-04); crear, listar y ver tickets con búsqueda y filtros (E3-01); asignación con control de versión (E3-02); cambios de estado con transiciones y permisos por transición (E3-03); cambio de prioridad (E3-04); comentarios (E3-05); historial y pruebas de atomicidad (E3-06). API de E3 completa; la interfaz la consume desde E4 |
 | CI | GitHub Actions configurado el 2026-12-01 (adelantado desde E6, DEC-013) |
 | Producción | No configurada |
 
@@ -102,7 +102,7 @@ Estado actualizado: 2026-12-03. El calendario de cuatro semanas es orientativo; 
 | E5-05b | Matriz de evidencia de RF-01 a RF-16: implementación y comprobación de cada requisito | RNF-04 | Hecha |
 | E5-05c | Cerrar los huecos de la matriz: `DemoSeeder` bloqueado en producción, 419 sin token CSRF probado y redacción de RF-16 | RF-13 · RF-16 · RNF-01 | Hecha |
 | E5-06a | Instalación desde cero con la interfaz completa, desde un clon limpio, y correcciones del procedimiento | RNF-03 | Hecha |
-| E5-06b | Documentación final: README y revisión de la documentación técnica | — | Pendiente |
+| E5-06b | Documentación final: README y revisión de la documentación técnica | — | Hecha |
 
 ### E6. Automatización y preparación de despliegue — prioridad posterior al recorrido
 

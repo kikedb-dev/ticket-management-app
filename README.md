@@ -10,14 +10,16 @@ Aplicación web para centralizar solicitudes internas de soporte e incidencias. 
 | --- | --- |
 | Entorno de desarrollo con Docker Compose | Operativo |
 | API REST (sesión, permisos, tickets, comentarios e historial) | Completa y cubierta por pruebas automatizadas |
-| Interfaz web en React | En desarrollo |
-| Despliegue en producción | No configurado |
+| Interfaz web en React | Completa, en escritorio y celular |
+| Recorrido integral con Playwright | Tres roles, en escritorio y celular, sobre un entorno aislado |
+| Instalación desde un clon limpio | Verificada el 2026-12-11 con la interfaz completa |
+| Despliegue en producción | No configurado (etapa E6) |
 
 El avance por etapas está en el [roadmap](docs/roadmap.md).
 
 ## Funcionalidades
 
-Disponibles en la API:
+Disponibles en la API y en la interfaz web:
 
 - **Sesión segura:** inicio y cierre de sesión con cookie `HttpOnly` y protección CSRF; intentos de acceso limitados.
 - **Tres roles:** usuario, agente y administrador. Cada cuenta ve solo los tickets que le corresponden; un ticket ajeno responde como inexistente.
@@ -28,7 +30,9 @@ Disponibles en la API:
 - **Cambios simultáneos:** si dos personas modifican el mismo ticket, la segunda recibe un aviso en lugar de sobrescribir el cambio de la primera.
 - **Idioma por cuenta:** mensajes y validaciones en español (predeterminado) o inglés. Las fechas se guardan en UTC y la interfaz las muestra en hora de Chile.
 
-En desarrollo: la interfaz web que consume esta API, con los controles visibles según los permisos de cada rol.
+- **Interfaz según el rol:** cada pantalla muestra solo las acciones que el servidor permite a la cuenta; el servidor vuelve a validar cada operación.
+- **Celular y escritorio:** listado en tarjetas, menú móvil y detalle en una columna en pantallas pequeñas.
+- **Accesibilidad básica:** navegación con teclado, foco visible, títulos de pestaña por pantalla y JavaScript descargado por pantalla.
 
 Fuera del alcance actual: dashboard, notificaciones por correo, adjuntos, categorías configurables, métricas, administración de usuarios desde la aplicación y exportación de reportes.
 
@@ -79,7 +83,7 @@ Requisitos: Git y Docker con Compose. No hace falta instalar PHP, Composer ni No
 
 Desde la raíz del repositorio (comandos de PowerShell):
 
-1. Copiar los archivos de entorno y escribir contraseñas locales para `DB_PASSWORD` y `DB_ROOT_PASSWORD` en el `.env` de la raíz:
+1. Copiar los archivos de entorno y escribir contraseñas locales para `DB_PASSWORD` y `DB_ROOT_PASSWORD` en el `.env` de la raíz. Para cargar los datos de demostración, escribir también `DEMO_USER_PASSWORD` en `backend/.env`:
 
    ```powershell
    Copy-Item .env.example .env
@@ -95,13 +99,15 @@ Desde la raíz del repositorio (comandos de PowerShell):
    docker compose exec backend php artisan migrate
    ```
 
-3. Opcional: definir `DEMO_USER_PASSWORD` en `backend/.env` y cargar los datos de demostración:
+3. Opcional: cargar los datos de demostración (requiere `DEMO_USER_PASSWORD`, paso 1):
 
    ```powershell
    docker compose exec backend php artisan db:seed
    ```
 
 4. Abrir `http://127.0.0.1:5173`. La API responde en `http://127.0.0.1:8080` y phpMyAdmin en `http://127.0.0.1:8081`.
+
+Si un puerto está ocupado, se cambia en el `.env` de la raíz. Al cambiar el del frontend (`FRONTEND_PORT`) hay que actualizar también `APP_URL` y `SANCTUM_STATEFUL_DOMAINS` en `backend/.env`; si no, el inicio de sesión vuelve a "Tu sesión expiró".
 
 El procedimiento completo, las variables de entorno y la solución de problemas frecuentes están en [Despliegue y ejecución local](docs/deployment.md).
 
@@ -156,6 +162,8 @@ docker compose -f compose.e2e.yaml run --rm --build playwright
 docker compose -f compose.e2e.yaml down
 ```
 
+El recorrido cubre los tres roles en escritorio y celular, la accesibilidad básica y la protección CSRF contra el stack real. Todavía no corre en GitHub Actions; sumarlo es parte de la etapa E6.
+
 Cada push y pull request a `develop` o `main` ejecuta en GitHub Actions:
 
 - **Backend:** pruebas con Pest sobre MySQL con cobertura mínima del 80 %, análisis estático con Larastan y formato con Pint.
@@ -178,10 +186,19 @@ ticket-management-app/
 │   ├── lang/             # Mensajes en español e inglés
 │   └── tests/            # Pruebas con Pest
 ├── frontend/             # SPA en React 19 + TypeScript + Vite 8
+│   ├── src/
+│   │   ├── app/          # Rutas, diseño general, menú móvil y selector de idioma
+│   │   ├── components/   # Componentes de interfaz reutilizables
+│   │   ├── features/     # Pantallas por funcionalidad: sesión y tickets
+│   │   ├── i18n/         # Traducciones en español e inglés
+│   │   ├── lib/          # Utilidades: fechas, texto y hooks
+│   │   └── services/     # Cliente HTTP y errores de la API
+│   └── e2e/              # Recorrido integral con Playwright
 ├── docker/               # Imagen de PHP y configuración de Nginx y MySQL
 ├── docs/                 # Requerimientos, arquitectura, API, decisiones y más
 ├── .github/workflows/    # Integración continua
-├── compose.yaml
+├── compose.yaml          # Entorno de desarrollo
+├── compose.e2e.yaml      # Entorno aislado del recorrido integral
 ├── .env.example
 ├── AGENTS.md             # Reglas de trabajo del repositorio
 └── LICENSE

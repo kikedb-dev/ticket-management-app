@@ -104,5 +104,5 @@ Los valores técnicos serán `user`, `agent`, `admin`; `open`, `in_progress`, `r
 - El calendario de cuatro semanas es orientativo y se ajusta por complejidad real.
 - No se incorporan Redis, colas, Kubernetes o microservicios al MVP.
 - No hay SLA, volumen de producción ni disponibilidad prometida.
-- Las versiones y la compatibilidad de dependencias siguen pendientes de verificación.
-- El criterio sobre recurso ajeno será devolver 404 para evitar revelar su existencia; una operación prohibida sobre un recurso visible devuelve 403. El contrato detallado se documentará antes de implementar la API.
+- Las versiones están definidas en DEC-009; su compatibilidad se verificó desde un clon limpio en E1-06 y E5-06a.
+- El criterio sobre recurso ajeno será devolver 404 para evitar revelar su existencia; una operación prohibida sobre un recurso visible devuelve 403. El contrato detallado está en [API](api.md).

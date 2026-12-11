@@ -236,7 +236,7 @@ Se documentará explícitamente cómo Compose transmite variables a cada servici
 - **Laravel Boost:** instalación obligatoria como dependencia de desarrollo cuando exista el backend. Se revisarán sus instrucciones y configuración generadas. La conexión ejecutará PHP dentro del contenedor, en el directorio Laravel.
 - **Context7:** configuración obligatoria para consultar documentación de React, TypeScript, Vite y bibliotecas utilizadas. Es una integración del asistente, no un servicio de negocio ni una dependencia de ejecución del frontend.
 
-Ambas instalaciones están pendientes. No se añadirán claves o rutas locales de un equipo a la configuración pública. Se verificará cada integración con una consulta real; no basta con instalar un paquete.
+Ambas se instalaron y verificaron en E1-05 ([DEC-007](decisions.md#dec-007--laravel-boost-y-context7)). No se añaden claves o rutas locales de un equipo a la configuración pública. Cada integración se verificó con una consulta real; no basta con instalar un paquete.
 
 ## Producción y decisiones pendientes
 

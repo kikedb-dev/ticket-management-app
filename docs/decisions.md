@@ -4,7 +4,7 @@ Este registro distingue decisiones acordadas, diseño inicial para revisión y a
 
 ## DEC-001 — Monorepo y separación frontend/backend
 
-**Estado:** acordada; implementación pendiente.
+**Estado:** acordada; implementada en E1 (`backend/` y `frontend/` en un solo repositorio).
 
 **Contexto:** se necesita una interfaz web y una API con responsabilidades distinguibles en un único repositorio.
 
@@ -18,7 +18,7 @@ Este registro distingue decisiones acordadas, diseño inicial para revisión y a
 
 ## DEC-002 — Tres roles desde el MVP
 
-**Estado:** acordada; implementación pendiente.
+**Estado:** acordada; implementada en el backend (E2-03) y reflejada en la interfaz (E4).
 
 **Contexto:** atender tickets y administrar el sistema requieren permisos diferentes.
 
@@ -131,7 +131,7 @@ Este registro distingue decisiones acordadas, diseño inicial para revisión y a
 
 ## DEC-009 — Versiones y herramientas del entorno
 
-**Estado:** acordada el 2026-11-30; instalación y verificación pendientes (E1). Las versiones exactas de parche quedarán fijadas en `composer.lock` y `package-lock.json` al crear los scaffolds.
+**Estado:** acordada el 2026-11-30; instalada y verificada en E1 (E1-02 a E1-06) y de nuevo en E5-06a. Las versiones exactas de parche están fijadas en `composer.lock` y `package-lock.json`.
 
 **Contexto:** antes de crear los scaffolds se necesitan versiones compatibles entre sí y con soporte vigente durante el desarrollo del MVP.
 
