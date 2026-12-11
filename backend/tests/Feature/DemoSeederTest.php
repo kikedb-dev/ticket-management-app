@@ -65,3 +65,15 @@ it('se niega a ejecutarse si ya existen tickets', function () {
 
     expect(Ticket::query()->count())->toBe(1);
 });
+
+it('se niega a ejecutarse en producción, incluso forzado', function () {
+    $this->app->detectEnvironment(fn () => 'production');
+
+    // Se llama al seeder directamente, como haría db:seed --force: en producción, db:seed sin
+    // --force se detiene antes por la confirmación de Laravel y no llegaría a esta protección.
+    expect(fn () => $this->app->make(DemoSeeder::class)->run())
+        ->toThrow(RuntimeException::class, 'no se ejecuta en producción');
+
+    expect(User::query()->count())->toBe(0)
+        ->and(Ticket::query()->count())->toBe(0);
+});

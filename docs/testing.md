@@ -11,7 +11,7 @@ Las herramientas se definen en [DEC-009](decisions.md#dec-009--versiones-y-herra
 | Backend | Pest | Autenticación, autorización por recurso, validación, transiciones, filtros y persistencia |
 | Frontend | Vitest, Testing Library y MSW | Navegación, sesión, errores, componentes, formularios y estados de carga, vacío y error |
 | Accesibilidad | axe-core, dentro de Vitest | Etiquetas, nombres de botones y enlaces, roles e ids en las pantallas principales (E5-04) |
-| Recorrido integral | Playwright con Chromium | Los tres roles sobre un mismo ticket, acceso a tickets ajenos, idioma, celular y axe-core con contraste, en un entorno aislado (E5-05a) |
+| Recorrido integral | Playwright con Chromium | Los tres roles sobre un mismo ticket, acceso a tickets ajenos, idioma, celular, protección CSRF y axe-core con contraste, en un entorno aislado (E5-05a y E5-05c) |
 | Calidad estática | Larastan, Pint, TypeScript, oxlint y Prettier | Tipos, errores comunes y formato |
 
 Qué requisito comprueba cada archivo de pruebas, y qué queda sin comprobar, está en la [Matriz de evidencia](evidence.md).
@@ -104,6 +104,8 @@ Qué se recorre (`frontend/e2e/`):
 | `recorrido.spec.ts` | Diego (solicitante) crea un ticket y comenta; no ve tickets ajenos por listado, búsqueda ni número, en la interfaz ni en la API (404). Carla (administradora) lo busca por número, sube la prioridad, lo asigna a Marta y revisa el historial. Marta (agente) lo inicia, comenta y lo resuelve con confirmación. Diego lo ve resuelto, sin poder comentar, cambia a inglés y la preferencia se mantiene al volver a iniciar sesión. Los pasos comparten el ticket y corren en orden |
 | `celular.spec.ts` | Laura en un Pixel 7: tarjetas sin desplazamiento lateral, menú ☰, hoja de filtros con su etiqueta, detalle en una columna y creación de un ticket |
 | `accesibilidad.spec.ts` | axe-core en Chromium sobre inicio de sesión, listado y detalle, incluido el contraste de colores, que jsdom no puede medir |
+| `navegacion.spec.ts` | La búsqueda pendiente no interrumpe la apertura de un ticket: se retrasa a propósito la descarga de la pantalla de detalle y se comprueba que se llega al ticket |
+| `seguridad.spec.ts` | Un `POST /login` sin la cabecera `X-XSRF-TOKEN` recibe 419 con el mensaje propio; con ella pasa la protección y llega a validar. Se prueba aquí porque Laravel desactiva la verificación CSRF mientras corren las pruebas de Pest |
 
 Si una prueba falla, Playwright guarda captura, video y la traza completa en `frontend/test-results/`, y el informe en `frontend/playwright-report/` (ambas carpetas fuera de Git). La traza se abre con `npx playwright show-trace <archivo>` o en trace.playwright.dev, y permite ver la pantalla y la red paso a paso.
 

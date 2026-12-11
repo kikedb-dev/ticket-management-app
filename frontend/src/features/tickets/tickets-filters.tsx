@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Search, SlidersHorizontal, X } from 'lucide-react'
 import { type FormEvent, type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useLocation, useNavigation } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
@@ -56,10 +57,17 @@ export function TicketsFilters({
     setSentQ(q)
     onChange({ ...filters, q }, options)
   }
-  const search = useDebouncedCallback(
-    (q: string) => sendSearch(q, { replace: true }),
-    SEARCH_DELAY_MS,
-  )
+  // Navegación en curso: al abrir un ticket, la pantalla de detalle puede tardar en descargarse.
+  const navigation = useNavigation()
+  const { pathname } = useLocation()
+  const search = useDebouncedCallback((q: string) => {
+    // Si la persona ya va hacia otra pantalla (abrió un ticket antes de que terminara la espera),
+    // la búsqueda pendiente se descarta: navegar al listado cancelaría la que ella eligió.
+    if (navigation.location !== undefined && navigation.location.pathname !== pathname) {
+      return
+    }
+    sendSearch(q, { replace: true })
+  }, SEARCH_DELAY_MS)
 
   // Si la búsqueda de la URL cambia desde fuera ("atrás", un enlace), el campo la refleja.
   // Si es el eco de lo que este campo envió, no se toca: la persona pudo seguir escribiendo

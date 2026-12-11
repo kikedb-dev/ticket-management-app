@@ -18,6 +18,7 @@ use RuntimeException;
 /**
  * Datos sintéticos de demostración (RF-13). No representan personas ni organizaciones reales.
  *
+ * - Nunca se ejecuta en producción, ni siquiera con db:seed --force.
  * - Requiere DEMO_USER_PASSWORD en el .env local.
  * - Se niega a ejecutarse si ya existen tickets, para no duplicar ni mezclar datos.
  *   Para empezar de cero: php artisan migrate:fresh --seed (destructivo).
@@ -26,6 +27,10 @@ class DemoSeeder extends Seeder
 {
     public function run(): void
     {
+        if (app()->isProduction()) {
+            throw new RuntimeException('DemoSeeder no se ejecuta en producción: los datos de demostración son solo para desarrollo y pruebas.');
+        }
+
         $password = config('app.demo_user_password');
 
         if (! is_string($password) || trim($password) === '') {

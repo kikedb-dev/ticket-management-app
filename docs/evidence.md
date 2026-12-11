@@ -1,6 +1,6 @@
 # Matriz de evidencia
 
-Estado: revisada el 2026-12-03, al cierre de E5-05a. Backend: 201 pruebas, cobertura 99,8 %. Frontend: 200 pruebas de Vitest. Recorrido integral: 7 pruebas de Playwright.
+Estado: revisada el 2026-12-03, al cierre de E5-05c. Backend: 202 pruebas, cobertura 99,8 %. Frontend: 200 pruebas de Vitest. Recorrido integral: 9 pruebas de Playwright.
 
 Esta página relaciona cada requisito de [Requerimientos](requirements.md) con el código que lo implementa y con lo que comprueba que funciona. Solo cuenta como evidencia lo que una prueba automática o una revisión registrada comprobó. Lo que falta se indica con su motivo.
 
@@ -34,7 +34,7 @@ Carpetas usadas en las rutas:
 | [RF-10](#rf-10-buscar-y-filtrar) | Buscar y filtrar | Verificado |
 | [RF-11](#rf-11-validar-entradas) | Validar entradas | Verificado |
 | [RF-12](#rf-12-manejar-errores) | Manejar errores | Verificado |
-| [RF-13](#rf-13-ofrecer-datos-de-demostración) | Ofrecer datos de demostración | Parcial |
+| [RF-13](#rf-13-ofrecer-datos-de-demostración) | Ofrecer datos de demostración | Verificado |
 | [RF-14](#rf-14-mostrar-historial-básico) | Mostrar historial básico | Verificado |
 | [RF-15](#rf-15-adaptar-la-interfaz) | Adaptar la interfaz | Verificado |
 | [RF-16](#rf-16-elegir-el-idioma-de-la-interfaz) | Elegir el idioma de la interfaz | Verificado |
@@ -182,6 +182,7 @@ Carpetas usadas en las rutas:
   - [`Tickets/ListTicketsTest.php`](../backend/tests/Feature/Tickets/ListTicketsTest.php): texto, ID exacto, comodines tratados como texto, sin tickets ajenos, filtros combinados, filtros no permitidos.
   - [`tickets-filters.test.tsx`](../frontend/src/features/tickets/tickets-filters.test.tsx) y [`views.test.ts`](../frontend/src/features/tickets/views.test.ts): "#128" como número, una solicitud por búsqueda, filtros en la dirección y al paginar.
   - Recorrido: búsqueda por número y filtro por estado en el celular; una búsqueda no encuentra un ticket ajeno.
+  - [`navegacion.spec.ts`](../frontend/e2e/navegacion.spec.ts): abrir un ticket mientras la búsqueda aún espera lleva al ticket, aunque su pantalla tarde en descargarse (corregido en E5-05c).
 - **Revisión manual:** minuta E5-01.
 - **Estado:** Verificado.
 
@@ -225,13 +226,13 @@ Carpetas usadas en las rutas:
 
 - **Implementación:** [`DemoSeeder`](../backend/database/seeders/DemoSeeder.php), llamado por [`DatabaseSeeder`](../backend/database/seeders/DatabaseSeeder.php).
   - Solo se ejecuta con `php artisan db:seed`, nunca al iniciar los contenedores.
+  - Se niega a ejecutarse en producción, incluso con `db:seed --force`.
   - Exige `DEMO_USER_PASSWORD` y se niega a ejecutarse si ya hay tickets.
 - **Pruebas:**
-  - [`DemoSeederTest.php`](../backend/tests/Feature/DemoSeederTest.php): tres roles con la contraseña configurada, tickets coherentes con las reglas, parada sin contraseña y negativa con tickets existentes.
+  - [`DemoSeederTest.php`](../backend/tests/Feature/DemoSeederTest.php): tres roles con la contraseña configurada, tickets coherentes con las reglas, parada sin contraseña, negativa con tickets existentes y negativa en producción aunque se fuerce (comprobada con una prueba de mutación).
   - El recorrido integral usa estos datos en cada ejecución.
 - **Revisión manual:** minuta E2-01 (base de desarrollo cargada).
-- **Estado:** Parcial.
-- **Lo que falta:** la parte "entorno no productivo" depende de la protección de Laravel. En producción, `db:seed` pide confirmación, pero con `--force` se ejecuta. El seeder no comprueba el entorno y ninguna prueba lo cubre. Puede cerrarse con una verificación de `app()->isProduction()` en `DemoSeeder` y su prueba.
+- **Estado:** Verificado (E5-05c).
 
 ### RF-14 Mostrar historial básico
 
@@ -262,7 +263,7 @@ Carpetas usadas en las rutas:
 
 ### RF-16 Elegir el idioma de la interfaz
 
-**Criterio.** La aplicación se muestra en español por defecto. Cada usuario autenticado puede cambiar a inglés desde el menú de su cuenta; la preferencia se guarda en su cuenta y se aplica en cada inicio de sesión, incluidos los mensajes de validación y error del servidor.
+**Criterio.** La aplicación se muestra en español por defecto. Cada usuario autenticado puede cambiar a inglés con el selector de idioma de la barra superior (en el celular, dentro del menú); la preferencia se guarda en su cuenta y se aplica en cada inicio de sesión, incluidos los mensajes de validación y error del servidor.
 
 - **API:** [`CurrentUserLocaleController`](../backend/app/Http/Controllers/Api/V1/CurrentUserLocaleController.php) y el middleware [`SetLocale`](../backend/app/Http/Middleware/SetLocale.php).
 - **Interfaz:**
@@ -274,17 +275,16 @@ Carpetas usadas en las rutas:
   - [`language-switcher.test.tsx`](../frontend/src/app/language-switcher.test.tsx): cambio inmediato y guardado, reversión si falla, idioma aplicado al iniciar sesión y regreso a español al salir.
   - Recorrido: el solicitante cambia a inglés, cierra sesión y vuelve a entrar en inglés.
 - **Revisión manual:** minuta E4-08.
-- **Estado:** Verificado.
-- **Nota:** el criterio dice "desde el menú de su cuenta". Según el lienzo de diseño, el selector ES/EN está en la barra superior, junto a la cuenta; en el celular está dentro del menú ☰. La función es la pedida; cambia solo la ubicación.
+- **Estado:** Verificado. El 2026-12-03 (E5-05c) el criterio pasó de "menú de su cuenta" a la ubicación acordada en el lienzo de diseño.
 
 ## Requerimientos no funcionales
 
 | ID | Requerimiento | Evidencia | Estado |
 | --- | --- | --- | --- |
-| RNF-01 | Seguridad de sesión y datos | Contraseñas con el cast `hashed` de [`User`](../backend/app/Models/User.php), comprobado en [`DemoSeederTest.php`](../backend/tests/Feature/DemoSeederTest.php). Envío del token CSRF probado en [`http.test.ts`](../frontend/src/services/http.test.ts). Acceso por recurso: ver RF-02. Cookie `HttpOnly` y 419 sin token CSRF, comprobados a mano por el proxy (minuta E2-02). | Parcial: el 419 no tiene prueba automática en la API, y las cookies `Secure` con HTTPS se definen en E6-02 |
+| RNF-01 | Seguridad de sesión y datos | Contraseñas con el cast `hashed` de [`User`](../backend/app/Models/User.php), comprobado en [`DemoSeederTest.php`](../backend/tests/Feature/DemoSeederTest.php). Envío del token CSRF probado en [`http.test.ts`](../frontend/src/services/http.test.ts). 419 sin el token y paso con él, contra el stack real, en [`seguridad.spec.ts`](../frontend/e2e/seguridad.spec.ts). Acceso por recurso: ver RF-02. Cookie `HttpOnly`, comprobada a mano por el proxy (minuta E2-02). | Parcial: las cookies `Secure` con HTTPS se definen en E6-02 |
 | RNF-02 | Mantenibilidad | Responsabilidades por capa en [Arquitectura](architecture.md#responsabilidades): Form Requests, Policies, Actions y Resources en la API, y `features/` en la interfaz. Larastan nivel 5, Pint, TypeScript estricto, oxlint y Prettier en cada ejecución de la [CI](../.github/workflows/ci.yml). | Verificado |
 | RNF-03 | Reproducibilidad | Instalación desde un clon limpio comprobada en E1-06 (minuta). El recorrido integral levanta desde cero su propio entorno con `compose.e2e.yaml`. | Parcial: la verificación desde cero con la interfaz completa queda para E5-06 |
-| RNF-04 | Calidad automatizada | 201 pruebas de la API con cobertura de 99,8 % (mínimo 80 % en la CI, DEC-012), 200 de la interfaz y el recorrido integral con Playwright ([Pruebas](testing.md)). | Verificado |
+| RNF-04 | Calidad automatizada | 202 pruebas de la API con cobertura de 99,8 % (mínimo 80 % en la CI, DEC-012), 200 de la interfaz y el recorrido integral con Playwright ([Pruebas](testing.md)). | Verificado |
 | RNF-05 | Consistencia | Cambio y actividad en la misma transacción ([`ActivityAtomicityTest.php`](../backend/tests/Feature/Tickets/ActivityAtomicityTest.php)). Versión desactualizada: 409 sin cambios en los tres endpoints de escritura, y cambio simultáneo detectado en [`AssignTicketTest.php`](../backend/tests/Feature/Tickets/AssignTicketTest.php). Aviso y recarga en la interfaz ([`ticket-controls.test.tsx`](../frontend/src/features/tickets/controls/ticket-controls.test.tsx)). | Verificado |
 | RNF-06 | Accesibilidad básica | axe-core en jsdom ([`accessibility.test.tsx`](../frontend/src/app/accessibility.test.tsx)) y en Chromium con contraste ([`accesibilidad.spec.ts`](../frontend/e2e/accesibilidad.spec.ts)). Foco visible, salto al contenido, foco al cambiar de pantalla y títulos de pestaña. Contraste mínimo de texto 5,58:1 y borde de campos 3,39:1 (minuta E5-04). Estados con texto, no solo color. | Verificado |
 | RNF-07 | Consultas acotadas | Paginación obligatoria: 20 por defecto y 100 como máximo; fuera de rango responde 422 ([`ListTicketsTest.php`](../backend/tests/Feature/Tickets/ListTicketsTest.php), [`TicketCommentsTest.php`](../backend/tests/Feature/Tickets/TicketCommentsTest.php), [`TicketActivitiesTest.php`](../backend/tests/Feature/Tickets/TicketActivitiesTest.php)). Sin consultas por fila. El orden es fijo, por fecha e ID: la API no acepta ordenar por otros campos. | Verificado |
@@ -293,8 +293,6 @@ Carpetas usadas en las rutas:
 
 ## Pendientes que salen de esta matriz
 
-- **RF-13:** impedir que `DemoSeeder` se ejecute en producción y probarlo.
-- **RNF-01:** prueba automática del 419 sin token CSRF. Las cookies `Secure` se definen en E6-02.
+- **RNF-01:** cookies `Secure` con HTTPS (E6-02).
 - **RNF-03:** instalación desde cero con la interfaz completa (E5-06).
 - **RNF-09:** configuración de registro y depuración para producción (E6-02).
-- **RF-16:** decidir si el criterio de [Requerimientos](requirements.md) debe nombrar la barra superior en lugar del "menú de su cuenta".

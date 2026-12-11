@@ -48,7 +48,7 @@ No hay permisos de administración de usuarios expuestos por el MVP. Los control
 | RF-13 | Ofrecer datos de demostración | Los seeders generan cuentas de los tres roles y tickets sintéticos con relaciones válidas, únicamente mediante ejecución explícita en entorno no productivo. |
 | RF-14 | Mostrar historial básico | El administrador consulta creación y cambios de asignación, prioridad y estado, con actor, fecha y valores relevantes. |
 | RF-15 | Adaptar la interfaz | Login, listado, formulario y detalle funcionan en móvil y escritorio sin impedir acciones por desbordamientos o controles inaccesibles. |
-| RF-16 | Elegir el idioma de la interfaz | La aplicación se muestra en español por defecto. Cada usuario autenticado puede cambiar a inglés desde el menú de su cuenta; la preferencia se guarda en su cuenta y se aplica en cada inicio de sesión, incluidos los mensajes de validación y error del servidor. |
+| RF-16 | Elegir el idioma de la interfaz | La aplicación se muestra en español por defecto. Cada usuario autenticado puede cambiar a inglés con el selector de idioma de la barra superior (en el celular, dentro del menú); la preferencia se guarda en su cuenta y se aplica en cada inicio de sesión, incluidos los mensajes de validación y error del servidor. |
 
 ## Requerimientos no funcionales
 

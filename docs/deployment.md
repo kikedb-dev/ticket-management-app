@@ -646,3 +646,23 @@ Incidencias:
 - La consulta directa a la API desde la prueba respondió 401: Sanctum solo usa la cookie de sesión si la solicitud indica que viene de la aplicación (`Referer`), como hace el navegador. La prueba ahora la envía y obtiene 404.
 - La prueba en celular usaba la cuenta que el recorrido de escritorio deja en inglés; ahora usa otra solicitante para no depender del orden.
 
+### 2026-12-03 · E5-05c · Huecos de la matriz de evidencia
+
+Cambios: `DemoSeeder` se niega a ejecutarse en producción, incluso con `db:seed --force` (RF-13); prueba de Playwright de la protección CSRF contra el stack real (RNF-01); RF-16 y DEC-010 nombran la ubicación real del selector de idioma. La matriz pasa a 22 requisitos verificados y 3 parciales, que dependen de E5-06 y E6-02. Corrección en la interfaz, encontrada por el recorrido: la búsqueda pendiente ya no interrumpe la apertura de un ticket. Sin cambios en la API.
+
+Comprobaciones:
+
+| Comprobación | Resultado |
+| --- | --- |
+| `php artisan test --coverage` | 202 pruebas aprobadas (1 nueva); cobertura 99,8 % |
+| Prueba de mutación de la protección de producción | Sin la verificación, la prueba nueva falla; restaurada, pasa |
+| Recorrido (`docker compose -f compose.e2e.yaml run --rm --build playwright`) | 9 pruebas aprobadas en unos 32 s, estables en tres ejecuciones seguidas. Sin la cabecera CSRF, `POST /login` responde 419 con "Tu sesión expiró. Vuelve a iniciar sesión."; con ella, 422 por credenciales |
+| Prueba de mutación de la búsqueda pendiente | Sin la corrección, `navegacion.spec.ts` falla; con ella, pasa |
+| `npm run test` | 200 pruebas aprobadas, estables en tres ejecuciones |
+| Larastan nivel 5 y Pint | Sin errores |
+| `typecheck`, `lint`, `format:check` y `build` | Sin errores. oxlint muestra dos avisos previos (E5-04) en `vite.config.ts` |
+
+Incidencia: Pest no puede comprobar el 419. Laravel omite la verificación CSRF mientras corren sus pruebas, así que esa prueba siempre pasaría. Por eso se agregó al recorrido, que usa el backend real.
+
+Incidencia: en una segunda ejecución falló el paso de la administradora (1 de 6 ejecuciones del recorrido desde E5-05a). La traza mostró la causa, un error real de la interfaz y no de la prueba. Quien escribe en Buscar y abre un ticket antes de que pasen los 300 ms de espera queda en el listado. La pantalla de detalle se descarga al visitarla por primera vez (E5-04). Si esa descarga tarda, la búsqueda pendiente se cumple durante la navegación y la reemplaza por una vuelta al listado. Ahora la búsqueda se descarta si ya hay una navegación hacia otra pantalla. `navegacion.spec.ts` lo reproduce siempre, retrasando a propósito la descarga del detalle.
+
