@@ -88,7 +88,7 @@ El recorrido abre la aplicación en Chromium y la usa como una persona: inicia s
 | Detener y borrar el entorno del recorrido | `docker compose -f compose.e2e.yaml down` |
 | Ver el informe de la última ejecución | `docker compose -f compose.e2e.yaml run --rm --no-deps playwright npx playwright show-report --host 0.0.0.0` y abrir el puerto que indique |
 
-Antes de cada ejecución hay que detener el entorno anterior (`down`): la base se crea vacía al iniciar MySQL y los datos se cargan al iniciar el backend. Requiere haber levantado una vez el entorno de desarrollo, porque reutiliza sus volúmenes `backend-vendor` y `frontend-node-modules`.
+Antes de cada ejecución hay que detener el entorno anterior (`down`): la base se crea vacía al iniciar MySQL y los datos se cargan al iniciar el backend. Requiere haber levantado una vez el entorno de desarrollo, porque reutiliza sus volúmenes `backend-vendor` y `frontend-node-modules`. Los busca por su nombre fijo, `ticket-management-app_backend-vendor` y `ticket-management-app_frontend-node-modules`: si el entorno de desarrollo se levantó con otro `COMPOSE_PROJECT_NAME`, sus volúmenes tienen otro prefijo y hay que indicarlos con un archivo adicional de Compose que redefina esos dos volúmenes externos (`-f compose.e2e.yaml -f <archivo>`).
 
 Qué hace cada servicio al iniciar:
 

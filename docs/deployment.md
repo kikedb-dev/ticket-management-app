@@ -1,6 +1,6 @@
 # Despliegue y ejecución local
 
-Estado: procedimiento de ejecución local verificado desde un clon limpio el 2026-12-01 (E1-06). No existe configuración de producción (E6).
+Estado: procedimiento de ejecución local verificado desde un clon limpio el 2026-12-01 (E1-06) y, con la interfaz completa, el 2026-12-11 (E5-06a). No existe configuración de producción (E6).
 
 Este documento reúne dos cosas:
 
@@ -9,10 +9,10 @@ Este documento reúne dos cosas:
 
 ## Requisitos del equipo anfitrión
 
-| Herramienta | Uso | Versión comprobada (2026-11-30) |
+| Herramienta | Uso | Versión comprobada (2026-12-11) |
 | --- | --- | --- |
 | Git | Clonar y versionar | 2.55 |
-| Docker con Compose | Ejecutar PHP, Node, MySQL y Nginx | Docker 29.9 · Compose 5.7 |
+| Docker con Compose | Ejecutar PHP, Node, MySQL y Nginx | Docker 29.10 · Compose 5.8 |
 
 No es necesario instalar PHP, Composer ni Node en el equipo: se ejecutan dentro de contenedores con las versiones de [DEC-009](decisions.md#dec-009--versiones-y-herramientas-del-entorno). En Windows se requiere Docker Desktop con contenedores Linux.
 
@@ -40,7 +40,7 @@ Los archivos `.env` no se versionan. El frontend no usa variables `VITE_`: la AP
 
 ## Procedimiento de ejecución local
 
-Comandos para PowerShell, desde la raíz del repositorio. Verificado el 2026-12-01 desde un clon limpio de la rama `develop` en Windows.
+Comandos para PowerShell, desde la raíz del repositorio. Verificado desde un clon limpio de la rama `develop` en Windows el 2026-12-01 (E1-06) y el 2026-12-11 (E5-06a).
 
 **Primera vez**
 
@@ -51,7 +51,7 @@ Comandos para PowerShell, desde la raíz del repositorio. Verificado el 2026-12-
    Copy-Item backend/.env.example backend/.env
    ```
 
-2. Editar `.env` de la raíz y escribir valores para `DB_PASSWORD` y `DB_ROOT_PASSWORD`. Son contraseñas locales de desarrollo; no reutilizar contraseñas reales.
+2. Editar `.env` de la raíz y escribir valores para `DB_PASSWORD` y `DB_ROOT_PASSWORD`. Si se cargarán los datos de demostración (paso 6), escribir también `DEMO_USER_PASSWORD` en `backend/.env`. Son contraseñas locales de desarrollo; no reutilizar contraseñas reales.
 3. Construir y levantar los servicios. La primera vez descarga cerca de 1 GB:
 
    ```powershell
@@ -73,7 +73,7 @@ Comandos para PowerShell, desde la raíz del repositorio. Verificado el 2026-12-
    docker compose exec backend php artisan migrate
    ```
 
-6. Opcional: cargar los datos de demostración. Primero definir `DEMO_USER_PASSWORD` en `backend/.env` (contraseña local, no reutilizar una real) y luego:
+6. Opcional: cargar los datos de demostración. Requiere `DEMO_USER_PASSWORD` en `backend/.env` (paso 2):
 
    ```powershell
    docker compose exec backend php artisan db:seed
@@ -117,7 +117,8 @@ Los cinco servicios deben aparecer en ejecución y `mysql` como *healthy*. Luego
 | Síntoma | Causa probable | Solución |
 | --- | --- | --- |
 | `docker compose up` falla con "Define DB_PASSWORD" | Falta el `.env` de la raíz o sus contraseñas | Repetir los pasos 1 y 2 |
-| Un puerto ya está en uso | Otra aplicación usa 5173, 8080 u 8081 | Cambiar `FRONTEND_PORT`, `NGINX_PORT` o `PHPMYADMIN_PORT` en el `.env` de la raíz |
+| Un puerto ya está en uso | Otra aplicación usa 5173, 8080 u 8081 | Cambiar `FRONTEND_PORT`, `NGINX_PORT` o `PHPMYADMIN_PORT` en el `.env` de la raíz. Si cambia `FRONTEND_PORT`, actualizar también `APP_URL` y `SANCTUM_STATEFUL_DOMAINS` en `backend/.env` (ver la fila siguiente) |
+| El inicio de sesión vuelve a "Tu sesión expiró" | `FRONTEND_PORT` no coincide con `SANCTUM_STATEFUL_DOMAINS` de `backend/.env` (por defecto, 5173). `POST /login` responde 200, pero Sanctum no trata las solicitudes como de la aplicación y `/api/v1/me` responde 401 | Escribir el puerto nuevo en `APP_URL` y en `SANCTUM_STATEFUL_DOMAINS` (por ejemplo, `127.0.0.1:15173,localhost:15173`) y volver a iniciar sesión |
 | `http://127.0.0.1:5173` no responde la primera vez | El frontend todavía instala dependencias | Esperar y revisar `docker compose logs frontend` hasta ver `ready in` |
 | `/up` responde 500 | Falta `composer install` o `key:generate` | Repetir el paso 4 |
 | No existe `tickets_test` | El volumen de MySQL se creó antes de existir el script de inicio | Crear la base desde phpMyAdmin con el usuario root, o recrear el volumen (`docker compose down -v` borra los datos locales) |
@@ -666,3 +667,32 @@ Incidencia: Pest no puede comprobar el 419. Laravel omite la verificación CSRF 
 
 Incidencia: en una segunda ejecución falló el paso de la administradora (1 de 6 ejecuciones del recorrido desde E5-05a). La traza mostró la causa, un error real de la interfaz y no de la prueba. Quien escribe en Buscar y abre un ticket antes de que pasen los 300 ms de espera queda en el listado. La pantalla de detalle se descarga al visitarla por primera vez (E5-04). Si esa descarga tarda, la búsqueda pendiente se cumple durante la navegación y la reemplaza por una vuelta al listado. Ahora la búsqueda se descarta si ya hay una navegación hacia otra pantalla. `navegacion.spec.ts` lo reproduce siempre, retrasando a propósito la descarga del detalle.
 
+### 2026-12-11 · E5-06a · Instalación desde cero con la interfaz completa
+
+Se clonó `develop` (commit `e1d5701`) en una carpeta temporal y se siguió el [procedimiento de ejecución local](#procedimiento-de-ejecución-local) en PowerShell, sobre Windows 11 Home (10.0.26300) con Docker 29.10.1 y Compose v5.8.1. Para no afectar el entorno en uso, el clon se ejecutó con `COMPOSE_PROJECT_NAME=e506-clon-limpio` y puertos 18080, 15173 y 18081. Al terminar se eliminaron sus contenedores, volúmenes, redes, imágenes y carpeta, y también los del entorno aislado de Playwright.
+
+Resultados:
+
+| Comprobación | Resultado |
+| --- | --- |
+| Pasos 1 a 5 (copiar `.env`, levantar, `composer install`, `key:generate`, `migrate`) | Sin errores; `up` en 27 s y `composer install` en 28 s |
+| Datos de demostración (`db:seed`) | Sin errores, en 2,7 s |
+| El frontend instala sus dependencias al iniciar | 520 paquetes en 27 s; Vite listo |
+| `/up` directo, `/up` por el proxy, frontend y phpMyAdmin | 200, 200, 200 y 200 |
+| Inicio de sesión con `admin@demo.test` en el navegador | **Falló con el puerto alternativo** (ver incidencia); correcto tras ajustar `backend/.env` |
+| Backend: Pest con cobertura mínima de 80 % | 202 pruebas aprobadas; cobertura 99,8 %; 41 s |
+| Backend: Larastan y Pint | Sin errores; 95 archivos conformes |
+| Frontend: typecheck, lint, format:check, pruebas y build | Sin errores (lint: 0 errores, 2 avisos); 200 pruebas aprobadas |
+| Recorrido integral con Playwright (`compose.e2e.yaml`) | 9 de 9 aprobados en 42 s (75 s con el arranque) |
+| Persistencia tras `down` y `up` | 6 migraciones conservadas |
+
+Tamaños: `vendor` 172 MB, `node_modules` 366 MB, imagen del backend 913 MB. Las imágenes base ya estaban en la caché del equipo, por lo que no se midió la descarga de una primera instalación.
+
+Incidencias:
+
+- Al cambiar `FRONTEND_PORT`, el inicio de sesión respondía 200, pero `/api/v1/me` devolvía 401 y la aplicación volvía a "Tu sesión expiró". Causa: `SANCTUM_STATEFUL_DOMAINS` y `APP_URL` de `backend/.env` siguen apuntando al puerto 5173. Se documentó en [Problemas frecuentes](#problemas-frecuentes).
+- `compose.e2e.yaml` usa volúmenes con nombre fijo (`ticket-management-app_*`); con otro `COMPOSE_PROJECT_NAME` hay que indicarlos con un archivo adicional de Compose. Se documentó en [Pruebas](testing.md).
+- `DEMO_USER_PASSWORD` se pide ahora junto con las demás contraseñas locales, en el paso 2.
+- Aviso no bloqueante de oxlint: escape innecesario `\/` en `frontend/vite.config.ts`. Sin cambios.
+
+Con esta verificación, RNF-03 pasa a verificado en la [matriz de evidencia](evidence.md).

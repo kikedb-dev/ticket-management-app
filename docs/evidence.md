@@ -1,6 +1,6 @@
 # Matriz de evidencia
 
-Estado: revisada el 2026-12-03, al cierre de E5-05c. Backend: 202 pruebas, cobertura 99,8 %. Frontend: 200 pruebas de Vitest. Recorrido integral: 9 pruebas de Playwright.
+Estado: revisada el 2026-12-11, al cierre de E5-06a. Backend: 202 pruebas, cobertura 99,8 %. Frontend: 200 pruebas de Vitest. Recorrido integral: 9 pruebas de Playwright.
 
 Esta página relaciona cada requisito de [Requerimientos](requirements.md) con el código que lo implementa y con lo que comprueba que funciona. Solo cuenta como evidencia lo que una prueba automática o una revisión registrada comprobó. Lo que falta se indica con su motivo.
 
@@ -38,7 +38,7 @@ Carpetas usadas en las rutas:
 | [RF-14](#rf-14-mostrar-historial-básico) | Mostrar historial básico | Verificado |
 | [RF-15](#rf-15-adaptar-la-interfaz) | Adaptar la interfaz | Verificado |
 | [RF-16](#rf-16-elegir-el-idioma-de-la-interfaz) | Elegir el idioma de la interfaz | Verificado |
-| [RNF-01 a RNF-09](#requerimientos-no-funcionales) | Requerimientos no funcionales | 6 verificados, 3 parciales |
+| [RNF-01 a RNF-09](#requerimientos-no-funcionales) | Requerimientos no funcionales | 7 verificados, 2 parciales |
 
 ## Requerimientos funcionales
 
@@ -283,7 +283,7 @@ Carpetas usadas en las rutas:
 | --- | --- | --- | --- |
 | RNF-01 | Seguridad de sesión y datos | Contraseñas con el cast `hashed` de [`User`](../backend/app/Models/User.php), comprobado en [`DemoSeederTest.php`](../backend/tests/Feature/DemoSeederTest.php). Envío del token CSRF probado en [`http.test.ts`](../frontend/src/services/http.test.ts). 419 sin el token y paso con él, contra el stack real, en [`seguridad.spec.ts`](../frontend/e2e/seguridad.spec.ts). Acceso por recurso: ver RF-02. Cookie `HttpOnly`, comprobada a mano por el proxy (minuta E2-02). | Parcial: las cookies `Secure` con HTTPS se definen en E6-02 |
 | RNF-02 | Mantenibilidad | Responsabilidades por capa en [Arquitectura](architecture.md#responsabilidades): Form Requests, Policies, Actions y Resources en la API, y `features/` en la interfaz. Larastan nivel 5, Pint, TypeScript estricto, oxlint y Prettier en cada ejecución de la [CI](../.github/workflows/ci.yml). | Verificado |
-| RNF-03 | Reproducibilidad | Instalación desde un clon limpio comprobada en E1-06 (minuta). El recorrido integral levanta desde cero su propio entorno con `compose.e2e.yaml`. | Parcial: la verificación desde cero con la interfaz completa queda para E5-06 |
+| RNF-03 | Reproducibilidad | Instalación desde un clon limpio comprobada en E1-06 y, con la interfaz completa, en E5-06a (minutas): procedimiento documentado, inicio de sesión en el navegador, pruebas y calidad de backend y frontend, y recorrido integral, que levanta desde cero su propio entorno con `compose.e2e.yaml`. | Verificado |
 | RNF-04 | Calidad automatizada | 202 pruebas de la API con cobertura de 99,8 % (mínimo 80 % en la CI, DEC-012), 200 de la interfaz y el recorrido integral con Playwright ([Pruebas](testing.md)). | Verificado |
 | RNF-05 | Consistencia | Cambio y actividad en la misma transacción ([`ActivityAtomicityTest.php`](../backend/tests/Feature/Tickets/ActivityAtomicityTest.php)). Versión desactualizada: 409 sin cambios en los tres endpoints de escritura, y cambio simultáneo detectado en [`AssignTicketTest.php`](../backend/tests/Feature/Tickets/AssignTicketTest.php). Aviso y recarga en la interfaz ([`ticket-controls.test.tsx`](../frontend/src/features/tickets/controls/ticket-controls.test.tsx)). | Verificado |
 | RNF-06 | Accesibilidad básica | axe-core en jsdom ([`accessibility.test.tsx`](../frontend/src/app/accessibility.test.tsx)) y en Chromium con contraste ([`accesibilidad.spec.ts`](../frontend/e2e/accesibilidad.spec.ts)). Foco visible, salto al contenido, foco al cambiar de pantalla y títulos de pestaña. Contraste mínimo de texto 5,58:1 y borde de campos 3,39:1 (minuta E5-04). Estados con texto, no solo color. | Verificado |
@@ -294,5 +294,4 @@ Carpetas usadas en las rutas:
 ## Pendientes que salen de esta matriz
 
 - **RNF-01:** cookies `Secure` con HTTPS (E6-02).
-- **RNF-03:** instalación desde cero con la interfaz completa (E5-06).
 - **RNF-09:** configuración de registro y depuración para producción (E6-02).
