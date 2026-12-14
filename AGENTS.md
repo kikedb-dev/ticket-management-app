@@ -69,7 +69,8 @@
 
 ## Git
 
-- El responsable del proyecto realiza los commits. Los asistentes no deben ejecutar commits, pushes, merges o publicaciones sin autorización explícita posterior.
-- Antes de un commit, revisar los cambios con Git y proponer un mensaje Conventional Commits acorde al contenido real.
+- El trabajo se integra con commits directos en la rama `develop`. No se crean pull requests.
+- Solo el responsable del proyecto realiza los commits. Los asistentes no ejecutan commits, pushes, merges ni crean pull requests, y no publican nada sin autorización explícita.
+- Al terminar cada tarea, revisar los cambios con Git, dejarlos sin confirmar y entregar el título y el detalle del commit propuesto, en español y en formato Conventional Commits, acordes al contenido real.
 - No inicializar Git ni configurar remotos como efecto secundario de otra tarea.
 - No alterar fechas ni fabricar actividad. No descartar cambios existentes que no pertenezcan a la tarea.
